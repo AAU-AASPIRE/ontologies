@@ -86,6 +86,16 @@
 # a Filling that keeps OutletImmersion between MinImmersion and
 # MaxImmersion, bounds the product gives: what makes it narrower is a
 # constraint, so it can be planned (docs/skill-planning.md).
+# 0.14 (30 Nov): the state of a container that is open to the air and of a
+# resource that serves no unit, for the execution model's dynamics and
+# derivations (aas-model docs/execution-model.md, draft 2): OpenTime, how long
+# a container has been open (a process makes it grow, in s); MaxOpenTime, the
+# longest a product may be open (a requirement of the product, like FillVolume,
+# so no cardinality); OpenRate, the rate OpenTime grows at (1 s/s: rateOf);
+# Spoiled, set by an event once a product was open too long; Free, derived
+# from the custody of the units: a resource holds none; Stroke, how far a
+# press travels in one pass (a property of a capability, no cardinality).
+#
 # 0.13 (30 Nov): Holding and Occupancy, the custody states of the shuttles and
 # robots, have a cardinality (single); Occupying is stated an auxiliary
 # capability, as Receiving, the class it is the same as, already is.
@@ -111,7 +121,7 @@
 
 <https://smartproductionlab.aau.dk/semantics>
   rdf:type owl:Ontology ;
-  owl:versionInfo "0.13" ;
+  owl:versionInfo "0.14" ;
   owl:imports <http://www.w3id.org/hsu-aut/css> ;
   owl:imports <https://w3id.org/2025/pprl> ;
   owl:imports <http://www.w3id.org/hsu-aut/VDI2860> ;
@@ -567,6 +577,40 @@ lab:FillResult rdf:type owl:Class ; rdfs:subClassOf css:Property , pprl:ProductP
 
 lab:InTolerance rdf:type owl:NamedIndividual ; rdfs:label "In tolerance" .
 lab:OutOfTolerance rdf:type owl:NamedIndividual ; rdfs:label "Out of tolerance" .
+
+# Open to the air, and spoiled (0.14): what the execution model's processes and
+# events change (OpenTime grows while a unit is not stoppered; Spoiled is set once
+# it grew past MaxOpenTime), and a resource's derived state (Free).
+
+lab:OpenTime rdf:type owl:Class ; rdfs:subClassOf css:Property , pprl:ProductProperty ;
+  rdfs:label "Open time" ; lab:valueType "number" ; lab:unit "s" ; lab:cardinality "single" ;
+  rdfs:comment "How long the container has been open to the air: it grows, by a process, while it is not stoppered (0.14)." ;
+  lab:characterizes lab:Stoppering .
+
+lab:OpenRate rdf:type owl:Class ; rdfs:subClassOf css:Property ;
+  rdfs:label "Open rate" ; lab:valueType "number" ; lab:unit "s/s" ;
+  rdfs:comment "How fast OpenTime grows while the container is open: 1 s/s, a clock (0.14)." ;
+  lab:characterizes lab:Stoppering ; lab:rateOf lab:OpenTime .
+
+lab:MaxOpenTime rdf:type owl:Class ; rdfs:subClassOf css:Property ;
+  rdfs:label "Maximum open time" ; lab:valueType "number" ; lab:unit "s" ;
+  rdfs:comment "The longest the product may be open to the air: a requirement of the product (like FillVolume), which an event compares OpenTime with (0.14)." ;
+  lab:characterizes lab:Stoppering .
+
+lab:Spoiled rdf:type owl:Class ; rdfs:subClassOf css:Property , pprl:ProductProperty ;
+  rdfs:label "Spoiled" ; lab:valueType "boolean" ; lab:cardinality "single" ;
+  rdfs:comment "The product was open longer than it may be and cannot be used (0.14)." ;
+  lab:characterizes lab:Stoppering .
+
+lab:Free rdf:type owl:Class ; rdfs:subClassOf css:Property ;
+  rdfs:label "Free" ; lab:valueType "boolean" ; lab:cardinality "single" ; lab:derived true ;
+  rdfs:comment "The resource holds no unit: no unit has it as its HeldBy. Derived from the units' custody by the variable's Derivation, never stored (0.14)." ;
+  lab:characterizes lab:Occupying .
+
+lab:Stroke rdf:type owl:Class ; rdfs:subClassOf css:Property ;
+  rdfs:label "Stroke" ; lab:valueType "number" ; lab:unit "mm" ;
+  rdfs:comment "How far a press or an axis travels in one pass (0.14)." ;
+  lab:characterizes lab:Pressing , lab:Stoppering .
 
 lab:Occupying rdf:type owl:Class ; rdfs:subClassOf css:Capability , lab:AuxiliaryCapability ;
   rdfs:label "Occupying" ; owl:equivalentClass lab:Receiving ;
