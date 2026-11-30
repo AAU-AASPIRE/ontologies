@@ -86,6 +86,10 @@
 # a Filling that keeps OutletImmersion between MinImmersion and
 # MaxImmersion, bounds the product gives: what makes it narrower is a
 # constraint, so it can be planned (docs/skill-planning.md).
+# 0.13 (30 Nov): Holding and Occupancy, the custody states of the shuttles and
+# robots, have a cardinality (single); Occupying is stated an auxiliary
+# capability, as Receiving, the class it is the same as, already is.
+#
 # 0.12 (27 Nov): Referenced, Tared and Weight, which modules plan with, have a
 # cardinality (single), as every state property does since 0.11.
 #
@@ -107,7 +111,7 @@
 
 <https://smartproductionlab.aau.dk/semantics>
   rdf:type owl:Ontology ;
-  owl:versionInfo "0.12" ;
+  owl:versionInfo "0.13" ;
   owl:imports <http://www.w3id.org/hsu-aut/css> ;
   owl:imports <https://w3id.org/2025/pprl> ;
   owl:imports <http://www.w3id.org/hsu-aut/VDI2860> ;
@@ -564,7 +568,7 @@ lab:FillResult rdf:type owl:Class ; rdfs:subClassOf css:Property , pprl:ProductP
 lab:InTolerance rdf:type owl:NamedIndividual ; rdfs:label "In tolerance" .
 lab:OutOfTolerance rdf:type owl:NamedIndividual ; rdfs:label "Out of tolerance" .
 
-lab:Occupying rdf:type owl:Class ; rdfs:subClassOf css:Capability ;
+lab:Occupying rdf:type owl:Class ; rdfs:subClassOf css:Capability , lab:AuxiliaryCapability ;
   rdfs:label "Occupying" ; owl:equivalentClass lab:Receiving ;
   rdfs:comment "Taking a container into custody from the carrier that brings it, as the Occupy skill does: the container is then held by the resource. Named as the skill; the same class as Receiving (0.11)." .
 
@@ -580,6 +584,8 @@ lab:Inspected lab:cardinality "single" .
 lab:Referenced lab:cardinality "single" .
 lab:Tared lab:cardinality "single" .
 lab:Weight lab:cardinality "single" .
+lab:Holding lab:cardinality "single" .
+lab:Occupancy lab:cardinality "single" .
 lab:InnerDiameter lab:cardinality "single" .
 lab:InnerBottomHeight lab:cardinality "single" .
 lab:RimHeight lab:cardinality "single" .
