@@ -55,6 +55,11 @@
 # docs/execution-model.md 5.7): a Value in seconds, or a Formula whose Arguments are the Start
 # Operation's inputs. A primitive has the one or the other.
 #
+# v0.13 (1 Dec): Conditions are term trees. Pre, Invariant and Post hold the execution model's
+# terms (aas-model docs/execution-model.md section 5) over the resource's own state (its Knowledge,
+# observed from its signals) and the Start Operation's inputs, with Subjects (item 0: the resource
+# itself); the ST strings Precondition, Postcondition and Invariant are gone.
+#
 # Skills (Submodel)
 #   ├─ RuleSet [Property, xs:string, 0..1] — the URI of the rule set the program is built by
 #   │    (v0.10), e.g. https://smartproductionlab.aau.dk/rules/module/2
@@ -90,8 +95,10 @@
 #   │         │              │    Branch_0000, ...: BranchId, Name, Order, Steps
 #   │         │              ├─ Condition [SMC, 0..1] — Kind decision, conditional
 #   │         │              └─ Steps [SMC, 0..1] — Kind conditional: its body
-#   │         ├─ Conditions [SMC, 0..1] — of a primitive (v0.11): Precondition,
-#   │         │    Postcondition, Invariant (css:Constraint), over the resource's signals
+#   │         ├─ Conditions [SMC, 0..1] — of a primitive (v0.11; term trees v0.13):
+#   │         │    Subjects, Pre, Invariant, Post, the execution model's terms over the
+#   │         │    resource's Knowledge and the Start Operation's inputs;
+#   │         │    semanticId .../skill/Conditions
 #   │         ├─ Duration [SMC, 0..1] — of a primitive ended by a time (v0.12): Value
 #   │         │    (seconds) or Formula (over the Start Operation's inputs), as a
 #   │         │    capability's Duration; semanticId .../execution/Duration/1/0
@@ -419,25 +426,8 @@ arso:SkillConditionsSMC rdf:type owl:Class ;
   rdfs:subClassOf aas:SubmodelElementCollection ;
   arso:parentClass arso:SkillSMC ;
   arso:idShort "Conditions" ;
-  rdfs:comment "SMC Conditions — of a primitive skill: Precondition, Postcondition, Invariant (css:Constraint), expressions over the resource's signals and the skill's parameters, checked as it runs. The capability the primitive realizes states the same over its properties, for planning (Capability Description, property constraints); both name the same data points. Was part of Contract until v0.10." .
-
-arso:ConditionsPreconditionProperty rdf:type owl:Class ;
-  rdfs:subClassOf aas:Property ;
-  arso:parentClass arso:SkillConditionsSMC ;
-  arso:idShort "Precondition" ;
-  rdfs:comment "Property Precondition (xs:string) — what has to hold when the skill starts. An expression over the resource's signals and the skill's parameters (was Requires)." .
-
-arso:ConditionsPostconditionProperty rdf:type owl:Class ;
-  rdfs:subClassOf aas:Property ;
-  arso:parentClass arso:SkillConditionsSMC ;
-  arso:idShort "Postcondition" ;
-  rdfs:comment "Property Postcondition (xs:string) — the skill has succeeded when it holds (a sensor ends it). An expression over the resource's signals and the skill's parameters (was Ensures)." .
-
-arso:ConditionsInvariantProperty rdf:type owl:Class ;
-  rdfs:subClassOf aas:Property ;
-  arso:parentClass arso:SkillConditionsSMC ;
-  arso:idShort "Invariant" ;
-  rdfs:comment "Property Invariant (xs:string) — what has to hold all the while the skill runs. An expression over the resource's signals and the skill's parameters." .
+  arso:semanticId "https://smartproductionlab.aau.dk/skill/Conditions" ;
+  rdfs:comment "SMC Conditions — of a primitive skill: what has to hold when it starts (Pre), all the while it runs (Invariant) and when it has succeeded (Post: a sensor ends it), as the execution model's term trees (aas-model docs/execution-model.md section 5): Subjects, whose item 0 is the resource whose skill it is (its own AAS), and Pre, Invariant and Post, each holding its terms (relations of a Fluent, the connectives And, Or, Not). A Fluent reads a variable of that resource's Knowledge, observed from the data point of its signal; an operand is a Value, a ValueReference to an input of the Start Operation (a parameter), or a Formula whose Arguments are those inputs. It is the device contract the resource's program checks as it runs, in the notation of the capability the primitive realizes (aaspire-internal docs/execution-plan.md D21), not a capability's conditions: no planner reads it. Precondition, Postcondition and Invariant were strings in ST until v0.12 (v0.13)." .
 
 arso:SkillDurationSMC rdf:type owl:Class ;
   rdfs:subClassOf aas:SubmodelElementCollection ;
@@ -595,12 +585,3 @@ arso:FlowBranchSMC rdfs:subClassOf
     owl:qualifiedCardinality "1"^^xsd:nonNegativeInteger ; owl:onClass arso:FlowOrderProperty ],
   [ rdf:type owl:Restriction ; owl:onProperty <https://admin-shell.io/aas/3/1/SubmodelElementCollection/value> ;
     owl:qualifiedCardinality "1"^^xsd:nonNegativeInteger ; owl:onClass arso:CommandStepsSMC ] .
-
-# Conditions state each term at most once
-arso:SkillConditionsSMC rdfs:subClassOf
-  [ rdf:type owl:Restriction ; owl:onProperty <https://admin-shell.io/aas/3/1/SubmodelElementCollection/value> ;
-    owl:maxQualifiedCardinality "1"^^xsd:nonNegativeInteger ; owl:onClass arso:ConditionsPreconditionProperty ],
-  [ rdf:type owl:Restriction ; owl:onProperty <https://admin-shell.io/aas/3/1/SubmodelElementCollection/value> ;
-    owl:maxQualifiedCardinality "1"^^xsd:nonNegativeInteger ; owl:onClass arso:ConditionsPostconditionProperty ],
-  [ rdf:type owl:Restriction ; owl:onProperty <https://admin-shell.io/aas/3/1/SubmodelElementCollection/value> ;
-    owl:maxQualifiedCardinality "1"^^xsd:nonNegativeInteger ; owl:onClass arso:ConditionsInvariantProperty ] .
