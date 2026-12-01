@@ -6,6 +6,9 @@ meaning is a meaning of the lab vocabulary; and members with and without what th
 """
 from pathlib import Path
 
+import json
+import os
+
 import pytest
 
 rdflib = pytest.importorskip("rdflib")
@@ -149,3 +152,65 @@ def test_members_with_what_their_kind_requires_conform():
 def test_a_member_missing_what_a_kind_above_it_requires_is_found(missing, message):
     ok, text = validate(members(drop=missing))
     assert not ok and message in text, text
+
+
+# ── aas-model's Type AASs against the kinds ─────────────────────────────────────────────────────────────────────
+# aas-model builds a Type AAS per kind with a type and exports it (examples/aas/types/). Beside this repository (or
+# $AAS_MODEL naming it), each one is checked against its kind here too, so that a change of the ontology that the types
+# no longer fit fails in the ontology's checks.
+
+AAS_MODEL = Path(os.environ.get("AAS_MODEL") or ROOT.parent / "aas-model")
+TYPE_FILES = sorted((AAS_MODEL / "examples" / "aas" / "types").glob("*.json"))
+
+
+def type_documents():
+    found = {}
+    for path in TYPE_FILES:
+        document = json.loads(path.read_text(encoding="utf-8"))
+        found[document["assetAdministrationShells"][0]["id"]] = document
+    return found
+
+
+def mandatory_meanings(document):
+    """The supplemental semantic ids of mandatory elements: in Variables/Knowledge, and among the coordinates."""
+    knowledge, points = set(), set()
+
+    def one(element):
+        return any(q.get("type") == "SMT/Cardinality" and q.get("value") in ("One", "OneToMany")
+                   for q in element.get("qualifiers", ()))
+
+    def walk(element, path, required):
+        required = required and one(element)
+        meanings = {s["keys"][0]["value"] for s in element.get("supplementalSemanticIds", ())}
+        if required and path.startswith("Variables/Knowledge/") and path.count("/") == 2:
+            knowledge.update(meanings)
+        if required and path.startswith("Variables/Measurements/Coordinates/") and path.count("/") == 3:
+            points.update(meanings)
+        if element.get("modelType") == "SubmodelElementCollection":
+            for child in element.get("value", []):
+                walk(child, f"{path}/{child['idShort']}", required)
+
+    for submodel in document["submodels"]:
+        for element in submodel.get("submodelElements", []):
+            walk(element, f"{submodel['idShort']}/{element['idShort']}", one(submodel))
+    return {LAB.hasProperty: knowledge, LAB.hasPoint: points}
+
+
+@pytest.mark.skipif(not TYPE_FILES, reason=f"no Type AASs at {AAS_MODEL} (clone AAU-AASPIRE/aas-model beside this)")
+def test_aas_models_type_aass_fit_the_kinds_and_their_shapes(types):
+    documents, shapes = type_documents(), graph(SHAPES)
+    requirements = list(required(shapes))
+    assert len(documents) >= 15
+    for identifier, document in documents.items():
+        shell = document["assetAdministrationShells"][0]
+        kind = URIRef(shell["assetInformation"]["assetType"])
+        assert kind in kinds(types), f"{shell['idShort']}: {kind} is no kind"
+        parent = shell.get("derivedFrom")
+        if parent:
+            above = documents[parent["keys"][-1]["value"]]["assetAdministrationShells"][0]
+            assert types.value(kind, RDFS.subClassOf) == URIRef(above["assetInformation"]["assetType"]), shell["idShort"]
+        classes = set(types.transitive_objects(kind, RDFS.subClassOf))
+        have = mandatory_meanings(document)
+        for target, path, meaning in requirements:
+            if target in classes:
+                assert str(meaning) in have[path], f"{shell['idShort']}: {meaning} is not mandatory"
