@@ -86,6 +86,14 @@
 # a Filling that keeps OutletImmersion between MinImmersion and
 # MaxImmersion, bounds the product gives: what makes it narrower is a
 # constraint, so it can be planned (docs/skill-planning.md).
+# 0.15 (1 Dec): the point kinds and the height a condition reads through a
+# subject's type (aaspire-internal docs/execution-plan.md D39): Mount is
+# now where a carrier holds what it carries (a container standing on a
+# shuttle), and AxisOrigin what Mount meant until 0.14, where a moving
+# part is fixed to its module at its zero; AbsoluteZ, the Z of a pose in
+# the line's root frame, beside AbsoluteX and AbsoluteY. The container's
+# geometry (InnerDiameter, InnerBottomHeight, RimHeight) is as in 0.10.
+#
 # 0.14 (30 Nov): the state of a container that is open to the air and of a
 # resource that serves no unit, for the execution model's dynamics and
 # derivations (aas-model docs/execution-model.md, draft 2): OpenTime, how long
@@ -121,7 +129,7 @@
 
 <https://smartproductionlab.aau.dk/semantics>
   rdf:type owl:Ontology ;
-  owl:versionInfo "0.14" ;
+  owl:versionInfo "0.15" ;
   owl:imports <http://www.w3id.org/hsu-aut/css> ;
   owl:imports <https://w3id.org/2025/pprl> ;
   owl:imports <http://www.w3id.org/hsu-aut/VDI2860> ;
@@ -527,15 +535,19 @@ lab:TableBase rdf:type owl:Class ;
 
 lab:ModuleBase rdf:type owl:Class ;
   rdfs:label "Module base" ;
-  rdfs:comment "The origin of a module: the middle of its front, at the table's height, Y out of the front, Z up. Its points and mounts are relative to it." .
+  rdfs:comment "The origin of a module: the middle of its front, at the table's height, Y out of the front, Z up. Its points and axis origins are relative to it." .
+
+lab:AxisOrigin rdf:type owl:Class ;
+  rdfs:label "Axis origin" ;
+  rdfs:comment "Where a moving part is fixed to its module, as it stands at its zero: the coordinate the moving part's own coordinate is relative to (what lab:Mount meant until 0.15)." .
 
 lab:Mount rdf:type owl:Class ;
   rdfs:label "Mount" ;
-  rdfs:comment "Where a moving part is fixed to its module, as it stands at its zero: the coordinate the moving part's own coordinate is relative to." .
+  rdfs:comment "Where a carrier holds what it carries: the face a container stands on, on a shuttle, relative to the carrier's own pose (0.15; until then the meaning of lab:AxisOrigin)." .
 
 lab:EndEffector rdf:type owl:Class ;
   rdfs:label "End effector" ;
-  rdfs:comment "The tool point of a moving part (the needle's tip, the press head, a gripper): relative to its mount, the value that moves following the part's measured position." .
+  rdfs:comment "The tool point of a moving part (the needle's tip, the press head, a gripper): relative to its axis origin, the value that moves following the part's measured position." .
 
 lab:Mover rdf:type owl:Class ;
   rdfs:label "Mover" ;
@@ -563,6 +575,10 @@ lab:AbsoluteX rdf:type owl:Class ; rdfs:subClassOf css:Property ;
 lab:AbsoluteY rdf:type owl:Class ; rdfs:subClassOf css:Property ;
   rdfs:label "Absolute Y" ; lab:valueType "number" ; lab:unit "mm" ; lab:cardinality "single" ;
   rdfs:comment "The Y of a pose in the line's root frame: a coordinate composed along its RelativeTo chain, or a carrier's reported position (0.11)." .
+
+lab:AbsoluteZ rdf:type owl:Class ; rdfs:subClassOf css:Property ;
+  rdfs:label "Absolute Z" ; lab:valueType "number" ; lab:unit "mm" ; lab:cardinality "single" ;
+  rdfs:comment "The Z of a pose in the line's root frame (up from the table's surface): a coordinate composed along its RelativeTo chain, such as a carrier's mount (0.15)." .
 
 lab:TransferPoint lab:placeTolerance 5.0 .
 
