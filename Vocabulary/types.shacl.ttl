@@ -20,7 +20,7 @@
 # Only what every member has is here: what one product or one module
 # adds is its type's.
 #
-# 0.1 (1 Dec): operational resources, shuttles, containers.
+# 0.1 (1 Dec): modules, shuttles, planar tables, containers.
 #################################################################
 
 <https://smartproductionlab.aau.dk/semantics/types/shapes>
@@ -29,15 +29,17 @@
   owl:imports <https://smartproductionlab.aau.dk/semantics/types> ;
   rdfs:comment "The meanings a member of each kind of resource and product has to have, as SHACL shapes." .
 
-lab:OperationalResourceShape rdf:type sh:NodeShape ;
-  sh:targetClass <Resource/Operational> ;
-  rdfs:comment "An operational resource serves one unit at a time: who it serves now (observed: the head of its process queue)." ;
+lab:ModuleShape rdf:type sh:NodeShape ;
+  sh:targetClass <Resource/Module> ;
+  rdfs:comment "A module serves one unit at a time: who it serves now (observed: the head of its process queue)." ;
   sh:property [ sh:path lab:hasProperty ; sh:qualifiedValueShape [ sh:class lab:OccupiedBy ] ; sh:qualifiedMinCount 1 ;
-                sh:message "an operational resource has no lab:OccupiedBy" ] .
+                sh:message "a module has no lab:OccupiedBy" ] .
 
 lab:ShuttleShape rdf:type sh:NodeShape ;
   sh:targetClass <Resource/Component/Shuttle> ;
-  rdfs:comment "A shuttle is where its reported pose is (AbsoluteX, AbsoluteY), at a place or none (Location, derived), and holds what it carries on its mount." ;
+  rdfs:comment "A shuttle serves one unit at a time (OccupiedBy), is where its reported pose is (AbsoluteX, AbsoluteY), at a place or none (Location, derived), and holds what it carries on its mount." ;
+  sh:property [ sh:path lab:hasProperty ; sh:qualifiedValueShape [ sh:class lab:OccupiedBy ] ; sh:qualifiedMinCount 1 ;
+                sh:message "a shuttle has no lab:OccupiedBy" ] ;
   sh:property [ sh:path lab:hasProperty ; sh:qualifiedValueShape [ sh:class lab:Location ] ; sh:qualifiedMinCount 1 ;
                 sh:message "a shuttle has no lab:Location" ] ;
   sh:property [ sh:path lab:hasProperty ; sh:qualifiedValueShape [ sh:class lab:AbsoluteX ] ; sh:qualifiedMinCount 1 ;
@@ -46,6 +48,12 @@ lab:ShuttleShape rdf:type sh:NodeShape ;
                 sh:message "a shuttle has no lab:AbsoluteY" ] ;
   sh:property [ sh:path lab:hasPoint ; sh:qualifiedValueShape [ sh:class lab:Mount ] ; sh:qualifiedMinCount 1 ;
                 sh:message "a shuttle has no lab:Mount" ] .
+
+lab:PlanarTableShape rdf:type sh:NodeShape ;
+  sh:targetClass <Resource/System/PlanarTable> ;
+  rdfs:comment "A planar table's base is the root of its line's coordinates: its shuttles' poses are relative to it." ;
+  sh:property [ sh:path lab:hasPoint ; sh:qualifiedValueShape [ sh:class lab:TableBase ] ; sh:qualifiedMinCount 1 ;
+                sh:message "a planar table has no lab:TableBase" ] .
 
 lab:ContainerShape rdf:type sh:NodeShape ;
   sh:targetClass <Product/Container> ;

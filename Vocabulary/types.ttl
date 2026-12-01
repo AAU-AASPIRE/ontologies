@@ -27,19 +27,16 @@
 # An IRI's path is not its place in the tree: a shuttle's begins with
 # .../Resource/Component, as the asset types of the shuttles always
 # have, so ARSO describes its AAS as a component's (arso:assetType), but
-# the class is below TransportResource. The IRIs are not in the lab
+# the class is directly below Resource. The IRIs are not in the lab
 # vocabulary's namespace because the AASs had them first.
 #
-# The kinds of resource follow ARSO's: a module (the unit of plug and
-# produce; the AP2030 stations are modules), a component of one, a system
-# of modules. A module's kind is what it is (a stoppering station, the
-# filling module), not a grouping by what it does: that is what its
-# capabilities say (the vocabulary's process and auxiliary capabilities).
-#
-# 0.1 (1 Dec): the resources as aas-model's resource_template has them,
-# without the protocol (MqttOperationalStation and the like are gone) and
-# without its Station, ProcessingStation and HandlingStation, which ARSO
-# has no kind for; Product, Container, Vial; Process.
+# 0.1 (1 Dec): the resources as ARSO has its kinds (module, component,
+# system), with shuttles and software; neither protocol
+# (MqttOperationalStation and the like), nor a grouping by what a
+# resource does (Station, ProcessingStation, HandlingStation), nor one by
+# what it has (PhysicalResource, OperationalResource) is a kind.
+# Systems: a production system, a production line, a planar table.
+# Product, Container, Vial; Process.
 #################################################################
 
 <https://smartproductionlab.aau.dk/semantics/types>
@@ -61,23 +58,21 @@ lab:hasPoint rdf:type owl:ObjectProperty ;
 
 #################################################################
 # Resources
+#
+# One level below Resource, as ARSO has its kinds: a module, a
+# component of one, a system made of resources; besides them a shuttle
+# and software. Who belongs to whom (a line has its modules and a table,
+# the table its shuttles, a module its components) is the systems'
+# Hierarchical Structures, never a subclass.
 #################################################################
 
 <Resource> rdf:type owl:Class ; rdfs:subClassOf css:Resource ;
   rdfs:label "Resource" ;
-  rdfs:comment "Anything of the lab that carries out skills: a module, a component of one, a shuttle, a system of modules, software. The root of the kinds of resource." .
+  rdfs:comment "Anything of the lab that carries out skills: a module, a component of one, a shuttle, a system of resources, software. The root of the kinds of resource." .
 
-<Resource/Physical> rdf:type owl:Class ; rdfs:subClassOf <Resource> ;
-  rdfs:label "Physical resource" ;
-  rdfs:comment "A resource that is a thing on a line, somewhere." .
-
-<Resource/Operational> rdf:type owl:Class ; rdfs:subClassOf <Resource/Physical> ;
-  rdfs:label "Operational resource" ;
-  rdfs:comment "A physical resource under module control: it serves one unit at a time, the head of its process queue (lab:OccupiedBy), and is occupied and released by the units it serves." .
-
-<Resource/Module> rdf:type owl:Class ; rdfs:subClassOf <Resource/Operational> ;
+<Resource/Module> rdf:type owl:Class ; rdfs:subClassOf <Resource> ;
   rdfs:label "Module" ;
-  rdfs:comment "The unit of plug and produce: a station of the line on its own controller, made of components (ARSO's resource AAS). The AP2030 stations are modules, as the lab's IEC 61499 modules are." .
+  rdfs:comment "The unit of plug and produce: a station of the line on its own controller, made of components (ARSO's resource AAS). It is under module control: it serves one unit at a time, the head of its process queue (lab:OccupiedBy). The AP2030 stations are modules, as the lab's IEC 61499 modules are." .
 
 <Resource/Module/StopperingStation> rdf:type owl:Class ; rdfs:subClassOf <Resource/Module> ;
   rdfs:label "Stoppering station" ;
@@ -107,11 +102,7 @@ lab:hasPoint rdf:type owl:ObjectProperty ;
   rdfs:label "Filling module" ;
   rdfs:comment "The lab's filling module: a needle on a linear axis, a pump and a scale." .
 
-<Resource/Module/StopperingPress> rdf:type owl:Class ; rdfs:subClassOf <Resource/Module> ;
-  rdfs:label "Stoppering press" ;
-  rdfs:comment "A press that stoppers a container held in it (the open-time example)." .
-
-<Resource/Component> rdf:type owl:Class ; rdfs:subClassOf <Resource/Physical> ;
+<Resource/Component> rdf:type owl:Class ; rdfs:subClassOf <Resource> ;
   rdfs:label "Component" ;
   rdfs:comment "A part of a module that acts (an axis, a pump, a scale): its skills are carried out by the module it is built into (ARSO's component AAS)." .
 
@@ -135,29 +126,33 @@ lab:hasPoint rdf:type owl:ObjectProperty ;
   rdfs:label "Stoppering piston" ;
   rdfs:comment "Presses a stopper into a container (lab:Pressing)." .
 
-<Resource/Transport> rdf:type owl:Class ; rdfs:subClassOf <Resource/Physical> ;
-  rdfs:label "Transport resource" ;
-  rdfs:comment "A resource that carries units from place to place." .
-
-<Resource/Component/Shuttle> rdf:type owl:Class ; rdfs:subClassOf <Resource/Transport> ;
+<Resource/Component/Shuttle> rdf:type owl:Class ; rdfs:subClassOf <Resource> ;
   rdfs:label "Shuttle" ;
-  rdfs:comment "A carrier that holds one unit on its mount (lab:Mount) and moves it between places; where it is (lab:Location) follows from its reported pose. Its IRI begins with .../Resource/Component, as the shuttles' asset types always have." .
+  rdfs:comment "A carrier that holds one unit on its mount (lab:Mount) and moves it between places; where it is (lab:Location) follows from its reported pose. Under module control, as a module is. Its IRI begins with .../Resource/Component, as the shuttles' asset types always have, so ARSO describes its AAS as a component's; it is not a component of a module." .
 
 <Resource/Component/Shuttle/PlanarShuttle> rdf:type owl:Class ; rdfs:subClassOf <Resource/Component/Shuttle> ;
   rdfs:label "Planar shuttle" ;
-  rdfs:comment "A mover of the planar motor table (an xbot), levitating over its flyways." .
+  rdfs:comment "A mover of a planar table (an xbot), levitating over its flyways; the table owns it." .
 
 <Resource/System> rdf:type owl:Class ; rdfs:subClassOf <Resource> ;
-  rdfs:label "Production system" ;
-  rdfs:comment "A production system made of modules, each found by its asset id (ARSO's system AAS)." .
+  rdfs:label "System" ;
+  rdfs:comment "A resource made of other resources, each found by its asset id in its Hierarchical Structures (ARSO's system AAS)." .
 
-<Resource/System/FillingLine> rdf:type owl:Class ; rdfs:subClassOf <Resource/System> ;
+<Resource/System/ProductionSystem> rdf:type owl:Class ; rdfs:subClassOf <Resource/System> ;
+  rdfs:label "Production system" ;
+  rdfs:comment "A production system: the lines it is made of." .
+
+<Resource/System/ProductionLine> rdf:type owl:Class ; rdfs:subClassOf <Resource/System> ;
+  rdfs:label "Production line" ;
+  rdfs:comment "A production line: its modules and the transport between them (a planar table); a production system may have it." .
+
+<Resource/System/FillingLine> rdf:type owl:Class ; rdfs:subClassOf <Resource/System/ProductionLine> ;
   rdfs:label "Filling line" ;
-  rdfs:comment "An aseptic filling line: its modules around a planar table." .
+  rdfs:comment "An aseptic filling line." .
 
 <Resource/System/PlanarTable> rdf:type owl:Class ; rdfs:subClassOf <Resource/System> ;
   rdfs:label "Planar table" ;
-  rdfs:comment "A planar motor table: its flyways and the shuttles over them." .
+  rdfs:comment "A magnetic levitation table: its flyways and the shuttles over them, which it owns; its base (lab:TableBase) is the root of its line's coordinates. A line owns it." .
 
 <Resource/Software> rdf:type owl:Class ; rdfs:subClassOf <Resource> ;
   rdfs:label "Software resource" ;
@@ -171,6 +166,9 @@ lab:hasPoint rdf:type owl:ObjectProperty ;
   rdfs:label "Orchestrator" ;
   rdfs:comment "Runs the plans: the behaviour trees of the units." .
 
+<Resource/StopperingPress> rdf:type owl:Class ; rdfs:subClassOf <Resource> ;
+  rdfs:label "Stoppering press" ;
+  rdfs:comment "A press that stoppers a container held in it, without module control (the open-time example)." .
 
 
 #################################################################

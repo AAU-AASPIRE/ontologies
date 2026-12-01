@@ -66,7 +66,7 @@ def test_the_kinds_are_the_asset_types_the_aass_have():
     recognised = {URIRef(str(o)) for o in g.objects(None, URIRef(str(ARSO) + "assetType"))}
     assert recognised and recognised <= found
     shuttle = URIRef(BASE + "Resource/Component/Shuttle")
-    assert g.value(shuttle, RDFS.subClassOf) == URIRef(BASE + "Resource/Transport")
+    assert g.value(shuttle, RDFS.subClassOf) == URIRef(BASE + "Resource")
 
 
 def test_protocol_is_no_kind(types):
@@ -101,7 +101,8 @@ VIAL = URIRef(BASE + "Product/Container/Vial")
 PLANAR_SHUTTLE = URIRef(BASE + "Resource/Component/Shuttle/PlanarShuttle")
 STATION = URIRef(BASE + "Resource/Module/StopperingStation")
 CONTAINER = ("InnerDiameter", "InnerBottomHeight", "RimHeight", "ContentVolume", "HeldBy")
-SHUTTLE = ("Location", "AbsoluteX", "AbsoluteY")
+SHUTTLE = ("OccupiedBy", "Location", "AbsoluteX", "AbsoluteY")
+TABLE = URIRef(BASE + "Resource/System/PlanarTable")
 
 
 def member(g, name, kind, properties=(), points=()):
@@ -121,6 +122,7 @@ def members(drop=None):
     member(g, "Vial1", VIAL, [p for p in CONTAINER if p != drop])
     member(g, "Shuttle1", PLANAR_SHUTTLE, [p for p in SHUTTLE if p != drop], [p for p in ("Mount",) if p != drop])
     member(g, "Station1", STATION, [p for p in ("OccupiedBy",) if p != drop])
+    member(g, "Table1", TABLE, points=[p for p in ("TableBase",) if p != drop])
     return g
 
 
@@ -139,7 +141,8 @@ def test_members_with_what_their_kind_requires_conform():
     ("HeldBy", "a container has no lab:HeldBy"),
     ("Mount", "a shuttle has no lab:Mount"),                                     # the planar shuttle: of Shuttle
     ("AbsoluteY", "a shuttle has no lab:AbsoluteY"),
-    ("OccupiedBy", "an operational resource has no lab:OccupiedBy"),            # the station: of OperationalResource
+    ("OccupiedBy", "a module has no lab:OccupiedBy"),                           # the station: of Module
+    ("TableBase", "a planar table has no lab:TableBase"),
 ])
 def test_a_member_missing_what_a_kind_above_it_requires_is_found(missing, message):
     ok, text = validate(members(drop=missing))
