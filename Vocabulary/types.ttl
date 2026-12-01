@@ -30,9 +30,16 @@
 # the class is below TransportResource. The IRIs are not in the lab
 # vocabulary's namespace because the AASs had them first.
 #
+# The kinds of resource follow ARSO's: a module (the unit of plug and
+# produce; the AP2030 stations are modules), a component of one, a system
+# of modules. A module's kind is what it is (a stoppering station, the
+# filling module), not a grouping by what it does: that is what its
+# capabilities say (the vocabulary's process and auxiliary capabilities).
+#
 # 0.1 (1 Dec): the resources as aas-model's resource_template has them,
-# without the protocol (MqttOperationalStation and the like are gone);
-# Product, Container, Vial; Process.
+# without the protocol (MqttOperationalStation and the like are gone) and
+# without its Station, ProcessingStation and HandlingStation, which ARSO
+# has no kind for; Product, Container, Vial; Process.
 #################################################################
 
 <https://smartproductionlab.aau.dk/semantics/types>
@@ -70,41 +77,29 @@ lab:hasPoint rdf:type owl:ObjectProperty ;
 
 <Resource/Module> rdf:type owl:Class ; rdfs:subClassOf <Resource/Operational> ;
   rdfs:label "Module" ;
-  rdfs:comment "The unit of plug and produce: an IEC 61499 program on its own controller, made of components (ARSO's resource AAS)." .
+  rdfs:comment "The unit of plug and produce: a station of the line on its own controller, made of components (ARSO's resource AAS). The AP2030 stations are modules, as the lab's IEC 61499 modules are." .
 
-<Resource/Module/Station> rdf:type owl:Class ; rdfs:subClassOf <Resource/Module> ;
-  rdfs:label "Station" ;
-  rdfs:comment "A module that speaks the stations' contract: PackML commands and states, and module control, over the protocol its instance's interface names." .
-
-<Resource/Module/ProcessingStation> rdf:type owl:Class ; rdfs:subClassOf <Resource/Module/Station> ;
-  rdfs:label "Processing station" ;
-  rdfs:comment "A station that changes a product." .
-
-<Resource/Module/StopperingStation> rdf:type owl:Class ; rdfs:subClassOf <Resource/Module/ProcessingStation> ;
+<Resource/Module/StopperingStation> rdf:type owl:Class ; rdfs:subClassOf <Resource/Module> ;
   rdfs:label "Stoppering station" ;
   rdfs:comment "Presses a stopper into a filled container (lab:Stoppering)." .
 
-<Resource/Module/CappingStation> rdf:type owl:Class ; rdfs:subClassOf <Resource/Module/ProcessingStation> ;
+<Resource/Module/CappingStation> rdf:type owl:Class ; rdfs:subClassOf <Resource/Module> ;
   rdfs:label "Capping station" ;
   rdfs:comment "Puts a cap on a stoppered container (lab:Capping)." .
 
-<Resource/Module/DispensingStation> rdf:type owl:Class ; rdfs:subClassOf <Resource/Module/ProcessingStation> ;
+<Resource/Module/DispensingStation> rdf:type owl:Class ; rdfs:subClassOf <Resource/Module> ;
   rdfs:label "Dispensing station" ;
   rdfs:comment "Fills a container (lab:Filling)." .
 
-<Resource/Module/HandlingStation> rdf:type owl:Class ; rdfs:subClassOf <Resource/Module/Station> ;
-  rdfs:label "Handling station" ;
-  rdfs:comment "A station that brings a product onto the line or takes it off." .
-
-<Resource/Module/LoadingStation> rdf:type owl:Class ; rdfs:subClassOf <Resource/Module/HandlingStation> ;
+<Resource/Module/LoadingStation> rdf:type owl:Class ; rdfs:subClassOf <Resource/Module> ;
   rdfs:label "Loading station" ;
   rdfs:comment "Puts a container on a carrier (lab:Loading)." .
 
-<Resource/Module/UnloadingStation> rdf:type owl:Class ; rdfs:subClassOf <Resource/Module/HandlingStation> ;
+<Resource/Module/UnloadingStation> rdf:type owl:Class ; rdfs:subClassOf <Resource/Module> ;
   rdfs:label "Unloading station" ;
   rdfs:comment "Takes a container off a carrier (lab:Unloading)." .
 
-<Resource/Module/InspectionStation> rdf:type owl:Class ; rdfs:subClassOf <Resource/Module/Station> ;
+<Resource/Module/InspectionStation> rdf:type owl:Class ; rdfs:subClassOf <Resource/Module> ;
   rdfs:label "Inspection station" ;
   rdfs:comment "Inspects a closed container (lab:Inspection)." .
 
