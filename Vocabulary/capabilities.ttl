@@ -86,9 +86,10 @@
 # a Filling that keeps OutletImmersion between MinImmersion and
 # MaxImmersion, bounds the product gives: what makes it narrower is a
 # constraint, so it can be planned (docs/skill-planning.md).
-# 0.16 (1 Dec): Moving, an axis is on its way (its program drives it), the
-# state a primitive's Conditions read beside Position and Referenced (ARSO
-# 0.16: Conditions as the execution model's terms).
+# 0.16 (1 Dec): Moving, an axis is on its way (its program drives it), and
+# AtHome, it is at its reference switch: the state a primitive's Conditions
+# read beside Position and Referenced (ARSO 0.16: Conditions as the
+# execution model's terms).
 #
 # 0.15 (1 Dec): the point kinds and the height a condition reads through a
 # subject's type (aaspire-internal docs/execution-plan.md D39): Mount is
@@ -341,6 +342,11 @@ lab:Moving rdf:type owl:Class ; rdfs:subClassOf css:Property ;
   rdfs:label "Moving" ; lab:valueType "boolean" ;
   rdfs:comment "An axis is on its way: its program drives it towards where it was sent." ;
   lab:characterizes lab:Positioning .
+
+lab:AtHome rdf:type owl:Class ; rdfs:subClassOf css:Property ;
+  rdfs:label "At home" ; lab:valueType "boolean" ;
+  rdfs:comment "An axis is at its reference: its home switch is pressed. Where it stops when it is referenced (Referenced says it has been there since it was switched on)." ;
+  lab:characterizes lab:Referencing .
 
 lab:FillPosition rdf:type owl:Class ; rdfs:subClassOf css:Property , lab:Position ;
   rdfs:label "Fill position" ; lab:valueType "number" ; lab:unit "mm" ;
@@ -652,6 +658,7 @@ lab:Capped lab:cardinality "single" .
 lab:Inspected lab:cardinality "single" .
 lab:Referenced lab:cardinality "single" .
 lab:Moving lab:cardinality "single" .
+lab:AtHome lab:cardinality "single" .
 lab:Tared lab:cardinality "single" .
 lab:Weight lab:cardinality "single" .
 lab:Holding lab:cardinality "single" .
