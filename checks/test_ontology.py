@@ -1,6 +1,7 @@
 """Consistency aid for the design guide (not part of the software's tests, and not a validation
 of the models): every ontology file parses, the set is consistent under OWL RL, and the worked
-filling-line example (PPRL/examples/filling-line.ttl) behaves as the design intends.
+filling-line example (PPRL/examples/filling-line.ttl) behaves as the design intends. The kinds of
+resource, product and process and their shapes: test_types.py.
 
     python -m pytest ontology/checks
 """
@@ -20,7 +21,8 @@ EX = Namespace("https://smartproductionlab.aau.dk/example/filling-line#")
 ERR = Namespace("http://www.daml.org/2002/03/agents/agent-ont#")
 EXAMPLE = ROOT / "PPRL" / "examples" / "filling-line.ttl"
 RULES = ROOT / "PPRL" / "PPRL-rules.shacl.ttl"
-ONTOLOGIES = [p for p in sorted(ROOT.rglob("*.ttl")) if p not in (EXAMPLE, RULES)]
+# SHACL shapes (*.shacl.ttl) are rules, not ontology: they are left out of the OWL RL closure.
+ONTOLOGIES = [p for p in sorted(ROOT.rglob("*.ttl")) if p != EXAMPLE and not p.name.endswith(".shacl.ttl")]
 
 
 def graph(*paths):

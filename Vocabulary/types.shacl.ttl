@@ -1,0 +1,62 @@
+@prefix lab:  <https://smartproductionlab.aau.dk/semantics/> .
+@prefix owl:  <http://www.w3.org/2002/07/owl#> .
+@prefix rdf:  <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix sh:   <http://www.w3.org/ns/shacl#> .
+@base <https://smartproductionlab.aau.dk/> .
+
+#################################################################
+# What a member of a kind (types.ttl) has to have: the meanings of its
+# properties and points, coarse (aaspire-internal docs/execution-plan.md
+# D33). A shape holds for the class it targets and every class below.
+#
+# A resource or product has a property (lab:hasProperty) whose class is
+# the meaning; in its AAS, an element with that supplemental semantic
+# id. aas-model checks that the Type AAS of every kind marks such an
+# element mandatory (SMT/Cardinality One or OneToMany), and modreg that
+# an instance holds every mandatory element of its type: so where the
+# element is, and that it is there, is the type's, not this file's.
+#
+# Only what every member has is here: what one product or one module
+# adds is its type's.
+#
+# 0.1 (1 Dec): operational resources, shuttles, containers.
+#################################################################
+
+<https://smartproductionlab.aau.dk/semantics/types/shapes>
+  rdf:type owl:Ontology ;
+  owl:versionInfo "0.1" ;
+  owl:imports <https://smartproductionlab.aau.dk/semantics/types> ;
+  rdfs:comment "The meanings a member of each kind of resource and product has to have, as SHACL shapes." .
+
+lab:OperationalResourceShape rdf:type sh:NodeShape ;
+  sh:targetClass <Resource/Operational> ;
+  rdfs:comment "An operational resource serves one unit at a time: who it serves now (observed: the head of its process queue)." ;
+  sh:property [ sh:path lab:hasProperty ; sh:qualifiedValueShape [ sh:class lab:OccupiedBy ] ; sh:qualifiedMinCount 1 ;
+                sh:message "an operational resource has no lab:OccupiedBy" ] .
+
+lab:ShuttleShape rdf:type sh:NodeShape ;
+  sh:targetClass <Resource/Component/Shuttle> ;
+  rdfs:comment "A shuttle is where its reported pose is (AbsoluteX, AbsoluteY), at a place or none (Location, derived), and holds what it carries on its mount." ;
+  sh:property [ sh:path lab:hasProperty ; sh:qualifiedValueShape [ sh:class lab:Location ] ; sh:qualifiedMinCount 1 ;
+                sh:message "a shuttle has no lab:Location" ] ;
+  sh:property [ sh:path lab:hasProperty ; sh:qualifiedValueShape [ sh:class lab:AbsoluteX ] ; sh:qualifiedMinCount 1 ;
+                sh:message "a shuttle has no lab:AbsoluteX" ] ;
+  sh:property [ sh:path lab:hasProperty ; sh:qualifiedValueShape [ sh:class lab:AbsoluteY ] ; sh:qualifiedMinCount 1 ;
+                sh:message "a shuttle has no lab:AbsoluteY" ] ;
+  sh:property [ sh:path lab:hasPoint ; sh:qualifiedValueShape [ sh:class lab:Mount ] ; sh:qualifiedMinCount 1 ;
+                sh:message "a shuttle has no lab:Mount" ] .
+
+lab:ContainerShape rdf:type sh:NodeShape ;
+  sh:targetClass <Product/Container> ;
+  rdfs:comment "A unit of a container has a geometry, which never changes, a content, and someone who holds it or none." ;
+  sh:property [ sh:path lab:hasProperty ; sh:qualifiedValueShape [ sh:class lab:InnerDiameter ] ; sh:qualifiedMinCount 1 ;
+                sh:message "a container has no lab:InnerDiameter" ] ;
+  sh:property [ sh:path lab:hasProperty ; sh:qualifiedValueShape [ sh:class lab:InnerBottomHeight ] ; sh:qualifiedMinCount 1 ;
+                sh:message "a container has no lab:InnerBottomHeight" ] ;
+  sh:property [ sh:path lab:hasProperty ; sh:qualifiedValueShape [ sh:class lab:RimHeight ] ; sh:qualifiedMinCount 1 ;
+                sh:message "a container has no lab:RimHeight" ] ;
+  sh:property [ sh:path lab:hasProperty ; sh:qualifiedValueShape [ sh:class lab:ContentVolume ] ; sh:qualifiedMinCount 1 ;
+                sh:message "a container has no lab:ContentVolume" ] ;
+  sh:property [ sh:path lab:hasProperty ; sh:qualifiedValueShape [ sh:class lab:HeldBy ] ; sh:qualifiedMinCount 1 ;
+                sh:message "a container has no lab:HeldBy" ] .

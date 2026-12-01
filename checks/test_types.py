@@ -1,0 +1,146 @@
+"""The kinds of resource, product and process (Vocabulary/types.ttl) and what a member of each has to have
+(Vocabulary/types.shacl.ttl): one tree, rooted in CSS; the asset types ARSO recognises are kinds; every required
+meaning is a meaning of the lab vocabulary; and members with and without what their kind requires are told apart.
+
+    python -m pytest checks
+"""
+from pathlib import Path
+
+import pytest
+
+rdflib = pytest.importorskip("rdflib")
+pyshacl = pytest.importorskip("pyshacl")
+from rdflib import BNode, Literal, Namespace, RDF, RDFS, OWL, URIRef  # noqa: E402
+
+ROOT = Path(__file__).resolve().parents[1]
+TYPES = ROOT / "Vocabulary" / "types.ttl"
+SHAPES = ROOT / "Vocabulary" / "types.shacl.ttl"
+VOCABULARY = ROOT / "Vocabulary" / "capabilities.ttl"
+ARSO_FILE = ROOT / "ARSO" / "ARSO_AAS.ttl"
+LAB = Namespace("https://smartproductionlab.aau.dk/semantics/")
+ARSO = Namespace("https://w3id.org/2025/arso#")
+CSS = Namespace("http://www.w3id.org/hsu-aut/css#")
+SH = Namespace("http://www.w3.org/ns/shacl#")
+BASE = "https://smartproductionlab.aau.dk/"
+ROOTS = {CSS.Resource, CSS.Product, CSS.Process}
+
+
+def graph(*paths):
+    g = rdflib.Graph()
+    for p in paths:
+        g.parse(p, format="turtle")
+    return g
+
+
+@pytest.fixture(scope="module")
+def types():
+    return graph(TYPES)
+
+
+def kinds(g):
+    return {c for c in g.subjects(RDF.type, OWL.Class) if isinstance(c, URIRef)}
+
+
+def test_the_kinds_form_one_tree_rooted_in_css(types):
+    found = kinds(types)
+    assert {URIRef(BASE + k) for k in ("Resource", "Product", "Process")} <= found
+    for c in found:
+        parents = list(types.objects(c, RDFS.subClassOf))
+        assert len(parents) == 1, f"{c} has {len(parents)} parents"
+        assert parents[0] in found or parents[0] in ROOTS, f"{c}: {parents[0]} is no kind"
+    # No cycle: every kind reaches a root of CSS.
+    for c in found:
+        seen, at = set(), c
+        while at not in ROOTS:
+            assert at not in seen, f"cycle at {at}"
+            seen.add(at)
+            at = types.value(at, RDFS.subClassOf)
+
+
+def test_the_kinds_are_the_asset_types_the_aass_have():
+    """Their IRIs are below the lab's base, not in its vocabulary's namespace; the asset types by which ARSO
+    recognises a module's, a component's and a system's AAS are kinds."""
+    g = graph(TYPES, ARSO_FILE)
+    found = kinds(graph(TYPES))
+    assert all(str(c).startswith(BASE) and not str(c).startswith(str(LAB)) for c in found)
+    recognised = {URIRef(str(o)) for o in g.objects(None, URIRef(str(ARSO) + "assetType"))}
+    assert recognised and recognised <= found
+    shuttle = URIRef(BASE + "Resource/Component/Shuttle")
+    assert g.value(shuttle, RDFS.subClassOf) == URIRef(BASE + "Resource/Transport")
+
+
+def test_protocol_is_no_kind(types):
+    assert not [c for c in kinds(types) if any(p in str(c) for p in ("Mqtt", "Opcua", "OPCUA", "MQTT"))]
+
+
+def required(shapes):
+    """(target class, path, required class) of every requirement in the shapes."""
+    for shape in shapes.subjects(RDF.type, SH.NodeShape):
+        target = shapes.value(shape, SH.targetClass)
+        for prop in shapes.objects(shape, SH.property):
+            yield target, shapes.value(prop, SH.path), shapes.value(shapes.value(prop, SH.qualifiedValueShape), SH["class"])
+
+
+def test_shapes_target_kinds_and_require_the_vocabularys_meanings(types):
+    shapes, vocabulary = graph(SHAPES), graph(VOCABULARY)
+    found = list(required(shapes))
+    assert len(found) >= 10
+    for target, path, meaning in found:
+        assert target in kinds(types), f"{target} is no kind"
+        assert path in (LAB.hasProperty, LAB.hasPoint)
+        assert (meaning, RDF.type, OWL.Class) in vocabulary, f"{meaning} is not in the vocabulary"
+        if path == LAB.hasProperty:
+            # A property a member has to have is state: it has one value or a set.
+            assert (meaning, LAB.cardinality, None) in vocabulary, f"{meaning} has no lab:cardinality"
+        else:
+            assert (meaning, RDFS.subClassOf, CSS.Property) not in vocabulary, f"{meaning} is a property, not a point"
+
+
+EX = Namespace("https://smartproductionlab.aau.dk/example/types#")
+VIAL = URIRef(BASE + "Product/Container/Vial")
+PLANAR_SHUTTLE = URIRef(BASE + "Resource/Component/Shuttle/PlanarShuttle")
+STATION = URIRef(BASE + "Resource/Module/StopperingStation")
+CONTAINER = ("InnerDiameter", "InnerBottomHeight", "RimHeight", "ContentVolume", "HeldBy")
+SHUTTLE = ("Location", "AbsoluteX", "AbsoluteY")
+
+
+def member(g, name, kind, properties=(), points=()):
+    it = EX[name]
+    g.add((it, RDF.type, kind))
+    for p in properties:
+        g.add((it, LAB.hasProperty, EX[f"{name}_{p}"]))
+        g.add((EX[f"{name}_{p}"], RDF.type, LAB[p]))
+    for p in points:
+        g.add((it, LAB.hasPoint, EX[f"{name}_{p}"]))
+        g.add((EX[f"{name}_{p}"], RDF.type, LAB[p]))
+    return g
+
+
+def members(drop=None):
+    g = rdflib.Graph()
+    member(g, "Vial1", VIAL, [p for p in CONTAINER if p != drop])
+    member(g, "Shuttle1", PLANAR_SHUTTLE, [p for p in SHUTTLE if p != drop], [p for p in ("Mount",) if p != drop])
+    member(g, "Station1", STATION, [p for p in ("OccupiedBy",) if p != drop])
+    return g
+
+
+def validate(data):
+    ok, _, text = pyshacl.validate(data, shacl_graph=graph(SHAPES), ont_graph=graph(TYPES), inference="rdfs")
+    return ok, text
+
+
+def test_members_with_what_their_kind_requires_conform():
+    ok, text = validate(members())
+    assert ok, text
+
+
+@pytest.mark.parametrize("missing, message", [
+    ("InnerBottomHeight", "a container has no lab:InnerBottomHeight"),          # the vial: required of Container
+    ("HeldBy", "a container has no lab:HeldBy"),
+    ("Mount", "a shuttle has no lab:Mount"),                                     # the planar shuttle: of Shuttle
+    ("AbsoluteY", "a shuttle has no lab:AbsoluteY"),
+    ("OccupiedBy", "an operational resource has no lab:OccupiedBy"),            # the station: of OperationalResource
+])
+def test_a_member_missing_what_a_kind_above_it_requires_is_found(missing, message):
+    ok, text = validate(members(drop=missing))
+    assert not ok and message in text, text
