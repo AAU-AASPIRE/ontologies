@@ -12,7 +12,7 @@
 
 <https://w3id.org/2025/arso>
   rdf:type owl:Ontology ;
-  owl:versionIRI <https://w3id.org/2025/arso/0.14.0> ;
+  owl:versionIRI <https://w3id.org/2025/arso/0.15.0> ;
   owl:imports <http://www.w3id.org/hsu-aut/css> ;
   owl:imports <https://admin-shell.io/aas/3/1/> ;
   owl:imports <https://w3id.org/2025/arso/modules/nameplate> ;
@@ -25,7 +25,11 @@
   owl:imports <https://w3id.org/2025/arso/modules/technical-data> ;
   owl:imports <https://w3id.org/2025/arso/modules/aimc> ;
   owl:imports <https://w3id.org/2025/arso/modules/control-configuration> ;
-  rdfs:comment """ARSO v0.14 — Domain extension ontology for Resource AAS.
+  rdfs:comment """ARSO v0.15 — Domain extension ontology for Resource AAS.
+
+  v0.15 (1 Dec 2026): a primitive's Completion gives way to its Duration (what After was: the open-loop
+  run time) and Timeout, each in the execution model's form of a Duration: a Value in seconds, or a Formula
+  over the Start Operation's inputs (Modules/skills.ttl v0.12).
 
   v0.14 (28 Oct 2026): the lab's shared AAS model's (aas-model's) Variables replace Operational Data
   (Modules/variables.ttl): live values as Properties whose meaning is their supplemental semanticId,

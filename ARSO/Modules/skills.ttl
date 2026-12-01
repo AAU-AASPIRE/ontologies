@@ -49,6 +49,12 @@
 # run-time form of what the capability the primitive realizes states for planning (Capability
 # Description, property constraints).
 #
+# v0.12 (1 Dec): Completion is gone. Its After is the skill's Duration (the open-loop run time),
+# its Timeout the skill's Timeout (the longest a closed-loop run may take before it fails with
+# the error Timeout), each in the execution model's form of a capability's Duration (aas-model
+# docs/execution-model.md 5.7): a Value in seconds, or a Formula whose Arguments are the Start
+# Operation's inputs. A primitive has the one or the other.
+#
 # Skills (Submodel)
 #   ├─ RuleSet [Property, xs:string, 0..1] — the URI of the rule set the program is built by
 #   │    (v0.10), e.g. https://smartproductionlab.aau.dk/rules/module/2
@@ -86,8 +92,12 @@
 #   │         │              └─ Steps [SMC, 0..1] — Kind conditional: its body
 #   │         ├─ Conditions [SMC, 0..1] — of a primitive (v0.11): Precondition,
 #   │         │    Postcondition, Invariant (css:Constraint), over the resource's signals
-#   │         ├─ Completion [SMC, 0..1] — of a primitive (v0.11): After (an open-loop
-#   │         │    duration, when no Postcondition ends it), Timeout
+#   │         ├─ Duration [SMC, 0..1] — of a primitive ended by a time (v0.12): Value
+#   │         │    (seconds) or Formula (over the Start Operation's inputs), as a
+#   │         │    capability's Duration; semanticId .../execution/Duration/1/0
+#   │         ├─ Timeout [SMC, 0..1] — of a primitive ended by its Postcondition
+#   │         │    (v0.12): the longest it may run, the same form;
+#   │         │    semanticId .../skill/Timeout
 #   │         │  --- the short form: a skill described without its commands ---
 #   │         ├─ {skill_name} [Operation, 0..1] — the Operation that starts it
 #   │         ├─ InterfaceReference [ReferenceElement, 0..1] — the AID action
@@ -402,7 +412,7 @@ arso:OperandStepIdProperty rdf:type owl:Class ;
 
 
 #################################################################
-# ELEMENT TYPES — Conditions and Completion of a primitive (v0.11; Contract until v0.10)
+# ELEMENT TYPES — Conditions, Duration and Timeout of a primitive (v0.11, v0.12; Contract until v0.10)
 #################################################################
 
 arso:SkillConditionsSMC rdf:type owl:Class ;
@@ -429,23 +439,19 @@ arso:ConditionsInvariantProperty rdf:type owl:Class ;
   arso:idShort "Invariant" ;
   rdfs:comment "Property Invariant (xs:string) — what has to hold all the while the skill runs. An expression over the resource's signals and the skill's parameters." .
 
-arso:SkillCompletionSMC rdf:type owl:Class ;
+arso:SkillDurationSMC rdf:type owl:Class ;
   rdfs:subClassOf aas:SubmodelElementCollection ;
   arso:parentClass arso:SkillSMC ;
-  arso:idShort "Completion" ;
-  rdfs:comment "SMC Completion — of a primitive skill: how it ends when no Postcondition ends it (After), and the longest it may run (Timeout). Was part of Contract until v0.10." .
+  arso:idShort "Duration" ;
+  arso:semanticId "https://smartproductionlab.aau.dk/execution/Duration/1/0" ;
+  rdfs:comment "SMC Duration — of a primitive skill a time ends (no Postcondition): how long it runs, in seconds; it has succeeded when that has passed. A Value, or a Formula whose Arguments are the Start Operation's inputs, as a capability's Duration in the execution model (aas-model docs/execution-model.md 5.7). Was Completion/After until v0.11 (v0.12)." .
 
-arso:CompletionAfterProperty rdf:type owl:Class ;
-  rdfs:subClassOf aas:Property ;
-  arso:parentClass arso:SkillCompletionSMC ;
-  arso:idShort "After" ;
-  rdfs:comment "Property After (xs:string) — the open-loop duration: the skill has succeeded when it has passed, in seconds (a time ends it). A number or an expression over the skill's parameters." .
-
-arso:CompletionTimeoutProperty rdf:type owl:Class ;
-  rdfs:subClassOf aas:Property ;
-  arso:parentClass arso:SkillCompletionSMC ;
+arso:SkillTimeoutSMC rdf:type owl:Class ;
+  rdfs:subClassOf aas:SubmodelElementCollection ;
+  arso:parentClass arso:SkillSMC ;
   arso:idShort "Timeout" ;
-  rdfs:comment "Property Timeout (xs:string) — the longest the skill may run, a duration." .
+  arso:semanticId "https://smartproductionlab.aau.dk/skill/Timeout" ;
+  rdfs:comment "SMC Timeout — of a primitive skill its Postcondition ends: the longest it may run, in seconds, before the program aborts it with the error Timeout. A Value, or a Formula over the Start Operation's inputs, in the form of a Duration. Was Completion/Timeout until v0.11 (v0.12)." .
 
 
 #################################################################
@@ -530,7 +536,9 @@ arso:SkillSMC rdfs:subClassOf
   [ rdf:type owl:Restriction ; owl:onProperty <https://admin-shell.io/aas/3/1/SubmodelElementCollection/value> ;
     owl:maxQualifiedCardinality "1"^^xsd:nonNegativeInteger ; owl:onClass arso:SkillConditionsSMC ],
   [ rdf:type owl:Restriction ; owl:onProperty <https://admin-shell.io/aas/3/1/SubmodelElementCollection/value> ;
-    owl:maxQualifiedCardinality "1"^^xsd:nonNegativeInteger ; owl:onClass arso:SkillCompletionSMC ] .
+    owl:maxQualifiedCardinality "1"^^xsd:nonNegativeInteger ; owl:onClass arso:SkillDurationSMC ],
+  [ rdf:type owl:Restriction ; owl:onProperty <https://admin-shell.io/aas/3/1/SubmodelElementCollection/value> ;
+    owl:maxQualifiedCardinality "1"^^xsd:nonNegativeInteger ; owl:onClass arso:SkillTimeoutSMC ] .
 
 # A command has at most one action and one list of steps (that it has an Operation is a rule)
 arso:SkillCommandSMC rdfs:subClassOf
@@ -588,7 +596,7 @@ arso:FlowBranchSMC rdfs:subClassOf
   [ rdf:type owl:Restriction ; owl:onProperty <https://admin-shell.io/aas/3/1/SubmodelElementCollection/value> ;
     owl:qualifiedCardinality "1"^^xsd:nonNegativeInteger ; owl:onClass arso:CommandStepsSMC ] .
 
-# Conditions and Completion state each term at most once
+# Conditions state each term at most once
 arso:SkillConditionsSMC rdfs:subClassOf
   [ rdf:type owl:Restriction ; owl:onProperty <https://admin-shell.io/aas/3/1/SubmodelElementCollection/value> ;
     owl:maxQualifiedCardinality "1"^^xsd:nonNegativeInteger ; owl:onClass arso:ConditionsPreconditionProperty ],
@@ -596,9 +604,3 @@ arso:SkillConditionsSMC rdfs:subClassOf
     owl:maxQualifiedCardinality "1"^^xsd:nonNegativeInteger ; owl:onClass arso:ConditionsPostconditionProperty ],
   [ rdf:type owl:Restriction ; owl:onProperty <https://admin-shell.io/aas/3/1/SubmodelElementCollection/value> ;
     owl:maxQualifiedCardinality "1"^^xsd:nonNegativeInteger ; owl:onClass arso:ConditionsInvariantProperty ] .
-
-arso:SkillCompletionSMC rdfs:subClassOf
-  [ rdf:type owl:Restriction ; owl:onProperty <https://admin-shell.io/aas/3/1/SubmodelElementCollection/value> ;
-    owl:maxQualifiedCardinality "1"^^xsd:nonNegativeInteger ; owl:onClass arso:CompletionAfterProperty ],
-  [ rdf:type owl:Restriction ; owl:onProperty <https://admin-shell.io/aas/3/1/SubmodelElementCollection/value> ;
-    owl:maxQualifiedCardinality "1"^^xsd:nonNegativeInteger ; owl:onClass arso:CompletionTimeoutProperty ] .
