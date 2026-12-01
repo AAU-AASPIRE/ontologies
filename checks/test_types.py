@@ -43,7 +43,9 @@ def kinds(g):
 
 def test_the_kinds_form_one_tree_rooted_in_css(types):
     found = kinds(types)
-    assert {URIRef(BASE + k) for k in ("Resource", "Product", "Process")} <= found
+    assert {URIRef(BASE + k) for k in ("Resource", "Product", "Part", "Process")} <= found
+    # A part is no product: it has no recipe of its own.
+    assert URIRef(BASE + "Product") not in set(types.transitive_objects(URIRef(BASE + "Part/Container/Vial"), RDFS.subClassOf))
     for c in found:
         parents = list(types.objects(c, RDFS.subClassOf))
         assert len(parents) == 1, f"{c} has {len(parents)} parents"
@@ -97,10 +99,10 @@ def test_shapes_target_kinds_and_require_the_vocabularys_meanings(types):
 
 
 EX = Namespace("https://smartproductionlab.aau.dk/example/types#")
-VIAL = URIRef(BASE + "Product/Container/Vial")
+VIAL = URIRef(BASE + "Product/VialProduct")
 PLANAR_SHUTTLE = URIRef(BASE + "Resource/Component/Shuttle/PlanarShuttle")
 STATION = URIRef(BASE + "Resource/Module/StopperingStation")
-CONTAINER = ("InnerDiameter", "InnerBottomHeight", "RimHeight", "ContentVolume", "HeldBy")
+LIQUID_PRODUCT = ("InnerDiameter", "InnerBottomHeight", "RimHeight", "ContentVolume", "HeldBy")
 SHUTTLE = ("OccupiedBy", "Location", "AbsoluteX", "AbsoluteY")
 TABLE = URIRef(BASE + "Resource/System/PlanarTable")
 
@@ -119,7 +121,7 @@ def member(g, name, kind, properties=(), points=()):
 
 def members(drop=None):
     g = rdflib.Graph()
-    member(g, "Vial1", VIAL, [p for p in CONTAINER if p != drop])
+    member(g, "Vial1", VIAL, [p for p in LIQUID_PRODUCT if p != drop])
     member(g, "Shuttle1", PLANAR_SHUTTLE, [p for p in SHUTTLE if p != drop], [p for p in ("Mount",) if p != drop])
     member(g, "Station1", STATION, [p for p in ("OccupiedBy",) if p != drop])
     member(g, "Table1", TABLE, points=[p for p in ("TableBase",) if p != drop])
@@ -137,8 +139,8 @@ def test_members_with_what_their_kind_requires_conform():
 
 
 @pytest.mark.parametrize("missing, message", [
-    ("InnerBottomHeight", "a container has no lab:InnerBottomHeight"),          # the vial: required of Container
-    ("HeldBy", "a container has no lab:HeldBy"),
+    ("InnerBottomHeight", "a liquid product has no lab:InnerBottomHeight"),     # the vial product: of LiquidProduct
+    ("HeldBy", "a product has no lab:HeldBy"),                                  # and of Product
     ("Mount", "a shuttle has no lab:Mount"),                                     # the planar shuttle: of Shuttle
     ("AbsoluteY", "a shuttle has no lab:AbsoluteY"),
     ("OccupiedBy", "a module has no lab:OccupiedBy"),                           # the station: of Module

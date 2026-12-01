@@ -20,7 +20,7 @@
 # Only what every member has is here: what one product or one module
 # adds is its type's.
 #
-# 0.1 (1 Dec): modules, shuttles, planar tables, containers.
+# 0.1 (1 Dec): modules, shuttles, planar tables, products, liquid products.
 #################################################################
 
 <https://smartproductionlab.aau.dk/semantics/types/shapes>
@@ -55,16 +55,20 @@ lab:PlanarTableShape rdf:type sh:NodeShape ;
   sh:property [ sh:path lab:hasPoint ; sh:qualifiedValueShape [ sh:class lab:TableBase ] ; sh:qualifiedMinCount 1 ;
                 sh:message "a planar table has no lab:TableBase" ] .
 
-lab:ContainerShape rdf:type sh:NodeShape ;
-  sh:targetClass <Product/Container> ;
-  rdfs:comment "A unit of a container has a geometry, which never changes, a content, and someone who holds it or none." ;
-  sh:property [ sh:path lab:hasProperty ; sh:qualifiedValueShape [ sh:class lab:InnerDiameter ] ; sh:qualifiedMinCount 1 ;
-                sh:message "a container has no lab:InnerDiameter" ] ;
-  sh:property [ sh:path lab:hasProperty ; sh:qualifiedValueShape [ sh:class lab:InnerBottomHeight ] ; sh:qualifiedMinCount 1 ;
-                sh:message "a container has no lab:InnerBottomHeight" ] ;
-  sh:property [ sh:path lab:hasProperty ; sh:qualifiedValueShape [ sh:class lab:RimHeight ] ; sh:qualifiedMinCount 1 ;
-                sh:message "a container has no lab:RimHeight" ] ;
-  sh:property [ sh:path lab:hasProperty ; sh:qualifiedValueShape [ sh:class lab:ContentVolume ] ; sh:qualifiedMinCount 1 ;
-                sh:message "a container has no lab:ContentVolume" ] ;
+lab:ProductShape rdf:type sh:NodeShape ;
+  sh:targetClass <Product> ;
+  rdfs:comment "A unit of a product is held by someone or none." ;
   sh:property [ sh:path lab:hasProperty ; sh:qualifiedValueShape [ sh:class lab:HeldBy ] ; sh:qualifiedMinCount 1 ;
-                sh:message "a container has no lab:HeldBy" ] .
+                sh:message "a product has no lab:HeldBy" ] .
+
+lab:LiquidProductShape rdf:type sh:NodeShape ;
+  sh:targetClass <Product/LiquidProduct> ;
+  rdfs:comment "A unit of a liquid product has its container's geometry, which never changes, and a content." ;
+  sh:property [ sh:path lab:hasProperty ; sh:qualifiedValueShape [ sh:class lab:InnerDiameter ] ; sh:qualifiedMinCount 1 ;
+                sh:message "a liquid product has no lab:InnerDiameter" ] ;
+  sh:property [ sh:path lab:hasProperty ; sh:qualifiedValueShape [ sh:class lab:InnerBottomHeight ] ; sh:qualifiedMinCount 1 ;
+                sh:message "a liquid product has no lab:InnerBottomHeight" ] ;
+  sh:property [ sh:path lab:hasProperty ; sh:qualifiedValueShape [ sh:class lab:RimHeight ] ; sh:qualifiedMinCount 1 ;
+                sh:message "a liquid product has no lab:RimHeight" ] ;
+  sh:property [ sh:path lab:hasProperty ; sh:qualifiedValueShape [ sh:class lab:ContentVolume ] ; sh:qualifiedMinCount 1 ;
+                sh:message "a liquid product has no lab:ContentVolume" ] .

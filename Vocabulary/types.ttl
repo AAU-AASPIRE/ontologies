@@ -36,7 +36,8 @@
 # resource does (Station, ProcessingStation, HandlingStation), nor one by
 # what it has (PhysicalResource, OperationalResource) is a kind.
 # Systems: a production system, a production line, a planar table.
-# Product, Container, Vial; Process.
+# Product with LiquidProduct (Vial-, Cartridge-, SyringeProduct) and Part
+# (Container, Closure, Liquid), side by side; Process.
 #################################################################
 
 <https://smartproductionlab.aau.dk/semantics/types>
@@ -172,21 +173,72 @@ lab:hasPoint rdf:type owl:ObjectProperty ;
 
 
 #################################################################
-# Products
+# Products and parts
+#
+# A product is what a line makes and an order asks for: a unit of it is
+# what a batch's behaviour tree makes, and what a subject stands for when
+# it is a unit. A part is what goes into a product: a container, a
+# closure, the liquid. Both are below css:Product, side by side: a part
+# has no recipe of its own unless it gets a product AAS. Being an
+# assembly is no kind (ISO 10303-44: a product is an assembly by its
+# component usages): what a product is made of is its bill of material.
 #################################################################
 
 <Product> rdf:type owl:Class ; rdfs:subClassOf css:Product ;
   rdfs:label "Product" ;
-  rdfs:comment "A kind of product the lab makes. A unit of it is what a batch's behaviour tree makes, and what a subject stands for when it is a unit." .
+  rdfs:comment "What a line makes and an order asks for (APSO's product AAS): its recipe, the processes it needs, its bill of material." .
 
-<Product/Container> rdf:type owl:Class ; rdfs:subClassOf <Product> ;
+<Product/LiquidProduct> rdf:type owl:Class ; rdfs:subClassOf <Product> ;
+  rdfs:label "Liquid product" ;
+  rdfs:comment "A liquid product filled into a container and closed: a unit of it has its container's geometry (lab:InnerDiameter, lab:InnerBottomHeight, lab:RimHeight), which says where the liquid is, and a content (lab:ContentVolume)." .
+
+<Product/VialProduct> rdf:type owl:Class ; rdfs:subClassOf <Product/LiquidProduct> ;
+  rdfs:label "Vial product" ;
+  rdfs:comment "A liquid product in a vial, closed with a stopper and a crimp cap." .
+
+<Product/CartridgeProduct> rdf:type owl:Class ; rdfs:subClassOf <Product/LiquidProduct> ;
+  rdfs:label "Cartridge product" ;
+  rdfs:comment "A liquid product in a cartridge for a pen." .
+
+<Product/SyringeProduct> rdf:type owl:Class ; rdfs:subClassOf <Product/LiquidProduct> ;
+  rdfs:label "Syringe product" ;
+  rdfs:comment "A liquid product in a prefilled syringe." .
+
+<Part> rdf:type owl:Class ; rdfs:subClassOf css:Product ;
+  rdfs:label "Part" ;
+  rdfs:comment "What goes into a product (APSO's part AAS): a component counted in pieces, or a material measured in an amount, named by a node of the product's bill of material." .
+
+<Part/Container> rdf:type owl:Class ; rdfs:subClassOf <Part> ;
   rdfs:label "Container" ;
-  rdfs:comment "A product that holds a content (a vial, a syringe, a cartridge): its geometry (lab:InnerDiameter, lab:InnerBottomHeight, lab:RimHeight) says where its content is, its lab:ContentVolume how much there is." .
+  rdfs:comment "A part that holds a content: a vial, a cartridge, a syringe." .
 
-<Product/Container/Vial> rdf:type owl:Class ; rdfs:subClassOf <Product/Container> ;
+<Part/Container/Vial> rdf:type owl:Class ; rdfs:subClassOf <Part/Container> ;
   rdfs:label "Vial" ;
-  rdfs:comment "A glass vial, closed with a stopper and a crimp cap." .
+  rdfs:comment "A glass vial." .
 
+<Part/Container/Cartridge> rdf:type owl:Class ; rdfs:subClassOf <Part/Container> ;
+  rdfs:label "Cartridge" ;
+  rdfs:comment "A glass cartridge for a pen." .
+
+<Part/Container/Syringe> rdf:type owl:Class ; rdfs:subClassOf <Part/Container> ;
+  rdfs:label "Syringe" ;
+  rdfs:comment "A syringe barrel." .
+
+<Part/Closure> rdf:type owl:Class ; rdfs:subClassOf <Part> ;
+  rdfs:label "Closure" ;
+  rdfs:comment "A part that closes a container: a stopper, a cap." .
+
+<Part/Closure/Stopper> rdf:type owl:Class ; rdfs:subClassOf <Part/Closure> ;
+  rdfs:label "Stopper" ;
+  rdfs:comment "A rubber stopper pressed into a container." .
+
+<Part/Closure/Cap> rdf:type owl:Class ; rdfs:subClassOf <Part/Closure> ;
+  rdfs:label "Cap" ;
+  rdfs:comment "A cap put on a stoppered container and crimped or screwed." .
+
+<Part/Liquid> rdf:type owl:Class ; rdfs:subClassOf <Part> ;
+  rdfs:label "Liquid" ;
+  rdfs:comment "A liquid that is filled into a container (the drug solution, a buffer): measured in an amount (mL), not counted." .
 
 
 #################################################################
