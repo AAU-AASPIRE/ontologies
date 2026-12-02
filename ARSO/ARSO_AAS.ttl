@@ -12,7 +12,7 @@
 
 <https://w3id.org/2025/arso>
   rdf:type owl:Ontology ;
-  owl:versionIRI <https://w3id.org/2025/arso/0.16.0> ;
+  owl:versionIRI <https://w3id.org/2025/arso/0.17.0> ;
   owl:imports <http://www.w3id.org/hsu-aut/css> ;
   owl:imports <https://admin-shell.io/aas/3/1/> ;
   owl:imports <https://w3id.org/2025/arso/modules/nameplate> ;
@@ -25,7 +25,10 @@
   owl:imports <https://w3id.org/2025/arso/modules/technical-data> ;
   owl:imports <https://w3id.org/2025/arso/modules/aimc> ;
   owl:imports <https://w3id.org/2025/arso/modules/control-configuration> ;
-  rdfs:comment """ARSO v0.16 — Domain extension ontology for Resource AAS.
+  rdfs:comment """ARSO v0.17 — Domain extension ontology for Resource AAS.
+
+  v0.17 (2 Dec 2026): a step's Binding is an operand of the execution model: a Value, a SourceElement (a variable of
+  the command's Operation, or an earlier step's Output) or a Formula over those (Modules/skills.ttl v0.14).
 
   v0.16 (1 Dec 2026): a primitive's Conditions are the execution model's term trees (Subjects, Pre,
   Invariant, Post) over the resource's own Knowledge and the Start Operation's inputs, in place of the ST

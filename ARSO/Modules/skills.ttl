@@ -55,6 +55,10 @@
 # docs/execution-model.md 5.7): a Value in seconds, or a Formula whose Arguments are the Start
 # Operation's inputs. A primitive has the one or the other.
 #
+# v0.14 (2 Dec): a Binding is an operand (aaspire-internal D40): beside a Value and a
+# SourceElement (now also the Output of an earlier step), a Formula, the execution model's,
+# over the command's inputs and earlier steps' outputs.
+#
 # v0.13 (1 Dec): Conditions are term trees. Pre, Invariant and Post hold the execution model's
 # terms (aas-model docs/execution-model.md section 5) over the resource's own state (its Knowledge,
 # observed from its signals) and the Start Operation's inputs, with Subjects (item 0: the resource
@@ -83,10 +87,10 @@
 #   │         │              │    skill it runs (running it is its Start), of this
 #   │         │              │    AAS or of the AAS of a part
 #   │         │              ├─ Bindings [SMC, 0..1] — Binding_0000, ...: Name (an
-#   │         │              │    input of that skill), and Value (a constant) or
+#   │         │              │    input of that skill), and Value (a constant),
 #   │         │              │    SourceElement (the variable of this command's
-#   │         │              │    Operation it is handed); InputReference: the
-#   │         │              │    input itself
+#   │         │              │    Operation, or an earlier step's Output) or Formula
+#   │         │              │    (over those, v0.14); InputReference: the input
 #   │         │              ├─ Outputs [SMC, 0..1] — Output_0000, ...: OutputId (a
 #   │         │              │    result of this command), Name, DataType, Unit and
 #   │         │              │    ResultReference (the result of the step's skill
@@ -263,7 +267,7 @@ arso:StepBindingSMC rdf:type owl:Class ;
   rdfs:subClassOf aas:SubmodelElementCollection ;
   arso:parentClass arso:StepBindingsSMC ;
   arso:semanticId "https://smartproductionlab.aau.dk/ProductionSequence/Binding/1/0" ;
-  rdfs:comment "SMC Binding_0000, ... — one input of the step's skill (Name): a constant (Value) or a variable of the command's Operation (SourceElement)." .
+  rdfs:comment "SMC Binding_0000, ... — one input of the step's skill (Name) and what it is handed, an operand of the execution model: a constant (Value), an element (SourceElement: a variable of the command's Operation, or the Output of an earlier step of the same flow), or a Formula over such elements (v0.14)." .
 
 arso:BindingValueProperty rdf:type owl:Class ;
   rdfs:subClassOf aas:Property ;
@@ -277,7 +281,14 @@ arso:BindingSourceElementRef rdf:type owl:Class ;
   arso:parentClass arso:StepBindingSMC , arso:ConditionOperandSMC ;
   arso:idShort "SourceElement" ;
   arso:semanticId "https://smartproductionlab.aau.dk/ProductionSequence/SourceElement/1/0" ;
-  rdfs:comment "ReferenceElement SourceElement — the variable of the command's Operation that is handed down to the input, or that a Condition looks at." .
+  rdfs:comment "ReferenceElement SourceElement — what is handed down to the input: a variable of the command's Operation, or the Output (Output_0000, ...) of an earlier step of the same flow, whose result it is (v0.14); of a Condition, the variable it looks at." .
+
+arso:BindingFormulaSMC rdf:type owl:Class ;
+  rdfs:subClassOf aas:SubmodelElementCollection ;
+  arso:parentClass arso:StepBindingSMC ;
+  arso:idShort "Formula" ;
+  arso:semanticId "https://smartproductionlab.aau.dk/execution/Term/Formula/1/0" ;
+  rdfs:comment "SMC Formula — what the input is handed, computed: the execution model's Formula (aas-model docs/execution-model.md 5.5), its Text over $0, $1, ... and its Arguments, each a RelationshipElement whose first is this AAS and second a variable of the command's Operation or the Output of an earlier step of the flow; its unit a Unit qualifier. The program computes it as the step starts (v0.14)." .
 
 arso:BindingInputReferenceRef rdf:type owl:Class ;
   rdfs:subClassOf aas:ReferenceElement ;
@@ -570,7 +581,9 @@ arso:ConditionGroupSMC rdfs:subClassOf
 # A Binding names its input; a Branch has its identifier, name and order
 arso:StepBindingSMC rdfs:subClassOf
   [ rdf:type owl:Restriction ; owl:onProperty <https://admin-shell.io/aas/3/1/SubmodelElementCollection/value> ;
-    owl:qualifiedCardinality "1"^^xsd:nonNegativeInteger ; owl:onClass arso:FlowNameProperty ] .
+    owl:qualifiedCardinality "1"^^xsd:nonNegativeInteger ; owl:onClass arso:FlowNameProperty ],
+  [ rdf:type owl:Restriction ; owl:onProperty <https://admin-shell.io/aas/3/1/SubmodelElementCollection/value> ;
+    owl:maxQualifiedCardinality "1"^^xsd:nonNegativeInteger ; owl:onClass arso:BindingFormulaSMC ] .
 
 arso:StepOutputSMC rdfs:subClassOf
   [ rdf:type owl:Restriction ; owl:onProperty <https://admin-shell.io/aas/3/1/SubmodelElementCollection/value> ;
