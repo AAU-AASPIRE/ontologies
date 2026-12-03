@@ -86,6 +86,15 @@
 # a Filling that keeps OutletImmersion between MinImmersion and
 # MaxImmersion, bounds the product gives: what makes it narrower is a
 # constraint, so it can be planned (docs/skill-planning.md).
+# 0.17 (3 Dec): where a skill acts. A ProcessingPoint is where the
+# container has to be for a module's process to act on it, and the place a
+# shuttle is sent to (placeTolerance); a TransferPoint only marks where a
+# shuttle passes on its way to a station, as the planar table waits and
+# queues the moves itself. Location is also a unit's: where the resource
+# holding it is (its custody, HeldBy, transitively), so a capability can
+# need its unit at a point. Density, of a liquid product, turns what a
+# scale weighs into the content's volume.
+#
 # 0.16 (1 Dec): Moving, an axis is on its way (its program drives it), and
 # AtHome, it is at its reference switch: the state a primitive's Conditions
 # read beside Position and Referenced (ARSO 0.16: Conditions as the
@@ -134,7 +143,7 @@
 
 <https://smartproductionlab.aau.dk/semantics>
   rdf:type owl:Ontology ;
-  owl:versionInfo "0.16" ;
+  owl:versionInfo "0.17" ;
   owl:imports <http://www.w3id.org/hsu-aut/css> ;
   owl:imports <https://w3id.org/2025/pprl> ;
   owl:imports <http://www.w3id.org/hsu-aut/VDI2860> ;
@@ -441,6 +450,11 @@ lab:RimHeight rdf:type owl:Class ; rdfs:subClassOf css:Property , pprl:ProductPr
   rdfs:comment "Height of the container's rim above the face it stands on (0.10)." ;
   lab:characterizes lab:Filling , lab:Dosing .
 
+lab:Density rdf:type owl:Class ; rdfs:subClassOf css:Property , pprl:ProductProperty ;
+  rdfs:label "Density" ; lab:valueType "number" ; lab:unit "g/mL" ;
+  rdfs:comment "Density of the liquid product: what a fill weighs per volume, so a weighed fill gives the content's volume (0.17)." ;
+  lab:characterizes lab:Filling , lab:Weighing .
+
 lab:OutletImmersion rdf:type owl:Class ; rdfs:subClassOf css:Property , pprl:ProductProperty ;
   rdfs:label "Outlet immersion" ; lab:valueType "number" ; lab:unit "mm" ;
   rdfs:comment "How far the outlet a liquid is dosed through is below the liquid's surface in the container, negative when it is above it. A module states how it follows from where its axis is, the container's geometry and its content; defined only while it doses (0.10)." ;
@@ -512,11 +526,11 @@ lab:PointOfInterest rdf:type owl:Class ;
 
 lab:TransferPoint rdf:type owl:Class ; rdfs:subClassOf lab:PointOfInterest ;
   rdfs:label "Transfer point" ;
-  rdfs:comment "Where a shuttle stands to hand a container to the module and to take it back: the target of the shuttle's move, in the planar table's frame." .
+  rdfs:comment "Where a shuttle passes on the table on its way to a station. Since 0.17 no target of a planned move: the planar table waits and queues the moves to a station's points itself." .
 
 lab:ProcessingPoint rdf:type owl:Class ; rdfs:subClassOf lab:PointOfInterest ;
   rdfs:label "Processing point" ;
-  rdfs:comment "Where the module's process acts on the container: where the needle enters, where the press comes down." .
+  rdfs:comment "Where the module's process acts on the container: where the needle enters, where the press comes down. A capability that needs its unit there says so (Location of the unit); a shuttle is sent to it, in the planar table's frame (0.17)." .
 
 lab:PickPoint rdf:type owl:Class ; rdfs:subClassOf lab:PointOfInterest ;
   rdfs:label "Pick point" ;
@@ -580,7 +594,7 @@ lab:Mover rdf:type owl:Class ;
 
 lab:Location rdf:type owl:Class ; rdfs:subClassOf css:Property ;
   rdfs:label "Location" ; lab:valueType "reference" ; lab:cardinality "single" ; lab:derived true ;
-  rdfs:comment "Where a carrier is: the place whose projected position (AbsoluteX, AbsoluteY) is within the place kind's lab:placeTolerance of the carrier's own; none if no place is. Derived, never stored (0.11)." ;
+  rdfs:comment "Where a carrier is: the place whose projected position (AbsoluteX, AbsoluteY) is within the place kind's lab:placeTolerance of the carrier's own; none if no place is. A unit's is where the resource holding it is (HeldBy, transitively; 0.17). Derived, never stored (0.11)." ;
   lab:characterizes lab:Transporting .
 
 lab:AbsoluteX rdf:type owl:Class ; rdfs:subClassOf css:Property ;
@@ -596,6 +610,7 @@ lab:AbsoluteZ rdf:type owl:Class ; rdfs:subClassOf css:Property ;
   rdfs:comment "The Z of a pose in the line's root frame (up from the table's surface): a coordinate composed along its RelativeTo chain, such as a carrier's mount (0.15)." .
 
 lab:TransferPoint lab:placeTolerance 5.0 .
+lab:ProcessingPoint lab:placeTolerance 5.0 .
 
 lab:OccupiedBy rdf:type owl:Class ; rdfs:subClassOf css:Property ;
   rdfs:label "Occupied by" ; lab:valueType "reference" ; lab:cardinality "single" ;
@@ -666,3 +681,4 @@ lab:Occupancy lab:cardinality "single" .
 lab:InnerDiameter lab:cardinality "single" .
 lab:InnerBottomHeight lab:cardinality "single" .
 lab:RimHeight lab:cardinality "single" .
+lab:Density lab:cardinality "single" .
