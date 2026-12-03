@@ -55,6 +55,10 @@
 # docs/execution-model.md 5.7): a Value in seconds, or a Formula whose Arguments are the Start
 # Operation's inputs. A primitive has the one or the other.
 #
+# v0.15 (3 Dec): an Output may be computed: a Formula in place of its ResultReference, over the
+# command's inputs and the Outputs of its own and earlier steps, as the step has ended (a
+# composite's result such as ContentVolume = Weigh.Weight / Density).
+#
 # v0.14 (2 Dec): a Binding is an operand (aaspire-internal D40): beside a Value and a
 # SourceElement (now also the Output of an earlier step), a Formula, the execution model's,
 # over the command's inputs and earlier steps' outputs.
@@ -94,7 +98,7 @@
 #   │         │              ├─ Outputs [SMC, 0..1] — Output_0000, ...: OutputId (a
 #   │         │              │    result of this command), Name, DataType, Unit and
 #   │         │              │    ResultReference (the result of the step's skill
-#   │         │              │    it is)
+#   │         │              │    it is) or Formula (computed from it, v0.15)
 #   │         │              ├─ Branches [SMC, 0..1] — Kind parallel, decision:
 #   │         │              │    Branch_0000, ...: BranchId, Name, Order, Steps
 #   │         │              ├─ Condition [SMC, 0..1] — Kind decision, conditional
@@ -308,7 +312,7 @@ arso:StepOutputSMC rdf:type owl:Class ;
   rdfs:subClassOf aas:SubmodelElementCollection ;
   arso:parentClass arso:StepOutputsSMC ;
   arso:semanticId "https://smartproductionlab.aau.dk/ProductionSequence/Output/1/0" ;
-  rdfs:comment "SMC Output_0000, ... — one result: OutputId names the output variable of the command's Operation, ResultReference the result of the step's skill it is." .
+  rdfs:comment "SMC Output_0000, ... — one result: OutputId names the output variable of the command's Operation; it is the result of the step's skill (ResultReference) or computed as the step has ended (Formula, v0.15)." .
 
 arso:OutputIdProperty rdf:type owl:Class ;
   rdfs:subClassOf aas:Property ;
@@ -337,6 +341,13 @@ arso:OutputResultReferenceRef rdf:type owl:Class ;
   arso:idShort "ResultReference" ;
   arso:semanticId "https://smartproductionlab.aau.dk/ProductionSequence/ResultReference/1/0" ;
   rdfs:comment "ReferenceElement ResultReference — the result: an output variable of the Start Operation of the step's skill." .
+
+arso:OutputFormulaSMC rdf:type owl:Class ;
+  rdfs:subClassOf aas:SubmodelElementCollection ;
+  arso:parentClass arso:StepOutputSMC ;
+  arso:idShort "Formula" ;
+  arso:semanticId "https://smartproductionlab.aau.dk/execution/Term/Formula/1/0" ;
+  rdfs:comment "SMC Formula — the result, computed as the step has ended: the execution model's Formula (aas-model docs/execution-model.md 5.5) whose Arguments are variables of the command's Operation or the Outputs of this and earlier steps of the flow; its unit a Unit qualifier (v0.15)." .
 
 arso:StepBranchesSMC rdf:type owl:Class ;
   rdfs:subClassOf aas:SubmodelElementCollection ;
@@ -587,7 +598,9 @@ arso:StepBindingSMC rdfs:subClassOf
 
 arso:StepOutputSMC rdfs:subClassOf
   [ rdf:type owl:Restriction ; owl:onProperty <https://admin-shell.io/aas/3/1/SubmodelElementCollection/value> ;
-    owl:qualifiedCardinality "1"^^xsd:nonNegativeInteger ; owl:onClass arso:OutputIdProperty ] .
+    owl:qualifiedCardinality "1"^^xsd:nonNegativeInteger ; owl:onClass arso:OutputIdProperty ],
+  [ rdf:type owl:Restriction ; owl:onProperty <https://admin-shell.io/aas/3/1/SubmodelElementCollection/value> ;
+    owl:maxQualifiedCardinality "1"^^xsd:nonNegativeInteger ; owl:onClass arso:OutputFormulaSMC ] .
 
 arso:FlowBranchSMC rdfs:subClassOf
   [ rdf:type owl:Restriction ; owl:onProperty <https://admin-shell.io/aas/3/1/SubmodelElementCollection/value> ;
