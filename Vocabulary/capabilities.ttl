@@ -94,6 +94,9 @@
 # holding it is (its custody, HeldBy, transitively), so a capability can
 # need its unit at a point. Density, of a liquid product, turns what a
 # scale weighs into the content's volume.
+# 0.18 (3 Dec): lab:classifies. FillResult classifies FillWeight: it is
+# InTolerance where the measured fill weight lies within what the product
+# requires of it, else OutOfTolerance, once the weight is known.
 #
 # 0.16 (1 Dec): Moving, an axis is on its way (its program drives it), and
 # AtHome, it is at its reference switch: the state a primitive's Conditions
@@ -143,7 +146,7 @@
 
 <https://smartproductionlab.aau.dk/semantics>
   rdf:type owl:Ontology ;
-  owl:versionInfo "0.17" ;
+  owl:versionInfo "0.18" ;
   owl:imports <http://www.w3id.org/hsu-aut/css> ;
   owl:imports <https://w3id.org/2025/pprl> ;
   owl:imports <http://www.w3id.org/hsu-aut/VDI2860> ;
@@ -173,6 +176,9 @@ lab:contributes rdf:type owl:AnnotationProperty ;
 
 lab:realizes rdf:type owl:AnnotationProperty ;
   rdfs:comment "Said of a skill type (Skills vocabulary): the capability of its component a primitive of this type realizes, with what that capability needs, does and keeps (0.2). It is a part of the module's capabilities, never offered on its own." .
+
+lab:classifies rdf:type owl:AnnotationProperty ;
+  rdfs:comment "Said of a property whose values are lab:InTolerance and lab:OutOfTolerance: the measured property it classifies. A capability that measures that property sets this one to InTolerance where the measured value lies within what the product requires of it, else to OutOfTolerance (0.18)." .
 
 lab:rateOf rdf:type owl:AnnotationProperty ;
   rdfs:comment "Said of a property: how fast another property changes, per second. A capability that has it and changes the other changes it steadily at that rate, from its start to its end, and runs as long as the change takes (0.10)." .
@@ -619,7 +625,7 @@ lab:OccupiedBy rdf:type owl:Class ; rdfs:subClassOf css:Property ;
 lab:FillResult rdf:type owl:Class ; rdfs:subClassOf css:Property , pprl:ProductProperty ;
   rdfs:label "Fill result" ; lab:valueType "reference" ; lab:cardinality "single" ;
   rdfs:comment "Whether the container's measured fill is within the product's requirement: lab:InTolerance or lab:OutOfTolerance. Set by classifying a measured result; the number stays in the time series (0.11)." ;
-  lab:characterizes lab:Filling .
+  lab:characterizes lab:Filling ; lab:classifies lab:FillWeight .
 
 lab:InTolerance rdf:type owl:NamedIndividual ; rdfs:label "In tolerance" .
 lab:OutOfTolerance rdf:type owl:NamedIndividual ; rdfs:label "Out of tolerance" .
