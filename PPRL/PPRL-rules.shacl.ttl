@@ -102,3 +102,126 @@ pprl:PrecedesAcyclicShape a sh:NodeShape ;
     sh:prefixes pprl:prefixes ;
     sh:select """
       SELECT $this WHERE { $this pprl:directlyPrecedes+ $this . }""" ] .
+
+
+#################################################################
+# The process graph (PPRL 0.3; aas-model's execution model, section 17.8)
+#################################################################
+
+# A guard is on an order: its two processes are an order of siblings.
+pprl:GuardOnAnOrderShape a sh:NodeShape ;
+  sh:targetClass pprl:Guard ;
+  sh:property [ sh:path pprl:guardFrom ; sh:minCount 1 ; sh:message "A guard has the first process of its order." ] ;
+  sh:property [ sh:path pprl:guardTo ; sh:minCount 1 ; sh:message "A guard has the second process of its order." ] ;
+  sh:sparql [
+    sh:message "Guard {$this}: {?a} does not directly precede {?b}." ;
+    sh:prefixes pprl:prefixes ;
+    sh:select """
+      SELECT $this ?a ?b WHERE {
+        $this pprl:guardFrom ?a ; pprl:guardTo ?b .
+        FILTER NOT EXISTS { ?a pprl:directlyPrecedes ?b . }
+      }""" ] .
+
+# A guard is an outcome of a leaf, or a condition: exactly one of the two.
+pprl:GuardKindShape a sh:NodeShape ;
+  sh:targetClass pprl:Guard ;
+  sh:xone (
+    [ sh:property [ sh:path pprl:whenOutcome ; sh:minCount 1 ; sh:maxCount 1 ] ;
+      sh:property [ sh:path pprl:outcomeOf ; sh:minCount 1 ] ;
+      sh:property [ sh:path pprl:whenCondition ; sh:maxCount 0 ] ]
+    [ sh:property [ sh:path pprl:whenCondition ; sh:minCount 1 ; sh:maxCount 1 ] ;
+      sh:property [ sh:path pprl:whenOutcome ; sh:maxCount 0 ] ]
+  ) ;
+  sh:message "A guard names either one outcome with its leaf, or one condition." .
+
+# The leaf of an outcome guard is the guard's first process or inside it (graph.guard-outcome).
+pprl:GuardLeafInFirstShape a sh:NodeShape ;
+  sh:targetSubjectsOf pprl:outcomeOf ;
+  sh:sparql [
+    sh:message "Guard {$this}: its leaf {?leaf} is neither its first process {?a} nor inside it." ;
+    sh:prefixes pprl:prefixes ;
+    sh:select """
+      SELECT $this ?leaf ?a WHERE {
+        $this pprl:outcomeOf ?leaf ; pprl:guardFrom ?a .
+        FILTER NOT EXISTS { ?a pprl:hasSubProcess* ?leaf . }
+      }""" ] .
+
+# The outcome is one every capability that can run the leaf has (graph.guard-outcome): whichever
+# candidate is bound, the guard can be decided.
+pprl:GuardOutcomeOfEveryCandidateShape a sh:NodeShape ;
+  sh:targetSubjectsOf pprl:whenOutcome ;
+  sh:sparql [
+    sh:message "Guard {$this}: the capability {?offered}, which can run {?leaf}, has no outcome {?outcome}." ;
+    sh:prefixes pprl:prefixes ;
+    sh:select """
+      SELECT $this ?offered ?leaf ?outcome WHERE {
+        $this pprl:whenOutcome ?outcome ; pprl:outcomeOf ?leaf .
+        ?leaf css:requiresCapability/pprl:matches ?offered .
+        FILTER NOT EXISTS { ?offered pprl:hasOutcome ?outcome . }
+      }""" ] .
+
+# Alternatives: two or more, and no order among them (graph.alternatives).
+pprl:AlternativesShape a sh:NodeShape ;
+  sh:targetClass pprl:Alternatives ;
+  sh:property [ sh:path pprl:hasSubProcess ; sh:minCount 2 ;
+                sh:message "Alternatives have two or more sub-processes." ] ;
+  sh:sparql [
+    sh:message "Alternatives {$this}: {?a} precedes {?b}; alternatives have no order." ;
+    sh:prefixes pprl:prefixes ;
+    sh:select """
+      SELECT $this ?a ?b WHERE {
+        $this pprl:hasSubProcess ?a , ?b .
+        ?a pprl:directlyPrecedes ?b .
+      }""" ] .
+
+# A claim scope holds one resource, or is open with candidates; it has a body and requires no
+# capability itself (graph.leaf).
+pprl:ClaimShape a sh:NodeShape ;
+  sh:targetClass pprl:Claim ;
+  sh:property [ sh:path pprl:hasSubProcess ; sh:minCount 1 ;
+                sh:message "A claim scope has sub-processes: what runs while the resource is held." ] ;
+  sh:property [ sh:path css:requiresCapability ; sh:maxCount 0 ;
+                sh:message "A claim scope requires no capability; the executor occupies and releases its resource." ] ;
+  sh:xone (
+    [ sh:property [ sh:path pprl:claims ; sh:minCount 1 ; sh:maxCount 1 ] ;
+      sh:property [ sh:path pprl:claimCandidate ; sh:maxCount 0 ] ]
+    [ sh:property [ sh:path pprl:claimCandidate ; sh:minCount 1 ] ;
+      sh:property [ sh:path pprl:claims ; sh:maxCount 0 ] ]
+  ) ;
+  sh:message "A claim scope claims one resource, or is open with candidates." .
+
+# No claim scope inside one of the same resource (graph.claim-twice). Scopes are nodes of the tree,
+# so they nest by construction (graph.claim-cross is the claim pass's).
+pprl:ClaimTwiceShape a sh:NodeShape ;
+  sh:targetClass pprl:Claim ;
+  sh:sparql [
+    sh:message "Claim scope {?inner} lies inside {$this}, which already holds {?r}." ;
+    sh:prefixes pprl:prefixes ;
+    sh:select """
+      SELECT $this ?inner ?r WHERE {
+        $this pprl:claims ?r ; pprl:hasSubProcess+ ?inner .
+        ?inner a pprl:Claim ; pprl:claims ?r .
+      }""" ] .
+
+# A leaf bound to a claim scope's resource lies inside that scope (graph.binding).
+pprl:ExecutedByEnclosingClaimShape a sh:NodeShape ;
+  sh:targetSubjectsOf pprl:executedByClaim ;
+  sh:sparql [
+    sh:message "{$this} runs on the resource of {?claim}, which does not enclose it." ;
+    sh:prefixes pprl:prefixes ;
+    sh:select """
+      SELECT $this ?claim WHERE {
+        $this pprl:executedByClaim ?claim .
+        FILTER NOT EXISTS { ?claim pprl:hasSubProcess+ $this . }
+      }""" ] .
+
+# Every leaf of a process map can be bound: a resource, a claim scope's, or candidates by matching
+# (graph.binding). A Bill of Process step (refined by a leaf of the map) is not bound itself.
+pprl:LeafHasBindingShape a sh:NodeShape ;
+  sh:targetClass pprl:LeafProcess ;
+  sh:or (
+    [ sh:path pprl:executedBy ; sh:minCount 1 ]
+    [ sh:path pprl:executedByClaim ; sh:minCount 1 ]
+    [ sh:path ( css:requiresCapability pprl:matches ) ; sh:minCount 1 ]
+  ) ;
+  sh:message "A leaf is bound to a resource, to its claim scope's, or has candidates (a matching offered capability)." .

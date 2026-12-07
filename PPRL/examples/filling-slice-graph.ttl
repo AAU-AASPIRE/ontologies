@@ -1,0 +1,71 @@
+@prefix ex:   <https://smartproductionlab.aau.dk/example/filling-slice-graph#> .
+@prefix lab:  <https://smartproductionlab.aau.dk/semantics/> .
+@prefix pprl: <https://w3id.org/2025/pprl#> .
+@prefix css:  <http://www.w3id.org/hsu-aut/css#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+
+# Worked example of the process graph at the CSS level (PPRL 0.3): the filling slice of aas-model's
+# execution model, section 17.7, as the projection of its Process AAS and the resources' AASs would
+# create it. One vial: on a shuttle (an open claim), to the filling module (claimed around Filling
+# alone), then by Filling's outcome to unloading or to rejection (Rejecting stands for any reaction;
+# the example line has no such station). Used by checks/test_ontology.py.
+
+#################################################################
+# Process map (Process AAS: ProcessStructure)
+#################################################################
+
+ex:FillAVial a css:Process ; rdfs:label "Fill a vial" ; pprl:hasSubProcess ex:ClaimShuttle .
+
+ex:ClaimShuttle a pprl:Claim ; rdfs:label "Claim the shuttle" ;
+  pprl:claimCandidate ex:Shuttle1 , ex:Shuttle2 ;
+  pprl:hasSubProcess ex:MoveToModule , ex:ClaimModule , ex:MoveToUnloading , ex:ClaimUnloading ,
+                     ex:MoveToRejection , ex:ClaimRejection .
+
+ex:ClaimModule a pprl:Claim ; pprl:claims ex:FillingModule ; pprl:hasSubProcess ex:Filling .
+ex:ClaimUnloading a pprl:Claim ; pprl:claims ex:UnloadingStation ; pprl:hasSubProcess ex:Unloading .
+ex:ClaimRejection a pprl:Claim ; pprl:claims ex:RejectionStation ; pprl:hasSubProcess ex:Rejecting .
+
+ex:MoveToModule a pprl:LeafProcess ; css:requiresCapability ex:ReqMove1 ; pprl:executedByClaim ex:ClaimShuttle .
+ex:Filling a pprl:LeafProcess ; css:requiresCapability ex:ReqFilling ; pprl:executedBy ex:FillingModule .
+ex:MoveToUnloading a pprl:LeafProcess ; css:requiresCapability ex:ReqMove2 ; pprl:executedByClaim ex:ClaimShuttle .
+ex:Unloading a pprl:LeafProcess ; css:requiresCapability ex:ReqUnloading ; pprl:executedBy ex:UnloadingStation .
+ex:MoveToRejection a pprl:LeafProcess ; css:requiresCapability ex:ReqMove3 ; pprl:executedByClaim ex:ClaimShuttle .
+ex:Rejecting a pprl:LeafProcess ; css:requiresCapability ex:ReqRejecting ; pprl:executedBy ex:RejectionStation .
+
+ex:MoveToModule pprl:directlyPrecedes ex:ClaimModule .
+ex:ClaimModule pprl:directlyPrecedes ex:MoveToUnloading , ex:MoveToRejection .
+ex:MoveToUnloading pprl:directlyPrecedes ex:ClaimUnloading .
+ex:MoveToRejection pprl:directlyPrecedes ex:ClaimRejection .
+
+# The edges out of the module's claim are guarded by Filling's outcomes.
+ex:InTolerance a pprl:Guard ; pprl:guardFrom ex:ClaimModule ; pprl:guardTo ex:MoveToUnloading ;
+  pprl:whenOutcome lab:InTolerance ; pprl:outcomeOf ex:Filling .
+ex:OutOfTolerance a pprl:Guard ; pprl:guardFrom ex:ClaimModule ; pprl:guardTo ex:MoveToRejection ;
+  pprl:whenOutcome lab:OutOfTolerance ; pprl:outcomeOf ex:Filling .
+
+ex:ReqMove1 a pprl:RequiredCapability . ex:ReqMove2 a pprl:RequiredCapability . ex:ReqMove3 a pprl:RequiredCapability .
+ex:ReqFilling a pprl:RequiredCapability .
+ex:ReqUnloading a pprl:RequiredCapability .
+ex:ReqRejecting a pprl:RequiredCapability .
+
+#################################################################
+# Resources and matching
+#################################################################
+
+ex:Shuttle1 a css:Resource ; css:providesCapability ex:OffMove1 .
+ex:Shuttle2 a css:Resource ; css:providesCapability ex:OffMove2 .
+ex:FillingModule a css:Resource ; css:providesCapability ex:OffFilling .
+ex:UnloadingStation a css:Resource ; css:providesCapability ex:OffUnloading .
+ex:RejectionStation a css:Resource ; css:providesCapability ex:OffRejecting .
+
+ex:OffMove1 a pprl:OfferedCapability . ex:OffMove2 a pprl:OfferedCapability .
+ex:OffFilling a pprl:OfferedCapability ; pprl:hasOutcome lab:InTolerance , lab:OutOfTolerance .
+ex:OffUnloading a pprl:OfferedCapability .
+ex:OffRejecting a pprl:OfferedCapability .
+
+ex:ReqMove1 pprl:matches ex:OffMove1 , ex:OffMove2 .
+ex:ReqMove2 pprl:matches ex:OffMove1 , ex:OffMove2 .
+ex:ReqMove3 pprl:matches ex:OffMove1 , ex:OffMove2 .
+ex:ReqFilling pprl:matches ex:OffFilling .
+ex:ReqUnloading pprl:matches ex:OffUnloading .
+ex:ReqRejecting pprl:matches ex:OffRejecting .
