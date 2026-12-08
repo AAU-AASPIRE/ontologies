@@ -59,6 +59,10 @@ pa:supplementalSemanticId rdf:type owl:ObjectProperty ;
 pa:refersTo rdf:type owl:ObjectProperty ;
   rdfs:comment "What a reference element points to: the element (a model reference) or the IRI (an external one)." .
 
+pa:refersToShell rdf:type owl:ObjectProperty ;
+  rdfs:subPropertyOf pa:refersTo ;
+  rdfs:comment "What a reference element points to when it is an AAS (a model reference with that one key): what the AAS is about is then its #it." .
+
 pa:first rdf:type owl:ObjectProperty ; rdfs:comment "The first element of a relationship." .
 pa:second rdf:type owl:ObjectProperty ; rdfs:comment "The second element of a relationship." .
 

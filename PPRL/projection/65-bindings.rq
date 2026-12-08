@@ -1,0 +1,21 @@
+# The Bindings of a process AAS bind the leaves of its ProcessStructure: a binding whose Step is a leaf runs it on its
+# Resource, or, when the Resource is a claim scope (a node that claims), on that scope's resource.
+PREFIX pa:   <https://w3id.org/2025/pprl/aas#>
+PREFIX pprl: <https://w3id.org/2025/pprl#>
+
+CONSTRUCT {
+  ?leaf pprl:executedBy ?resource .
+  ?leaf pprl:executedByClaim ?claim .
+}
+WHERE {
+  ?binding pa:element ?step , ?bound .
+  ?step pa:semanticId <https://smartproductionlab.aau.dk/ProcessBindings/Step/1/0> ; pa:refersTo ?stepNode .
+  ?stepNode pprl:describes ?leaf .
+  ?leaf a pprl:LeafProcess .
+  ?bound pa:semanticId <https://smartproductionlab.aau.dk/ProductionSequence/Resource/1/0> ; pa:refersTo ?target .
+  OPTIONAL { ?target pprl:describes ?scope . ?scope a pprl:Claim . }
+  OPTIONAL { ?target pprl:describes ?described . }
+  OPTIONAL { ?bound pa:refersToShell ?shell . }
+  BIND(IF(BOUND(?scope), ?scope, ?unbound) AS ?claim)
+  BIND(IF(BOUND(?scope), ?unbound, COALESCE(?described, IF(BOUND(?shell), IRI(CONCAT(STR(?target), "#it")), ?target))) AS ?resource)
+}

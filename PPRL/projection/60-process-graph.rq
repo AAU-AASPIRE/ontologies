@@ -1,0 +1,60 @@
+# The process graph of a ProcessStructure (AProSO 0.2; aas-model's execution model, section 17), beyond what its
+# elements' ids state (05, 55): the nesting of its nodes, which of them are leaves (and the capability each requires),
+# claim scopes and alternatives, and a guard for every guarded Precedes (its annotations Outcome and Leaf, or
+# Condition).
+PREFIX pa:   <https://w3id.org/2025/pprl/aas#>
+PREFIX pprl: <https://w3id.org/2025/pprl#>
+PREFIX css:  <http://www.w3id.org/hsu-aut/css#>
+
+CONSTRUCT {
+  ?parent pprl:hasSubProcess ?child .
+  ?leaf a pprl:LeafProcess ; css:requiresCapability ?capability .
+  ?claim a pprl:Claim .
+  ?alternatives a pprl:Alternatives .
+  ?guard a pprl:Guard ; pprl:guardFrom ?from ; pprl:guardTo ?to ;
+         pprl:whenOutcome ?outcome ; pprl:outcomeOf ?outcomeLeaf ; pprl:whenCondition ?condition .
+}
+WHERE {
+  {
+    ?parentNode pa:modelType "Entity" ; pa:element ?childNode ; pprl:describes ?parent .
+    ?childNode pa:modelType "Entity" ; pprl:describes ?child .
+    ?parent a css:Process . ?child a css:Process .
+  }
+  UNION
+  {
+    ?node pa:modelType "Entity" ; pprl:describes ?leaf .
+    ?leaf a css:Process .
+    FILTER NOT EXISTS { ?node pa:element/pa:modelType "Entity" . }
+    FILTER NOT EXISTS { ?leaf pprl:claims|pprl:claimCandidate ?r . }
+    OPTIONAL {
+      ?node pa:element ?container .
+      ?container pa:element ?capabilityElement .
+      ?capabilityElement pprl:describes ?capability .
+      ?capability a pprl:RequiredCapability .
+    }
+  }
+  UNION
+  { ?claim pprl:claims|pprl:claimCandidate ?r . }
+  UNION
+  {
+    ?node pa:element ?composition ; pprl:describes ?alternatives .
+    ?composition pa:semanticId <https://smartproductionlab.aau.dk/ProcessStructure/Composition/1/0> ; pa:value "Alternatives" .
+  }
+  UNION
+  {
+    ?edge pa:supplementalSemanticId pprl:directlyPrecedes ; pa:first ?a ; pa:second ?b ; pa:element ?annotation .
+    ?a pprl:describes ?from . ?b pprl:describes ?to .
+    ?annotation pa:supplementalSemanticId ?kind .
+    FILTER(?kind IN (pprl:whenOutcome, pprl:whenCondition))
+    BIND(IRI(CONCAT(STR(?edge), "#guard")) AS ?guard)
+    OPTIONAL {
+      ?edge pa:element ?o . ?o pa:supplementalSemanticId pprl:whenOutcome ; pa:refersTo ?outcome .
+      ?edge pa:element ?l . ?l pa:supplementalSemanticId pprl:outcomeOf ; pa:refersTo ?leafNode .
+      ?leafNode pprl:describes ?outcomeLeaf .
+    }
+    OPTIONAL {
+      ?edge pa:element ?c . ?c pa:supplementalSemanticId pprl:whenCondition ; pa:refersTo ?conditionElement .
+      BIND(IRI(CONCAT(STR(?conditionElement), "#it")) AS ?condition)
+    }
+  }
+}

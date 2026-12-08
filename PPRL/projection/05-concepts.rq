@@ -1,0 +1,17 @@
+# An element whose semantic id or supplemental semantic id is a class of PPRL or CSS describes a member of it (its
+# #it): a node of a ProcessStructure with css:Process is a process. The ids say what the element stands for, so no
+# rule per element is needed; the lab's vocabulary has rules of its own (10 to 50).
+PREFIX pa:   <https://w3id.org/2025/pprl/aas#>
+PREFIX pprl: <https://w3id.org/2025/pprl#>
+PREFIX owl:  <http://www.w3.org/2002/07/owl#>
+
+CONSTRUCT {
+  ?element pprl:describes ?it .
+  ?it a ?class .
+}
+WHERE {
+  ?element pa:supplementalSemanticId|pa:semanticId ?class .
+  ?class a owl:Class .
+  FILTER(STRSTARTS(STR(?class), "https://w3id.org/2025/pprl#") || STRSTARTS(STR(?class), "http://www.w3id.org/hsu-aut/css#"))
+  BIND(IRI(CONCAT(STR(?element), "#it")) AS ?it)
+}
