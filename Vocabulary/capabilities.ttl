@@ -290,6 +290,9 @@ lab:Inspection rdf:type owl:Class ; rdfs:subClassOf css:Capability , lab:Process
 lab:Unloading rdf:type owl:Class ; rdfs:subClassOf css:Capability , lab:ProcessCapability ;
   rdfs:label "Unloading" ; rdfs:comment "Take a container off its carrier." .
 
+lab:Rejecting rdf:type owl:Class ; rdfs:subClassOf css:Capability , lab:ProcessCapability ;
+  rdfs:label "Rejecting" ; rdfs:comment "Take a container that failed a check out of the line, apart from the good ones." .
+
 lab:Packing rdf:type owl:Class ; rdfs:subClassOf css:Capability , lab:ProcessCapability ;
   rdfs:label "Packing" ; rdfs:comment "Put finished containers into their packaging." .
 
