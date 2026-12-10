@@ -57,7 +57,7 @@
 
 <https://smartproductionlab.aau.dk/skills>
   rdf:type owl:Ontology ;
-  owl:versionInfo "0.5" ;
+  owl:versionInfo "0.6" ;
   owl:imports <https://smartproductionlab.aau.dk/semantics> ;
   rdfs:comment "The skill types of aseptic filling lines, of the components' primitive skills and the modules' composite skills, and the capability each contributes (AAU Smart Production Lab)." .
 
@@ -109,6 +109,11 @@ skl:PressStopper rdf:type owl:Class ; rdfs:subClassOf css:Skill ;
 
 skl:RetractPiston rdf:type owl:Class ; rdfs:subClassOf css:Skill ;
   rdfs:label "RetractPiston" ; rdfs:comment "Draw a piston in, as after an abort; contributes no capability." .
+
+skl:TurnArm rdf:type owl:Class ; rdfs:subClassOf css:Skill ;
+  rdfs:label "TurnArm" ; rdfs:comment "Turn a servo arm to an angle, as the arm that brings the stopper (0.6); open loop: a servo reports nothing." ;
+  lab:contributes lab:Positioning ;
+  lab:realizes lab:Positioning .
 
 
 # Capping ----------------------------------------------------------------------
