@@ -1,8 +1,9 @@
 # The Bindings of a process AAS bind the leaves of its ProcessStructure: a binding whose Step is a leaf runs it on its
-# Resource, or, when the Resource is another leaf, on the resource that leaf runs on; an open binding names its
+# Resource, or, when the Resource is another process (a leaf, as the shapes require), on the resource that one runs on; an open binding names its
 # Candidates, the resources that may run it.
 PREFIX pa:   <https://w3id.org/2025/pprl/aas#>
 PREFIX pprl: <https://w3id.org/2025/pprl#>
+PREFIX css:  <http://www.w3id.org/hsu-aut/css#>
 
 CONSTRUCT {
   ?leaf pprl:executedBy ?resource .
@@ -16,7 +17,7 @@ WHERE {
   ?leaf a pprl:LeafProcess .
   {
     ?bound pa:semanticId <https://smartproductionlab.aau.dk/ProductionSequence/Resource/1/0> ; pa:refersTo ?target .
-    OPTIONAL { ?target pprl:describes ?node . ?node a pprl:LeafProcess . }
+    OPTIONAL { ?target pprl:describes ?node . ?node a css:Process . }
     OPTIONAL { ?target pprl:describes ?described . }
     OPTIONAL { ?bound pa:refersToShell ?shell . }
     BIND(IF(BOUND(?node), ?node, ?unbound) AS ?other)

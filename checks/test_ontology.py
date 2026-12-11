@@ -126,6 +126,8 @@ def test_the_process_graph_example_satisfies_the_rules():
     ((G.InTolerance, PPRL.whenCondition, G.SomeCondition), "either one outcome"),
     # a leaf that runs on its own resource
     ((G.ReleaseShuttle, PPRL.executedOnResourceOf, G.ReleaseShuttle), "runs on its own resource"),
+    # a leaf that runs, through another, on its own resource
+    ((G.OccupyShuttle, PPRL.executedOnResourceOf, G.MoveToModule), "runs on its own resource"),
     # a leaf that runs on the resource of two leaves
     ((G.MoveToModule, PPRL.executedOnResourceOf, G.OccupyModule), "one other leaf"),
     # a leaf that runs on the resource of a process that is no leaf

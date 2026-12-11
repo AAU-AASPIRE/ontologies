@@ -174,7 +174,8 @@ pprl:AlternativesShape a sh:NodeShape ;
         ?a pprl:directlyPrecedes ?b .
       }""" ] .
 
-# A leaf that runs on another leaf's resource names a leaf, not itself (graph.binding).
+# A leaf that runs on another leaf's resource names a leaf, not itself nor through others itself (graph.binding;
+# that the leaf comes before it is modplan's).
 pprl:ExecutedOnResourceOfShape a sh:NodeShape ;
   sh:targetSubjectsOf pprl:executedOnResourceOf ;
   sh:property [ sh:path pprl:executedOnResourceOf ; sh:class pprl:LeafProcess ; sh:maxCount 1 ;
@@ -183,7 +184,7 @@ pprl:ExecutedOnResourceOfShape a sh:NodeShape ;
     sh:message "{$this} runs on its own resource." ;
     sh:prefixes pprl:prefixes ;
     sh:select """
-      SELECT $this WHERE { $this pprl:executedOnResourceOf $this . }""" ] .
+      SELECT $this WHERE { $this pprl:executedOnResourceOf+ $this . }""" ] .
 
 # Every leaf of a process map can be bound: a resource, another leaf's, candidates its binding names, or by matching
 # (graph.binding). A Bill of Process step (refined by a leaf of the map) is not bound itself.
