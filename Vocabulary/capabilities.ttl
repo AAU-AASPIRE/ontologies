@@ -142,11 +142,15 @@
 # InTolerance and OutOfTolerance, the outcome a fill is classified as;
 # Occupying, taking a container into custody as the Occupy skill does,
 # the same class as Receiving.
+#
+# 0.19 (11 Dec): a fill below the product's range is Underfilled, which
+# ToppingUp (dosing the shortfall once) turns into InTolerance or
+# OutOfTolerance; a container Rejecting took out of the line is Rejected.
 #################################################################
 
 <https://smartproductionlab.aau.dk/semantics>
   rdf:type owl:Ontology ;
-  owl:versionInfo "0.18" ;
+  owl:versionInfo "0.19" ;
   owl:imports <http://www.w3id.org/hsu-aut/css> ;
   owl:imports <https://w3id.org/2025/pprl> ;
   owl:imports <http://www.w3id.org/hsu-aut/VDI2860> ;
@@ -290,8 +294,12 @@ lab:Inspection rdf:type owl:Class ; rdfs:subClassOf css:Capability , lab:Process
 lab:Unloading rdf:type owl:Class ; rdfs:subClassOf css:Capability , lab:ProcessCapability ;
   rdfs:label "Unloading" ; rdfs:comment "Take a container off its carrier." .
 
+lab:ToppingUp rdf:type owl:Class ; rdfs:subClassOf css:Capability , lab:ProcessCapability , din8580:Einfuellen ;
+  rdfs:label "Topping up" ; rdfs:comment "Dose the shortfall into a container whose fill weighed less than the product requires (its FillResult lab:Underfilled), and weigh it again (0.19)." .
+
 lab:Rejecting rdf:type owl:Class ; rdfs:subClassOf css:Capability , lab:ProcessCapability ;
-  rdfs:label "Rejecting" ; rdfs:comment "Take a container that failed a check out of the line, apart from the good ones." .
+  rdfs:label "Rejecting" ; rdfs:comment "Take a container that failed a check out of the line, apart from the good ones." ;
+  pprl:post [ pprl:onProperty lab:Rejected ; pprl:expression "= true" ] .
 
 lab:Packing rdf:type owl:Class ; rdfs:subClassOf css:Capability , lab:ProcessCapability ;
   rdfs:label "Packing" ; rdfs:comment "Put finished containers into their packaging." .
@@ -627,11 +635,18 @@ lab:OccupiedBy rdf:type owl:Class ; rdfs:subClassOf css:Property ;
 
 lab:FillResult rdf:type owl:Class ; rdfs:subClassOf css:Property , pprl:ProductProperty ;
   rdfs:label "Fill result" ; lab:valueType "reference" ; lab:cardinality "single" ;
-  rdfs:comment "Whether the container's measured fill is within the product's requirement: lab:InTolerance or lab:OutOfTolerance. Set by classifying a measured result; the number stays in the time series (0.11)." ;
-  lab:characterizes lab:Filling ; lab:classifies lab:FillWeight .
+  rdfs:comment "Whether the container's measured fill is within the product's requirement: lab:InTolerance, lab:Underfilled (below it, 0.19) or lab:OutOfTolerance. Set by classifying a measured result; the number stays in the time series (0.11)." ;
+  lab:characterizes lab:Filling , lab:ToppingUp ; lab:classifies lab:FillWeight .
 
 lab:InTolerance rdf:type owl:NamedIndividual ; rdfs:label "In tolerance" .
 lab:OutOfTolerance rdf:type owl:NamedIndividual ; rdfs:label "Out of tolerance" .
+lab:Underfilled rdf:type owl:NamedIndividual ; rdfs:label "Underfilled" ;
+  rdfs:comment "Below the product's requirement, so topping up may bring it within (0.19)." .
+
+lab:Rejected rdf:type owl:Class ; rdfs:subClassOf css:Property , pprl:ProductProperty ;
+  rdfs:label "Rejected" ; lab:valueType "boolean" ; lab:cardinality "single" ;
+  rdfs:comment "The container was taken out of the line as failed (0.19)." ;
+  lab:characterizes lab:Rejecting .
 
 # Open to the air, and spoiled (0.14): what the execution model's processes and
 # events change (OpenTime grows while a unit is not stoppered; Spoiled is set once

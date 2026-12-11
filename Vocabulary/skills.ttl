@@ -185,7 +185,8 @@ skl:Unloading rdf:type owl:Class ; rdfs:subClassOf css:Skill ;
   lab:contributes lab:Unloading .
 
 skl:Scrap rdf:type owl:Class ; rdfs:subClassOf css:Skill ;
-  rdfs:label "Scrap" ; rdfs:comment "Take a rejected container off its carrier and discard it (an unloading station's composite); contributes no capability a product can require." .
+  rdfs:label "Scrap" ; rdfs:comment "Take a rejected container off its carrier and discard it (an unloading station's composite)." ;
+  lab:contributes lab:Rejecting .
 
 # The resource's own commands: ModuleControl (0.5) ------------------------------
 
