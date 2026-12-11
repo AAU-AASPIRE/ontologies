@@ -18,8 +18,8 @@
 #        ├─ Candidates [SML of ReferenceElement, 0..1] → offered CapabilityContainers that match
 #        ├─ OfferedCapability [ReferenceElement, 0..1] → the chosen one (Resource AAS Capabilities)
 #        ├─ Skill [ReferenceElement, 0..1]             → the Skill realising it (Resource AAS Skills)
-#        ├─ Resource [Property or ReferenceElement, 0..1] → the resource (module) AAS, or (0.2) the
-#        │    Claim node that encloses the step: the resource that claim scope holds
+#        ├─ Resource [Property or ReferenceElement, 0..1] → the resource (module) AAS, or (0.3) another
+#        │    leaf ProcessNode: the step runs on the resource that leaf runs on
 #        └─ ParameterMappings [SML of ParameterMapping SMC, 0..1]
 #             └─ ParameterMapping
 #                  ├─ SkillParameter [ReferenceElement, 1] → Skill/Parameters/{parameter}

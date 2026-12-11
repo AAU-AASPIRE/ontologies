@@ -109,7 +109,8 @@ def test_rule_violations_are_found(change, message):
 
 
 def test_the_process_graph_example_satisfies_the_rules():
-    """The filling slice of the execution model's section 17.7: guards, an open claim, nested claims."""
+    """The filling slice of the execution model's section 17.7: guards, Occupying and Releasing as leaves, an open
+    Occupying whose resource the moves run on."""
     ok, text = validate(graph(GRAPH))
     assert ok, text
 
@@ -120,25 +121,19 @@ def test_the_process_graph_example_satisfies_the_rules():
     # a guard whose leaf is outside its first process
     ((G.OutOfTolerance, PPRL.outcomeOf, G.MoveToModule), "neither its first process"),
     # a guard on two processes that are not an order
-    ((G.InTolerance, PPRL.guardTo, G.ClaimUnloading), "does not directly precede"),
+    ((G.InTolerance, PPRL.guardTo, G.OccupyUnloading), "does not directly precede"),
     # a guard with both an outcome and a condition
     ((G.InTolerance, PPRL.whenCondition, G.SomeCondition), "either one outcome"),
-    # a claim scope inside one of the same resource
-    ((G.ClaimModule, PPRL.hasSubProcess, G.ClaimAgain), "already holds"),
-    # a leaf bound to a claim scope that does not enclose it
-    ((G.Filling, PPRL.executedByClaim, G.ClaimUnloading), "does not enclose it"),
-    # a claim scope both claimed and open
-    ((G.ClaimModule, PPRL.claimCandidate, G.Shuttle1), "claims one resource, or is open"),
-    # a claim scope that requires a capability
-    ((G.ClaimModule, CSS.requiresCapability, G.ReqFilling), "requires no capability"),
+    # a leaf that runs on its own resource
+    ((G.ReleaseShuttle, PPRL.executedOnResourceOf, G.ReleaseShuttle), "runs on its own resource"),
+    # a leaf that runs on the resource of two leaves
+    ((G.MoveToModule, PPRL.executedOnResourceOf, G.OccupyModule), "one other leaf"),
+    # a leaf that runs on the resource of a process that is no leaf
+    ((G.Unloading, PPRL.executedOnResourceOf, G.FillAVial), "one other leaf"),
 ])
 def test_process_graph_violations_are_found(change, message):
     g = graph(GRAPH)
     g.add(change)
-    if change[2] == G.ClaimAgain:
-        g.add((G.ClaimAgain, RDF.type, PPRL.Claim))
-        g.add((G.ClaimAgain, PPRL.claims, G.FillingModule))
-        g.add((G.ClaimAgain, PPRL.hasSubProcess, G.Filling))
     ok, text = validate(g)
     assert not ok and message in text, text
 
@@ -147,7 +142,7 @@ def test_alternatives_have_no_order():
     g = graph(GRAPH)
     g.add((G.Either, RDF.type, PPRL.Alternatives))
     g.add((G.Either, PPRL.hasSubProcess, G.MoveToUnloading))
-    g.add((G.Either, PPRL.hasSubProcess, G.ClaimUnloading))
+    g.add((G.Either, PPRL.hasSubProcess, G.OccupyUnloading))
     ok, text = validate(g)
     assert not ok and "alternatives have no order" in text, text
 

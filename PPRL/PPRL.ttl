@@ -15,14 +15,16 @@
 
 <https://w3id.org/2025/pprl>
   rdf:type owl:Ontology ;
-  owl:versionIRI <https://w3id.org/2025/pprl/0.3.0> ;
+  owl:versionIRI <https://w3id.org/2025/pprl/0.4.0> ;
   owl:imports <http://www.w3id.org/hsu-aut/css> ;
   owl:imports <https://w3id.org/2025/apso> ;
   owl:imports <https://w3id.org/2025/arso> ;
   owl:imports <https://w3id.org/2025/aproso> ;
   rdfs:comment """PPRL v0.2 — Product-Process-Resource link ontology (drafted 30 Sep 2026; v0.2 of
   28 Oct adds what a capability needs, does and keeps, for planning: section 2e; v0.3 of 7 Dec the
-  process graph's flow for executors: guards, loops until a condition, alternatives, claim scopes, section 2f).
+  process graph's flow for executors: guards, loops until a condition, alternatives, section 2f; v0.4 of 11 Dec
+  drops claim scopes: occupying and releasing are leaves like any other, and a leaf may run on another leaf's
+  resource, executedOnResourceOf).
 
   APSO, ARSO and AProSO each describe the structure of one kind of AAS and can be
   checked on their own. This ontology holds what lies between them, on top of the CSS
@@ -309,10 +311,10 @@ pprl:ProductProperty rdf:type owl:Class ;
 
 
 #################################################################
-# 2f. THE PROCESS GRAPH: guards, loops, alternatives, claims (v0.3)
+# 2f. THE PROCESS GRAPH: guards, loops, alternatives (v0.3; v0.4 without claims)
 #################################################################
-# What a process map means for an executor is aas-model's execution model, section 17 (plan D41 to
-# D45): a node runs when every incoming order is decided and one is true, else it is skipped and its
+# What a process map means for an executor is aas-model's execution model, section 17 (plan D41,
+# D42, D44, D45): a node runs when every incoming order is decided and one is true, else it is skipped and its
 # outgoing orders are false (dead-path elimination). Here are the relations the shapes check.
 
 pprl:Guard rdf:type owl:Class ;
@@ -350,21 +352,9 @@ pprl:Alternatives rdf:type owl:Class ;
   rdfs:subClassOf css:Process ;
   rdfs:comment "A process whose sub-processes are alternative ways to make the same thing: exactly one runs, chosen by the executor's decider (a schedule, an agent's bid), never by an outcome. No order among them (SHACL)." .
 
-pprl:Claim rdf:type owl:Class ;
-  rdfs:subClassOf css:Process ;
-  rdfs:comment "A claim scope (plan D43, D45): its sub-processes run while the unit holds one resource, claimed (claims) or open (claimCandidate). The executor occupies the resource on entry and releases it on exit and on failure. Scopes nest; none lies inside one of the same resource (SHACL)." .
-
-pprl:claims rdf:type owl:ObjectProperty , owl:FunctionalProperty ;
-  rdfs:domain pprl:Claim ; rdfs:range css:Resource ;
-  rdfs:comment "The resource a claim scope holds." .
-
-pprl:claimCandidate rdf:type owl:ObjectProperty ;
-  rdfs:domain pprl:Claim ; rdfs:range css:Resource ;
-  rdfs:comment "A resource an open claim scope may hold: the one already holding the unit, else the first free when the scope is entered." .
-
-pprl:executedByClaim rdf:type owl:ObjectProperty , owl:FunctionalProperty ;
-  rdfs:domain pprl:LeafProcess ; rdfs:range pprl:Claim ;
-  rdfs:comment "The leaf runs on the resource of this claim scope, which encloses it (AProSO Binding.Resource referencing a Claim node)." .
+pprl:executedOnResourceOf rdf:type owl:ObjectProperty , owl:FunctionalProperty ;
+  rdfs:domain pprl:LeafProcess ; rdfs:range pprl:LeafProcess ;
+  rdfs:comment "The leaf runs on the resource another leaf runs on, such as the shuttle an open Occupying took (AProSO Binding.Resource referencing a leaf; execution model 17.5)." .
 
 
 #################################################################

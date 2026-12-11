@@ -1,7 +1,7 @@
 # An element whose semantic id or supplemental semantic id is an object property of PPRL or CSS states it:
 # - a relationship element: between what its first and its second describe (a Precedes with pprl:directlyPrecedes);
 # - a reference element, a list of them or a collection inside an element that describes something (directly, or
-#   through one collection that describes nothing, as a Claim's Resource in a node): of what that element describes,
+#   through one collection that describes nothing, as a Repeat's Until in a node): of what that element describes,
 #   to what the reference points to (what the element there describes; an AAS: its #it; else the IRI itself), to what
 #   each item points to, or to the collection's #it.
 # An annotation of a relationship is about the relationship, not about its container: a rule of its own reads it

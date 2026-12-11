@@ -32,10 +32,6 @@
 #   ├─ Composition [Property, xs:string, 0..1] (0.2) — All (the default: every child runs, in the
 #   │    order Precedes gives) or Alternatives (exactly one child runs, chosen by the executor's
 #   │    decider, never by an outcome; no Precedes among them)
-#   ├─ Claim [SMC, 0..1] (0.2) — the node is a claim scope: its children run while the unit holds a
-#   │    resource (Resource [ReferenceElement → the AAS, 0..1] or Candidates [SML of ReferenceElement,
-#   │    0..1]); the executor occupies it on entry and releases it on exit and on failure. A claim
-#   │    node has no RequiredCapability; the claim pass places it (plan D43, D45)
 #   ├─ ProcessType [Property, xs:anyURI, 0..1] — process class IRI
 #   ├─ Refines [ReferenceElement, 0..1] — the Process or ProcessStructure of the product's Bill
 #   │    of Process this node realises (steps added for the line, e.g. transport, have none)
@@ -50,7 +46,8 @@
 # The flow constructs (partial order, guards, OnlyIf, Repeat, Alternatives) replace the BPMN
 # subset; choice of resource is not flow but binding (CapabilityBindings). What they mean for an
 # executor (when a node runs or is skipped, dead-path elimination) is aas-model's execution model,
-# section 17. 0.2 (7 Dec 2026): guards, Until, Alternatives, Claim (plan D41 to D45).
+# section 17. 0.2 (7 Dec 2026): guards, Until, Alternatives, Claim (plan D41 to D45). 0.3 (11 Dec 2026):
+# Claim removed; occupying and releasing a resource are leaves like any other (execution model 17.4).
 
 <https://w3id.org/2025/aproso/modules/process-structure>
   rdf:type owl:Ontology ;
@@ -109,10 +106,6 @@ aproso:CompositionProperty rdf:type owl:Class ;
   rdfs:subClassOf aas:Property ;
   rdfs:comment "Property Composition (0.2) — All (default) or Alternatives: exactly one child runs, chosen by the executor's decider (the schedule, an agent's bid), never by an outcome." .
 
-aproso:ClaimSMC rdf:type owl:Class ;
-  rdfs:subClassOf aas:SubmodelElementCollection ;
-  rdfs:comment "SMC Claim (0.2) — the node is a claim scope: Resource (a ReferenceElement to the resource's AAS) or Candidates (an SML of them, open: the first free when the scope is entered, or the one already holding the unit). Its children run while the unit holds the resource; the executor runs Occupying on entry and Releasing on exit and on failure (unless the resource holds the product)." .
-
 aproso:UntilSMC rdf:type owl:Class ;
   rdfs:subClassOf aas:SubmodelElementCollection ;
   rdfs:comment "SMC Until in Repeat (0.2) — a ConditionSet checked after each run of the body: the node succeeds when it holds; with Count, it fails after Count runs without." .
@@ -141,5 +134,4 @@ aproso:ProcessNodeEntity rdfs:subClassOf
   [ rdf:type owl:Restriction ; owl:onProperty <https://admin-shell.io/aas/3/1/Entity/statements> ; owl:maxQualifiedCardinality "1"^^xsd:nonNegativeInteger ; owl:onClass aproso:NodeRequiredCapabilitySMC ],
   [ rdf:type owl:Restriction ; owl:onProperty <https://admin-shell.io/aas/3/1/Entity/statements> ; owl:maxQualifiedCardinality "1"^^xsd:nonNegativeInteger ; owl:onClass aproso:OnlyIfSMC ],
   [ rdf:type owl:Restriction ; owl:onProperty <https://admin-shell.io/aas/3/1/Entity/statements> ; owl:maxQualifiedCardinality "1"^^xsd:nonNegativeInteger ; owl:onClass aproso:RepeatSMC ],
-  [ rdf:type owl:Restriction ; owl:onProperty <https://admin-shell.io/aas/3/1/Entity/statements> ; owl:maxQualifiedCardinality "1"^^xsd:nonNegativeInteger ; owl:onClass aproso:CompositionProperty ],
-  [ rdf:type owl:Restriction ; owl:onProperty <https://admin-shell.io/aas/3/1/Entity/statements> ; owl:maxQualifiedCardinality "1"^^xsd:nonNegativeInteger ; owl:onClass aproso:ClaimSMC ] .
+  [ rdf:type owl:Restriction ; owl:onProperty <https://admin-shell.io/aas/3/1/Entity/statements> ; owl:maxQualifiedCardinality "1"^^xsd:nonNegativeInteger ; owl:onClass aproso:CompositionProperty ] .

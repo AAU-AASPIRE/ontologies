@@ -174,54 +174,25 @@ pprl:AlternativesShape a sh:NodeShape ;
         ?a pprl:directlyPrecedes ?b .
       }""" ] .
 
-# A claim scope holds one resource, or is open with candidates; it has a body and requires no
-# capability itself (graph.leaf).
-pprl:ClaimShape a sh:NodeShape ;
-  sh:targetClass pprl:Claim ;
-  sh:property [ sh:path pprl:hasSubProcess ; sh:minCount 1 ;
-                sh:message "A claim scope has sub-processes: what runs while the resource is held." ] ;
-  sh:property [ sh:path css:requiresCapability ; sh:maxCount 0 ;
-                sh:message "A claim scope requires no capability; the executor occupies and releases its resource." ] ;
-  sh:xone (
-    [ sh:property [ sh:path pprl:claims ; sh:minCount 1 ; sh:maxCount 1 ] ;
-      sh:property [ sh:path pprl:claimCandidate ; sh:maxCount 0 ] ]
-    [ sh:property [ sh:path pprl:claimCandidate ; sh:minCount 1 ] ;
-      sh:property [ sh:path pprl:claims ; sh:maxCount 0 ] ]
-  ) ;
-  sh:message "A claim scope claims one resource, or is open with candidates." .
-
-# No claim scope inside one of the same resource (graph.claim-twice). Scopes are nodes of the tree,
-# so they nest by construction (graph.claim-cross is the claim pass's).
-pprl:ClaimTwiceShape a sh:NodeShape ;
-  sh:targetClass pprl:Claim ;
+# A leaf that runs on another leaf's resource names a leaf, not itself (graph.binding).
+pprl:ExecutedOnResourceOfShape a sh:NodeShape ;
+  sh:targetSubjectsOf pprl:executedOnResourceOf ;
+  sh:property [ sh:path pprl:executedOnResourceOf ; sh:class pprl:LeafProcess ; sh:maxCount 1 ;
+                sh:message "A leaf runs on the resource of one other leaf." ] ;
   sh:sparql [
-    sh:message "Claim scope {?inner} lies inside {$this}, which already holds {?r}." ;
+    sh:message "{$this} runs on its own resource." ;
     sh:prefixes pprl:prefixes ;
     sh:select """
-      SELECT $this ?inner ?r WHERE {
-        $this pprl:claims ?r ; pprl:hasSubProcess+ ?inner .
-        ?inner a pprl:Claim ; pprl:claims ?r .
-      }""" ] .
+      SELECT $this WHERE { $this pprl:executedOnResourceOf $this . }""" ] .
 
-# A leaf bound to a claim scope's resource lies inside that scope (graph.binding).
-pprl:ExecutedByEnclosingClaimShape a sh:NodeShape ;
-  sh:targetSubjectsOf pprl:executedByClaim ;
-  sh:sparql [
-    sh:message "{$this} runs on the resource of {?claim}, which does not enclose it." ;
-    sh:prefixes pprl:prefixes ;
-    sh:select """
-      SELECT $this ?claim WHERE {
-        $this pprl:executedByClaim ?claim .
-        FILTER NOT EXISTS { ?claim pprl:hasSubProcess+ $this . }
-      }""" ] .
-
-# Every leaf of a process map can be bound: a resource, a claim scope's, or candidates by matching
+# Every leaf of a process map can be bound: a resource, another leaf's, candidates its binding names, or by matching
 # (graph.binding). A Bill of Process step (refined by a leaf of the map) is not bound itself.
 pprl:LeafHasBindingShape a sh:NodeShape ;
   sh:targetClass pprl:LeafProcess ;
   sh:or (
     [ sh:path pprl:executedBy ; sh:minCount 1 ]
-    [ sh:path pprl:executedByClaim ; sh:minCount 1 ]
+    [ sh:path pprl:executedOnResourceOf ; sh:minCount 1 ]
+    [ sh:path pprl:candidateResource ; sh:minCount 1 ]
     [ sh:path ( css:requiresCapability pprl:matches ) ; sh:minCount 1 ]
   ) ;
-  sh:message "A leaf is bound to a resource, to its claim scope's, or has candidates (a matching offered capability)." .
+  sh:message "A leaf is bound to a resource, to another leaf's, or has candidates (a matching offered capability)." .
