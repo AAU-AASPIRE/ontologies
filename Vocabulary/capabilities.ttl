@@ -146,11 +146,16 @@
 # 0.19 (11 Dec): a fill below the product's range is Underfilled, which
 # ToppingUp (dosing the shortfall once) turns into InTolerance or
 # OutOfTolerance; a container Rejecting took out of the line is Rejected.
+#
+# 0.20 (14 Dec): lab:conformingValue, the value of a classification that
+# meets the product's requirement (FillResult: InTolerance), from which a
+# product's goal is generated (plan D49); InspectionResult, Passed or
+# Failed, what Inspection judges the container to be.
 #################################################################
 
 <https://smartproductionlab.aau.dk/semantics>
   rdf:type owl:Ontology ;
-  owl:versionInfo "0.19" ;
+  owl:versionInfo "0.20" ;
   owl:imports <http://www.w3id.org/hsu-aut/css> ;
   owl:imports <https://w3id.org/2025/pprl> ;
   owl:imports <http://www.w3id.org/hsu-aut/VDI2860> ;
@@ -183,6 +188,9 @@ lab:realizes rdf:type owl:AnnotationProperty ;
 
 lab:classifies rdf:type owl:AnnotationProperty ;
   rdfs:comment "Said of a property whose values are lab:InTolerance and lab:OutOfTolerance: the measured property it classifies. A capability that measures that property sets this one to InTolerance where the measured value lies within what the product requires of it, else to OutOfTolerance (0.18)." .
+
+lab:conformingValue rdf:type owl:AnnotationProperty ;
+  rdfs:comment "Said of a property whose values classify a container (FillResult, InspectionResult): the value that meets what the product requires. A product's step that requires a capability the property characterizes leaves the container with this value (0.20)." .
 
 lab:rateOf rdf:type owl:AnnotationProperty ;
   rdfs:comment "Said of a property: how fast another property changes, per second. A capability that has it and changes the other changes it steadily at that rate, from its start to its end, and runs as long as the change takes (0.10)." .
@@ -521,6 +529,17 @@ lab:Inspected rdf:type owl:Class ; rdfs:subClassOf css:Property , pprl:ProductPr
   rdfs:comment "The container has been inspected." ;
   lab:characterizes lab:Imaging , lab:Inspection .
 
+lab:InspectionResult rdf:type owl:Class ; rdfs:subClassOf css:Property , pprl:ProductProperty ;
+  rdfs:label "Inspection result" ; lab:valueType "reference" ; lab:cardinality "single" ;
+  rdfs:comment "What an inspection judged the container to be: lab:Passed or lab:Failed. It classifies no measured property: the inspecting resource judges it (0.20)." ;
+  lab:characterizes lab:Imaging , lab:Inspection ;
+  lab:conformingValue lab:Passed .
+
+lab:Passed rdf:type owl:NamedIndividual ; rdfs:label "Passed" ;
+  rdfs:comment "The inspection found nothing wrong with the container (0.20)." .
+lab:Failed rdf:type owl:NamedIndividual ; rdfs:label "Failed" ;
+  rdfs:comment "The inspection found the container defective (0.20)." .
+
 lab:InspectionMethod rdf:type owl:Class ; rdfs:subClassOf css:Property ;
   rdfs:label "Inspection method" ; lab:valueType "string" ;
   rdfs:comment "How the container is inspected, e.g. vision." ;
@@ -636,7 +655,8 @@ lab:OccupiedBy rdf:type owl:Class ; rdfs:subClassOf css:Property ;
 lab:FillResult rdf:type owl:Class ; rdfs:subClassOf css:Property , pprl:ProductProperty ;
   rdfs:label "Fill result" ; lab:valueType "reference" ; lab:cardinality "single" ;
   rdfs:comment "Whether the container's measured fill is within the product's requirement: lab:InTolerance, lab:Underfilled (below it, 0.19) or lab:OutOfTolerance. Set by classifying a measured result; the number stays in the time series (0.11)." ;
-  lab:characterizes lab:Filling , lab:ToppingUp ; lab:classifies lab:FillWeight .
+  lab:characterizes lab:Filling , lab:ToppingUp ; lab:classifies lab:FillWeight ;
+  lab:conformingValue lab:InTolerance .
 
 lab:InTolerance rdf:type owl:NamedIndividual ; rdfs:label "In tolerance" .
 lab:OutOfTolerance rdf:type owl:NamedIndividual ; rdfs:label "Out of tolerance" .
