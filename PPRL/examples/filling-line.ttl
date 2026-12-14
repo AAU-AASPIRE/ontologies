@@ -96,6 +96,14 @@ ex:ReqVolume pprl:matchesProperty ex:OffVolume .
 ex:ReqStoppering pprl:matches ex:OffStoppering .
 ex:ReqMove pprl:matches ex:OffMove .
 
+# Each leaf's role (Process AAS: Roles, Binding/Resource); once an instance fills it, executedBy holds.
+ex:FillingModuleRole a pprl:ResourceRole ; pprl:roleType ex:FillingModuleType .
+ex:ShuttleRole a pprl:ResourceRole ; pprl:roleType ex:ShuttleType .
+ex:StopperingModuleRole a pprl:ResourceRole ; pprl:roleType ex:StopperingModuleType .
+ex:Dispense pprl:executedByRole ex:FillingModuleRole .
+ex:Transfer pprl:executedByRole ex:ShuttleRole .
+ex:Close pprl:executedByRole ex:StopperingModuleRole .
+
 ex:Dispense pprl:boundTo ex:Dispensing ; pprl:executedBy ex:FillingModule .
 ex:Transfer pprl:boundTo ex:MoveToPosition ; pprl:executedBy ex:Shuttle1 .
 ex:Close pprl:boundTo ex:Stoppering ; pprl:executedBy ex:StopperingModule .

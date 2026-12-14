@@ -147,7 +147,8 @@ pprl:GuardLeafInFirstShape a sh:NodeShape ;
       }""" ] .
 
 # The outcome is one every capability that can run the leaf has (graph.guard-outcome): whichever
-# candidate is bound, the guard can be decided.
+# candidate is bound, the guard can be decided. (Judged over the capabilities matching the leaf's requirement, not over
+# candidateResource: a role's instances are only known at execution.)
 pprl:GuardOutcomeOfEveryCandidateShape a sh:NodeShape ;
   sh:targetSubjectsOf pprl:whenOutcome ;
   sh:sparql [
@@ -174,26 +175,24 @@ pprl:AlternativesShape a sh:NodeShape ;
         ?a pprl:directlyPrecedes ?b .
       }""" ] .
 
-# A leaf that runs on another leaf's resource names a leaf, not itself nor through others itself (graph.binding;
-# that the leaf comes before it is modplan's).
-pprl:ExecutedOnResourceOfShape a sh:NodeShape ;
-  sh:targetSubjectsOf pprl:executedOnResourceOf ;
-  sh:property [ sh:path pprl:executedOnResourceOf ; sh:class pprl:LeafProcess ; sh:maxCount 1 ;
-                sh:message "A leaf runs on the resource of one other leaf." ] ;
+# Every leaf runs on a role, exactly one, of the process's Roles (D53, graph.binding); a Bill of Process step (refined by
+# a leaf of the map) is not a leaf here.
+pprl:LeafHasRoleShape a sh:NodeShape ;
+  sh:targetClass pprl:LeafProcess ;
+  sh:property [ sh:path pprl:executedByRole ; sh:minCount 1 ; sh:maxCount 1 ; sh:class pprl:ResourceRole ;
+                sh:message "A leaf runs on exactly one role (a ResourceRole)." ] .
+
+# A role says which instances may fill it: a type, or the instances it is restricted to.
+pprl:ResourceRoleShape a sh:NodeShape ;
+  sh:targetClass pprl:ResourceRole ;
+  sh:or ( [ sh:path pprl:roleType ; sh:minCount 1 ] [ sh:path pprl:restrictedTo ; sh:minCount 1 ] ) ;
+  sh:message "A role has a Type or the instances it is restricted to." .
+
+# A role is never distinct from itself.
+pprl:DistinctFromShape a sh:NodeShape ;
+  sh:targetSubjectsOf pprl:distinctFrom ;
   sh:sparql [
-    sh:message "{$this} runs on its own resource." ;
+    sh:message "{$this} is distinct from itself." ;
     sh:prefixes pprl:prefixes ;
     sh:select """
-      SELECT $this WHERE { $this pprl:executedOnResourceOf+ $this . }""" ] .
-
-# Every leaf of a process map can be bound: a resource, another leaf's, candidates its binding names, or by matching
-# (graph.binding). A Bill of Process step (refined by a leaf of the map) is not bound itself.
-pprl:LeafHasBindingShape a sh:NodeShape ;
-  sh:targetClass pprl:LeafProcess ;
-  sh:or (
-    [ sh:path pprl:executedBy ; sh:minCount 1 ]
-    [ sh:path pprl:executedOnResourceOf ; sh:minCount 1 ]
-    [ sh:path pprl:candidateResource ; sh:minCount 1 ]
-    [ sh:path ( css:requiresCapability pprl:matches ) ; sh:minCount 1 ]
-  ) ;
-  sh:message "A leaf is bound to a resource, to another leaf's, or has candidates (a matching offered capability)." .
+      SELECT $this WHERE { $this pprl:distinctFrom $this . }""" ] .

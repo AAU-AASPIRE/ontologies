@@ -15,7 +15,7 @@
 
 <https://w3id.org/2025/pprl>
   rdf:type owl:Ontology ;
-  owl:versionIRI <https://w3id.org/2025/pprl/0.4.0> ;
+  owl:versionIRI <https://w3id.org/2025/pprl/0.5.0> ;
   owl:imports <http://www.w3id.org/hsu-aut/css> ;
   owl:imports <https://w3id.org/2025/apso> ;
   owl:imports <https://w3id.org/2025/arso> ;
@@ -23,8 +23,10 @@
   rdfs:comment """PPRL v0.2 — Product-Process-Resource link ontology (drafted 30 Sep 2026; v0.2 of
   28 Oct adds what a capability needs, does and keeps, for planning: section 2e; v0.3 of 7 Dec the
   process graph's flow for executors: guards, loops until a condition, alternatives, section 2f; v0.4 of 11 Dec
-  drops claim scopes: occupying and releasing are leaves like any other, and a leaf may run on another leaf's
-  resource, executedOnResourceOf).
+  drops claim scopes: occupying and releasing are leaves like any other; v0.5 of 14 Dec binds leaves to roles:
+  a ResourceRole is a resource a process needs, by type, and every leaf naming it runs on the one instance that fills
+  it, executedByRole, roleType, restrictedTo, distinctFrom; executedOnResourceOf is retired and candidateResource
+  only derived).
 
   APSO, ARSO and AProSO each describe the structure of one kind of AAS and can be
   checked on their own. This ontology holds what lies between them, on top of the CSS
@@ -352,9 +354,33 @@ pprl:Alternatives rdf:type owl:Class ;
   rdfs:subClassOf css:Process ;
   rdfs:comment "A process whose sub-processes are alternative ways to make the same thing: exactly one runs, chosen by the executor's decider (a schedule, an agent's bid), never by an outcome. No order among them (SHACL)." .
 
-pprl:executedOnResourceOf rdf:type owl:ObjectProperty , owl:FunctionalProperty ;
-  rdfs:domain pprl:LeafProcess ; rdfs:range pprl:LeafProcess ;
-  rdfs:comment "The leaf runs on the resource another leaf runs on, such as the shuttle an open Occupying took (AProSO Binding.Resource referencing a leaf; execution model 17.5)." .
+pprl:ResourceRole rdf:type owl:Class ;
+  rdfs:label "Resource role" ;
+  rdfs:comment "A resource a process needs, as a type: one instance fills it per unit, and every leaf that names the role runs on that instance (AProSO Roles/Role, execution model 17.5; D53). Its roleType and restrictedTo say which instances may fill it." .
+
+pprl:executedByRole rdf:type owl:ObjectProperty ;
+  rdfs:label "executed by role" ;
+  rdfs:domain pprl:LeafProcess ;
+  rdfs:range pprl:ResourceRole ;
+  rdfs:comment "The role whose instance runs the leaf (AProSO Binding.Resource). Once an instance fills the role, executedBy holds for the leaf." .
+
+pprl:roleType rdf:type owl:ObjectProperty ;
+  rdfs:label "role type" ;
+  rdfs:domain pprl:ResourceRole ;
+  rdfs:range css:Resource ;
+  rdfs:comment "The type the role's instances are derived from: the type AAS the projection reads as a resource class (ARSO), whose instances on the line may fill the role." .
+
+pprl:restrictedTo rdf:type owl:ObjectProperty ;
+  rdfs:label "restricted to" ;
+  rdfs:domain pprl:ResourceRole ;
+  rdfs:range css:Resource ;
+  rdfs:comment "An instance that may fill the role when it is restricted (e.g. those qualified for the product); without any, every instance of the roleType may." .
+
+pprl:distinctFrom rdf:type owl:ObjectProperty , owl:SymmetricProperty ;
+  rdfs:label "distinct from" ;
+  rdfs:domain pprl:ResourceRole ;
+  rdfs:range pprl:ResourceRole ;
+  rdfs:comment "Roles that must be filled by different instances (never itself; SHACL)." .
 
 
 #################################################################
@@ -365,7 +391,7 @@ pprl:candidateResource rdf:type owl:ObjectProperty ;
   rdfs:domain css:Process ;
   rdfs:range css:Resource ;
   owl:propertyChainAxiom ( css:requiresCapability pprl:matches pprl:providedBy ) ;
-  rdfs:comment "Resources that provide a capability matching one the process requires." .
+  rdfs:comment "Resources that provide a capability matching one the process requires. Only derived, never asserted: a leaf's resource is chosen through its role (executedByRole), and the instances that may fill it are the role's." .
 
 pprl:candidateSkill rdf:type owl:ObjectProperty ;
   rdfs:domain css:Process ;

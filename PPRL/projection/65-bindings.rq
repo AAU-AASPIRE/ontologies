@@ -1,34 +1,23 @@
-# The Bindings of a process AAS bind the leaves of its ProcessStructure: a binding whose Step is a leaf runs it on its
-# Resource, or, when the Resource is another process (a leaf, as the shapes require), on the resource that one runs on; an open binding names its
-# Candidates, the resources that may run it.
+# The roles and the bindings of a ProcessStructure (aas-model's execution model, 17.5; D53). The EntryNode's Roles hold one
+# Role per resource the process needs: a pprl:ResourceRole (05-concepts, from its supplemental semantic id), with its
+# Type (pprl:roleType), Only (pprl:restrictedTo) and DistinctFrom (pprl:distinctFrom), which the generic rule 55-relations
+# reads from the ids on those elements. A leaf's Binding names its role in Resource (pprl:executedByRole): the Binding is
+# a collection that describes nothing, so the leaf is its container's container, as 55 has it for a Repeat's Until; the
+# role is what the reference points to. The Binding's Subjects and Inputs are for the executor (modplan), not the
+# ontology. A Resource of a Binding becomes the leaf's executedByRole here, whatever the element's own supplemental id.
 PREFIX pa:   <https://w3id.org/2025/pprl/aas#>
 PREFIX pprl: <https://w3id.org/2025/pprl#>
-PREFIX css:  <http://www.w3id.org/hsu-aut/css#>
 
 CONSTRUCT {
-  ?leaf pprl:executedBy ?resource .
-  ?leaf pprl:executedOnResourceOf ?other .
-  ?leaf pprl:candidateResource ?candidate .
+  ?leaf pprl:executedByRole ?role .
 }
 WHERE {
-  ?binding pa:element ?step , ?bound .
-  ?step pa:semanticId <https://smartproductionlab.aau.dk/ProcessBindings/Step/1/0> ; pa:refersTo ?stepNode .
-  ?stepNode pprl:describes ?leaf .
+  ?node pprl:describes ?leaf .
   ?leaf a pprl:LeafProcess .
-  {
-    ?bound pa:semanticId <https://smartproductionlab.aau.dk/ProductionSequence/Resource/1/0> ; pa:refersTo ?target .
-    OPTIONAL { ?target pprl:describes ?node . ?node a css:Process . }
-    OPTIONAL { ?target pprl:describes ?described . }
-    OPTIONAL { ?bound pa:refersToShell ?shell . }
-    BIND(IF(BOUND(?node), ?node, ?unbound) AS ?other)
-    BIND(IF(BOUND(?node), ?unbound, COALESCE(?described, IF(BOUND(?shell), IRI(CONCAT(STR(?target), "#it")), ?target))) AS ?resource)
-  }
-  UNION
-  {
-    ?bound pa:semanticId <https://smartproductionlab.aau.dk/ProcessBindings/Candidates/1/0> ; pa:element ?item .
-    ?item pa:refersTo ?target .
-    OPTIONAL { ?target pprl:describes ?described . }
-    OPTIONAL { ?item pa:refersToShell ?shell . }
-    BIND(COALESCE(?described, IF(BOUND(?shell), IRI(CONCAT(STR(?target), "#it")), ?target)) AS ?candidate)
-  }
+  ?node pa:element ?binding .
+  ?binding pa:semanticId <https://smartproductionlab.aau.dk/ProcessStructure/Binding/1/0> ;
+           pa:element ?resource .
+  ?resource pa:semanticId <https://smartproductionlab.aau.dk/ProcessStructure/Binding/Resource/1/0> ;
+            pa:refersTo ?target .
+  ?target pprl:describes ?role .
 }

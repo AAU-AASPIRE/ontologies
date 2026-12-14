@@ -110,7 +110,7 @@ def test_rule_violations_are_found(change, message):
 
 def test_the_process_graph_example_satisfies_the_rules():
     """The filling slice of the execution model's section 17.7: guards, Occupying and Releasing as leaves, an open
-    Occupying whose resource the moves run on."""
+    Occupying whose role the moves run on."""
     ok, text = validate(graph(GRAPH))
     assert ok, text
 
@@ -124,18 +124,23 @@ def test_the_process_graph_example_satisfies_the_rules():
     ((G.InTolerance, PPRL.guardTo, G.OccupyUnloading), "does not directly precede"),
     # a guard with both an outcome and a condition
     ((G.InTolerance, PPRL.whenCondition, G.SomeCondition), "either one outcome"),
-    # a leaf that runs on its own resource
-    ((G.ReleaseShuttle, PPRL.executedOnResourceOf, G.ReleaseShuttle), "runs on its own resource"),
-    # a leaf that runs, through another, on its own resource
-    ((G.OccupyShuttle, PPRL.executedOnResourceOf, G.MoveToModule), "runs on its own resource"),
-    # a leaf that runs on the resource of two leaves
-    ((G.MoveToModule, PPRL.executedOnResourceOf, G.OccupyModule), "one other leaf"),
-    # a leaf that runs on the resource of a process that is no leaf
-    ((G.Unloading, PPRL.executedOnResourceOf, G.FillAVial), "one other leaf"),
+    # a leaf with no role
+    ((G.OccupyShuttle, PPRL.executedByRole, None), "exactly one role"),
+    # a leaf with two roles
+    ((G.Filling, PPRL.executedByRole, G.ShuttleRole), "exactly one role"),
+    # a leaf whose role is no ResourceRole
+    ((G.Filling, PPRL.executedByRole, G.FillAVial), "exactly one role"),
+    # a role with neither a Type nor instances it is restricted to
+    ((G.EmptyRole, RDF.type, PPRL.ResourceRole), "Type or the instances"),
+    # a role distinct from itself
+    ((G.ShuttleRole, PPRL.distinctFrom, G.ShuttleRole), "distinct from itself"),
 ])
 def test_process_graph_violations_are_found(change, message):
     g = graph(GRAPH)
-    g.add(change)
+    if change[2] is None:
+        g.remove((change[0], change[1], None))
+    else:
+        g.add(change)
     ok, text = validate(g)
     assert not ok and message in text, text
 
@@ -149,10 +154,10 @@ def test_alternatives_have_no_order():
     assert not ok and "alternatives have no order" in text, text
 
 
-def test_a_leaf_without_binding_is_found():
+def test_a_leaf_without_a_role_is_found():
     g = graph(GRAPH)
     g.add((G.Lost, RDF.type, PPRL.LeafProcess))
     g.add((G.Lost, CSS.requiresCapability, G.ReqNothing))
     g.add((G.ReqNothing, RDF.type, PPRL.RequiredCapability))
     ok, text = validate(g)
-    assert not ok and "is bound to a resource" in text, text
+    assert not ok and "exactly one role" in text, text
