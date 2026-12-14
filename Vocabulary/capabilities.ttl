@@ -151,11 +151,16 @@
 # meets the product's requirement (FillResult: InTolerance), from which a
 # product's goal is generated (plan D49); InspectionResult, Passed or
 # Failed, what Inspection judges the container to be.
+#
+# 0.21 (14 Dec): the occupant of a resource is a lab:Task, a run of a
+# process graph (a unit's production, a changeover), named under its
+# Process AAS; OccupiedBy holds the task, lab:Serves says which unit a
+# task produces (plan D50).
 #################################################################
 
 <https://smartproductionlab.aau.dk/semantics>
   rdf:type owl:Ontology ;
-  owl:versionInfo "0.20" ;
+  owl:versionInfo "0.21" ;
   owl:imports <http://www.w3id.org/hsu-aut/css> ;
   owl:imports <https://w3id.org/2025/pprl> ;
   owl:imports <http://www.w3id.org/hsu-aut/VDI2860> ;
@@ -650,7 +655,15 @@ lab:ProcessingPoint lab:placeTolerance 5.0 .
 
 lab:OccupiedBy rdf:type owl:Class ; rdfs:subClassOf css:Property ;
   rdfs:label "Occupied by" ; lab:valueType "reference" ; lab:cardinality "single" ;
-  rdfs:comment "The unit a device serves: the head of its process queue, by the unit's IRI (urn:uuid:<uuid>); none when the queue is empty. Observed from the device, where Occupancy counts what effects kept (0.11)." .
+  rdfs:comment "The task a device serves (a lab:Task, by its IRI, the Session its calls carry; the unit's IRI before 0.21): the head of its process queue; none when the queue is empty. Observed from the device, where Occupancy counts what effects kept (0.11)." .
+
+lab:Task rdf:type owl:Class ;
+  rdfs:label "Task" ;
+  rdfs:comment "A run of a process graph for one occupant: a unit's production, a changeover, a module's preparation (ISA-95's operation types). Named under its Process AAS (<process AAS id>/tasks/<uuid>); it occupies the resources it runs skills on, and the Session of its calls is its IRI (0.21)." .
+
+lab:Serves rdf:type owl:Class ; rdfs:subClassOf css:Property ;
+  rdfs:label "Serves" ; lab:valueType "reference" ; lab:cardinality "single" ;
+  rdfs:comment "Of a task: the unit it produces, by the unit's IRI; none for a task without a product, such as a changeover. Asserted by the executor when it admits the task (0.21)." .
 
 lab:FillResult rdf:type owl:Class ; rdfs:subClassOf css:Property , pprl:ProductProperty ;
   rdfs:label "Fill result" ; lab:valueType "reference" ; lab:cardinality "single" ;

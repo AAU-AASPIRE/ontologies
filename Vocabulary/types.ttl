@@ -73,7 +73,7 @@ lab:hasPoint rdf:type owl:ObjectProperty ;
 
 <Resource/Module> rdf:type owl:Class ; rdfs:subClassOf <Resource> ;
   rdfs:label "Module" ;
-  rdfs:comment "The unit of plug and produce: a station of the line on its own controller, made of components (ARSO's resource AAS). It is under module control: it serves one unit at a time, the head of its process queue (lab:OccupiedBy). The AP2030 stations are modules, as the lab's IEC 61499 modules are." .
+  rdfs:comment "The unit of plug and produce: a station of the line on its own controller, made of components (ARSO's resource AAS). It is under module control: it serves one task at a time, the head of its process queue (lab:OccupiedBy). The AP2030 stations are modules, as the lab's IEC 61499 modules are." .
 
 <Resource/Module/StopperingStation> rdf:type owl:Class ; rdfs:subClassOf <Resource/Module> ;
   rdfs:label "Stoppering station" ;
