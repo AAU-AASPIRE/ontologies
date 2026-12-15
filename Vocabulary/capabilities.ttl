@@ -51,7 +51,7 @@
 # TargetRz: where Transporting carries a container to.
 #
 # 0.7 (30 Oct): custody, who has a container. A resource that carries
-# or holds a container (a shuttle, a gripper, a tray) has it in its
+# or holds a container (a shuttle, a gripper, a nest) has it in its
 # custody from Receiving to Releasing, and only the resource that has
 # it can transport it: Transporting needs Holding. Holding is the
 # container's HeldBy seen from a resource; Occupancy and Capacity say
@@ -157,10 +157,11 @@
 # Process AAS; OccupiedBy holds the task, lab:Serves says which unit a
 # task produces (plan D50).
 #
-# 0.22 (15 Dec): Loading and Unloading are auxiliary: no product step
-# requires them, the planner inserts them where the unit has to be in a
-# tray or on a carrier (plan D51 (2)). lab:MountedAt, the station a tray
-# is mounted at.
+# 0.22 (15 Dec): Loading and Unloading are logistics capabilities, a kind
+# of auxiliary one: no product step requires them, the planner inserts
+# them where the unit has to be in a nest or on a carrier (plan D51 (2));
+# a module's composite skill offers them as it offers a process
+# capability. lab:MountedAt, the station a nest is mounted at.
 #################################################################
 
 <https://smartproductionlab.aau.dk/semantics>
@@ -227,6 +228,10 @@ lab:AuxiliaryCapability rdf:type owl:Class ; rdfs:subClassOf css:Capability ;
   rdfs:label "Auxiliary capability" ;
   rdfs:comment "A capability that serves other skills: offered only through the skills that use it, never required by a product." .
 
+lab:LogisticsCapability rdf:type owl:Class ; rdfs:subClassOf css:Capability , lab:AuxiliaryCapability ;
+  rdfs:label "Logistics capability" ;
+  rdfs:comment "An auxiliary capability that brings the product into or out of the line (a robot's job): never required by a product, inserted by the planner where a step or the goal needs the product somewhere, and offered by a module's composite skill as a process capability is (0.22)." .
+
 lab:Positioning rdf:type owl:Class ; rdfs:subClassOf css:Capability , lab:AuxiliaryCapability , vdi2860:Positionieren ;
   rdfs:label "Positioning" ; rdfs:comment "Move an axis to a position measured from its reference." ;
   pprl:pre  [ pprl:onProperty lab:Referenced ; pprl:expression "= true" ] ;
@@ -281,8 +286,8 @@ lab:Imaging rdf:type owl:Class ; rdfs:subClassOf css:Capability , lab:AuxiliaryC
 lab:Unpacking rdf:type owl:Class ; rdfs:subClassOf css:Capability , lab:ProcessCapability ;
   rdfs:label "Unpacking" ; rdfs:comment "Take containers out of their packaging." .
 
-lab:Loading rdf:type owl:Class ; rdfs:subClassOf css:Capability , lab:AuxiliaryCapability ;
-  rdfs:label "Loading" ; rdfs:comment "Place a container from a tray on the carrier that takes it through the line. Auxiliary: inserted by the planner, never required by a product (0.22)." .
+lab:Loading rdf:type owl:Class ; rdfs:subClassOf css:Capability , lab:LogisticsCapability ;
+  rdfs:label "Loading" ; rdfs:comment "Place a container from a nest on the carrier that takes it through the line. Logistics: inserted by the planner, never required by a product (0.22)." .
 
 lab:Filling rdf:type owl:Class ; rdfs:subClassOf css:Capability , lab:ProcessCapability , din8580:Einfuellen ;
   rdfs:label "Filling" ; rdfs:comment "Fill a volume of liquid into an open container." ;
@@ -309,8 +314,8 @@ lab:Inspection rdf:type owl:Class ; rdfs:subClassOf css:Capability , lab:Process
   rdfs:label "Inspection" ; rdfs:comment "Inspect a container and decide whether it passes." ;
   pprl:post [ pprl:onProperty lab:Inspected ; pprl:expression "= true" ] .
 
-lab:Unloading rdf:type owl:Class ; rdfs:subClassOf css:Capability , lab:AuxiliaryCapability ;
-  rdfs:label "Unloading" ; rdfs:comment "Take a container off its carrier into a tray. Auxiliary: inserted by the planner, never required by a product (0.22)." .
+lab:Unloading rdf:type owl:Class ; rdfs:subClassOf css:Capability , lab:LogisticsCapability ;
+  rdfs:label "Unloading" ; rdfs:comment "Take a container off its carrier into a nest. Logistics: inserted by the planner, never required by a product (0.22)." .
 
 lab:ToppingUp rdf:type owl:Class ; rdfs:subClassOf css:Capability , lab:ProcessCapability , din8580:Einfuellen ;
   rdfs:label "Topping up" ; rdfs:comment "Dose the shortfall into a container whose fill weighed less than the product requires (its FillResult lab:Underfilled), and weigh it again (0.19)." .
@@ -660,7 +665,7 @@ lab:ProcessingPoint lab:placeTolerance 5.0 .
 
 lab:MountedAt rdf:type owl:Class ; rdfs:subClassOf css:Property ;
   rdfs:label "Mounted at" ; lab:valueType "reference" ; lab:cardinality "single" ;
-  rdfs:comment "The station a tray is mounted at (its AAS, by reference), where that station's robot reaches it; none while the tray is carried away. Asserted, the tray's (0.22)." .
+  rdfs:comment "The module a nest is mounted at (its AAS, by reference), where that module's robot reaches it; none while the nest is carried away. Asserted, the nest's (0.22)." .
 
 lab:OccupiedBy rdf:type owl:Class ; rdfs:subClassOf css:Property ;
   rdfs:label "Occupied by" ; lab:valueType "reference" ; lab:cardinality "single" ;

@@ -135,9 +135,9 @@ lab:hasPoint rdf:type owl:ObjectProperty ;
   rdfs:label "Planar shuttle" ;
   rdfs:comment "A mover of a planar table (an xbot), levitating over its flyways; the table owns it." .
 
-<Resource/Tray> rdf:type owl:Class ; rdfs:subClassOf <Resource> ;
-  rdfs:label "Tray" ;
-  rdfs:comment "A passive carrier with slots for units, mounted at a station (lab:MountedAt) whose robot loads from or unloads into it; carried away full. Holds units (their lab:HeldBy names it); which slot each takes is the scheduler's. Not under module control (plan D51's nest; vocabulary 0.22)." .
+<Resource/Nest> rdf:type owl:Class ; rdfs:subClassOf <Resource> ;
+  rdfs:label "Nest" ;
+  rdfs:comment "A passive holder of bulk units, with slots, mounted at a loading or unloading module (lab:MountedAt) whose robot takes units from it or puts them into it; carried away full. Holds the units in it (their lab:HeldBy names it); which slot each takes is the scheduler's. Not under module control. Not the holder on a shuttle, which is the shuttle's mount (lab:Mount; vocabulary 0.22)." .
 
 <Resource/System> rdf:type owl:Class ; rdfs:subClassOf <Resource> ;
   rdfs:label "System" ;
