@@ -162,11 +162,17 @@
 # them where the unit has to be in a nest or on a carrier (plan D51 (2));
 # a module's composite skill offers them as it offers a process
 # capability. lab:MountedAt, the station a nest is mounted at.
+#
+# 0.23 (15 Dec): lab:InsertPosition, where an axis puts a tool's tip to
+# be InsertDepth below the rim of the container under it: what a filling
+# module is sent, in place of the face's position, the rim and the depth
+# it computed it from. NestPosition, a station's placeholder for the
+# face, kept for the module's own capability statements.
 #################################################################
 
 <https://smartproductionlab.aau.dk/semantics>
   rdf:type owl:Ontology ;
-  owl:versionInfo "0.22" ;
+  owl:versionInfo "0.23" ;
   owl:imports <http://www.w3id.org/hsu-aut/css> ;
   owl:imports <https://w3id.org/2025/pprl> ;
   owl:imports <http://www.w3id.org/hsu-aut/VDI2860> ;
@@ -430,6 +436,11 @@ lab:Speed rdf:type owl:Class ; rdfs:subClassOf css:Property ;
 lab:NestPosition rdf:type owl:Class ; rdfs:subClassOf css:Property , lab:Position ;
   rdfs:label "Nest position" ; lab:valueType "number" ; lab:unit "mm" ;
   rdfs:comment "Where the face a container stands on in its nest is, along an axis over it: the position of the axis at which the tool's tip would touch it (0.10)." ;
+  lab:characterizes lab:Dosing , lab:Positioning .
+
+lab:InsertPosition rdf:type owl:Class ; rdfs:subClassOf css:Property , lab:Position ;
+  rdfs:label "Insert position" ; lab:valueType "number" ; lab:unit "mm" ;
+  rdfs:comment "Where along an axis over a container its tool's tip is InsertDepth below the container's rim: the axis's origin less the absolute Z of the mount of the carrier holding the container (lab:Mount), less its RimHeight, plus InsertDepth. Read through the frames, so resolved by the planner for the carrier it binds (0.23)." ;
   lab:characterizes lab:Dosing , lab:Positioning .
 
 lab:InsertDepth rdf:type owl:Class ; rdfs:subClassOf css:Property ;
