@@ -23,8 +23,8 @@
 
   The Product AAS (APSO) says what a product needs, independent of any resource: its
   Bill of Process with required capabilities. The Process AAS says how it is made on one
-  line: a nested process map (ProcessStructure) whose leaves each require one capability,
-  the flow between siblings, the binding of each leaf to a resource's offered capability
+  line: a flat process graph (ProcessStructure 2.0: roles, processes that each require one capability,
+  the order between them with its guards), the binding of each leaf to a resource's offered capability
   and skill with its parameter values (CapabilityBindings), the check result (Validation)
   and what the orchestrator runs (Policy). One Process AAS per product and line, one AAS
   version per recipe version.
@@ -86,23 +86,23 @@ aproso:ProcessAAS rdfs:subClassOf
 #################################################################
 
 aproso:hasSubProcess rdf:type owl:ObjectProperty ;
-  rdfs:domain [ rdf:type owl:Class ; owl:unionOf ( aproso:ProcessEntryNodeEntity aproso:ProcessNodeEntity ) ] ;
-  rdfs:range aproso:ProcessNodeEntity ;
-  rdfs:comment "Resolved nesting: a node's sub-process (an Entity in its statements)." .
+  rdfs:domain aproso:ProcessStructureSubmodel ;
+  rdfs:range aproso:GraphProcessSMC ;
+  rdfs:comment "Resolved: a process of the ProcessStructure's Processes (flat, nothing nested since 2.0)." .
 
 aproso:precedes rdf:type owl:ObjectProperty ;
-  rdfs:domain aproso:ProcessNodeEntity ;
-  rdfs:range aproso:ProcessNodeEntity ;
-  rdfs:comment "Resolved Precedes relationship between two sibling nodes." .
+  rdfs:domain aproso:GraphProcessSMC ;
+  rdfs:range aproso:GraphProcessSMC ;
+  rdfs:comment "Resolved Precedes relationship between two processes." .
 
 aproso:refines rdf:type owl:ObjectProperty , owl:FunctionalProperty ;
-  rdfs:domain [ rdf:type owl:Class ; owl:unionOf ( aproso:ProcessEntryNodeEntity aproso:ProcessNodeEntity ) ] ;
+  rdfs:domain aproso:GraphProcessSMC ;
   rdfs:range [ rdf:type owl:Class ; owl:unionOf ( apso:ProcessSMC apso:ProcessStructureSMC ) ] ;
-  rdfs:comment "Resolved Refines: the Bill of Process process (Product AAS) that a node realises on the line." .
+  rdfs:comment "Resolved Refines: the Bill of Process process (Product AAS) that a process realises on the line." .
 
 aproso:bindsStep rdf:type owl:ObjectProperty , owl:FunctionalProperty ;
-  rdfs:domain aproso:BindingSMC ; rdfs:range aproso:ProcessNodeEntity ;
-  rdfs:comment "Resolved Binding.Step: the leaf node bound (a leaf: SHACL pprl:BindingOnLeafShape)." .
+  rdfs:domain aproso:BindingSMC ; rdfs:range aproso:GraphProcessSMC ;
+  rdfs:comment "Resolved Binding.Step: the process bound (a leaf: SHACL pprl:BindingOnLeafShape)." .
 
 aproso:bindsRequiredCapability rdf:type owl:ObjectProperty , owl:FunctionalProperty ;
   rdfs:domain aproso:BindingSMC ; rdfs:range arso:CapabilityContainerSMC ;

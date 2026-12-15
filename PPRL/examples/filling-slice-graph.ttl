@@ -4,7 +4,7 @@
 @prefix css:  <http://www.w3id.org/hsu-aut/css#> .
 @prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
 
-# Worked example of the process graph at the CSS level (PPRL 0.4): the filling slice of aas-model's
+# Worked example of the process graph at the CSS level (PPRL 0.4, ProcessStructure 2.0): the filling slice of aas-model's
 # execution model, section 17.7, as the projection of its Process AAS and the resources' AASs would
 # create it. One vial: occupy a shuttle (open: either shuttle), move to the filling module (occupied
 # beside the move, released after Filling), then by Filling's outcome to unloading or to rejection
@@ -13,7 +13,8 @@
 # checks/test_ontology.py.
 
 #################################################################
-# Process map (Process AAS: ProcessStructure)
+# Process map (Process AAS: ProcessStructure 2.0, flat: ex:FillAVial is the submodel itself, the whole process that
+# has every Process of Processes as a sub-process)
 #################################################################
 
 ex:FillAVial a css:Process ; rdfs:label "Fill a vial" ;
@@ -54,11 +55,11 @@ ex:MoveToRejection pprl:directlyPrecedes ex:OccupyRejection .
 ex:OccupyRejection pprl:directlyPrecedes ex:Rejecting , ex:ReleaseShuttle .
 ex:Rejecting pprl:directlyPrecedes ex:ReleaseRejection .
 
-# The edges out of Filling to the moves are guarded by its outcomes.
+# The edges out of Filling to the moves are guarded by its outcomes (of Filling's own capability).
 ex:InTolerance a pprl:Guard ; pprl:guardFrom ex:Filling ; pprl:guardTo ex:MoveToUnloading ;
-  pprl:whenOutcome lab:InTolerance ; pprl:outcomeOf ex:Filling .
+  pprl:whenOutcome lab:InTolerance .
 ex:OutOfTolerance a pprl:Guard ; pprl:guardFrom ex:Filling ; pprl:guardTo ex:MoveToRejection ;
-  pprl:whenOutcome lab:OutOfTolerance ; pprl:outcomeOf ex:Filling .
+  pprl:whenOutcome lab:OutOfTolerance .
 
 ex:ReqMove1 a pprl:RequiredCapability . ex:ReqMove2 a pprl:RequiredCapability . ex:ReqMove3 a pprl:RequiredCapability .
 ex:ReqFilling a pprl:RequiredCapability .

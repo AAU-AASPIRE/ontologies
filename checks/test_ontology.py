@@ -97,7 +97,6 @@ def test_the_example_satisfies_the_rules():
     ((EX.Dwell, PPRL.occupies, EX.Piston), "not its resource or one of its parts"),
     ((EX.Close, PPRL.boundTo, EX.Dispensing), "does not realise a capability matching"),
     ((EX.Close, PPRL.directlyPrecedes, EX.Dispense), "cycle"),
-    ((EX.Dispense, PPRL.directlyPrecedes, EX.BoP_Close), "not a sibling"),
     ((EX.Transfer, CSS.requiresCapability, EX.ReqDispensing), "exactly one capability"),
     ((EX.Produce, CSS.requiresCapability, EX.ReqMove), "its leaves do"),
 ])
@@ -109,7 +108,7 @@ def test_rule_violations_are_found(change, message):
 
 
 def test_the_process_graph_example_satisfies_the_rules():
-    """The filling slice of the execution model's section 17.7: guards, Occupying and Releasing as leaves, an open
+    """The filling slice of the execution model's section 17.7: guards (of first's own capability), Occupying and Releasing as leaves, an open
     Occupying whose role the moves run on."""
     ok, text = validate(graph(GRAPH))
     assert ok, text
@@ -118,12 +117,10 @@ def test_the_process_graph_example_satisfies_the_rules():
 @pytest.mark.parametrize("change, message", [
     # an outcome no capability that can run Filling has
     ((G.InTolerance, PPRL.whenOutcome, LAB.Spoiled), "has no outcome"),
-    # a guard whose leaf is outside its first process
-    ((G.OutOfTolerance, PPRL.outcomeOf, G.MoveToModule), "neither its first process"),
     # a guard on two processes that are not an order
     ((G.InTolerance, PPRL.guardTo, G.OccupyUnloading), "does not directly precede"),
     # a guard with both an outcome and a condition
-    ((G.InTolerance, PPRL.whenCondition, G.SomeCondition), "either one outcome"),
+    ((G.InTolerance, PPRL.whenCondition, G.SomeCondition), "either one outcome or one condition"),
     # a leaf with no role
     ((G.OccupyShuttle, PPRL.executedByRole, None), "exactly one role"),
     # a leaf with two roles
@@ -143,15 +140,6 @@ def test_process_graph_violations_are_found(change, message):
         g.add(change)
     ok, text = validate(g)
     assert not ok and message in text, text
-
-
-def test_alternatives_have_no_order():
-    g = graph(GRAPH)
-    g.add((G.Either, RDF.type, PPRL.Alternatives))
-    g.add((G.Either, PPRL.hasSubProcess, G.MoveToUnloading))
-    g.add((G.Either, PPRL.hasSubProcess, G.OccupyUnloading))
-    ok, text = validate(g)
-    assert not ok and "alternatives have no order" in text, text
 
 
 def test_a_leaf_without_a_role_is_found():

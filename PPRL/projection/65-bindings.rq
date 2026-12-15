@@ -1,9 +1,8 @@
-# The roles and the bindings of a ProcessStructure (aas-model's execution model, 17.5; D53). The EntryNode's Roles hold one
+# The roles and the bindings of a ProcessStructure (aas-model's execution model, 17.5; D53). The submodel's Roles hold one
 # Role per resource the process needs: a pprl:ResourceRole (05-concepts, from its supplemental semantic id), with its
 # Type (pprl:roleType), Only (pprl:restrictedTo) and DistinctFrom (pprl:distinctFrom), which the generic rule 55-relations
-# reads from the ids on those elements. A leaf's Binding names its role in Resource (pprl:executedByRole): the Binding is
-# a collection that describes nothing, so the leaf is its container's container, as 55 has it for a Repeat's Until; the
-# role is what the reference points to. The Binding's Subjects and Inputs are for the executor (modplan), not the
+# reads from the ids on those elements. A process's Binding names its role in Resource (pprl:executedByRole): the Binding is
+# a collection that describes nothing, so the leaf is its container; the role is what the reference points to. The Binding's Subjects and Inputs are for the executor (modplan), not the
 # ontology. A Resource of a Binding becomes the leaf's executedByRole here, whatever the element's own supplemental id.
 PREFIX pa:   <https://w3id.org/2025/pprl/aas#>
 PREFIX pprl: <https://w3id.org/2025/pprl#>

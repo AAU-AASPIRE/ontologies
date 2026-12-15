@@ -1,39 +1,36 @@
-# The process graph of a ProcessStructure (AProSO 0.2; aas-model's execution model, section 17), beyond what its
-# elements' ids state (05, 55): the nesting of its nodes, which of them are leaves (and the capability each requires),
-# alternatives, and a guard for every guarded Precedes (its annotations Outcome and Leaf, or Condition).
+# The process graph of a ProcessStructure 2.0 (AProSO 0.4; aas-model's execution model, section 17), beyond what its
+# elements' ids state (05, 55): every Process of Processes is a leaf (pprl:LeafProcess) with the capability its
+# RequiredCapability requires, the submodel itself is the whole process that has every Process as a sub-process, and a
+# guarded Precedes (an AnnotatedRelationshipElement) has a guard: its annotation Outcome (the meaning of an outcome of
+# first's capability) or Condition (a Guard of Guards). The structure is flat: nothing is nested, so no process has
+# sub-processes but the whole. Whole-process node: the submodel's #it, a css:Process with hasSubProcess to every leaf
+# (what the EntryNode was before D54).
 PREFIX pa:   <https://w3id.org/2025/pprl/aas#>
 PREFIX pprl: <https://w3id.org/2025/pprl#>
 PREFIX css:  <http://www.w3id.org/hsu-aut/css#>
 
 CONSTRUCT {
-  ?parent pprl:hasSubProcess ?child .
+  ?whole a css:Process ; pprl:hasSubProcess ?leaf .
   ?leaf a pprl:LeafProcess ; css:requiresCapability ?capability .
-  ?alternatives a pprl:Alternatives .
   ?guard a pprl:Guard ; pprl:guardFrom ?from ; pprl:guardTo ?to ;
-         pprl:whenOutcome ?outcome ; pprl:outcomeOf ?outcomeLeaf ; pprl:whenCondition ?condition .
+         pprl:whenOutcome ?outcome ; pprl:whenCondition ?condition .
 }
 WHERE {
   {
-    ?parentNode pa:modelType "Entity" ; pa:element ?childNode ; pprl:describes ?parent .
-    ?childNode pa:modelType "Entity" ; pprl:describes ?child .
-    ?parent a css:Process . ?child a css:Process .
+    ?submodel pa:semanticId <https://smartproductionlab.aau.dk/ProcessStructure/2/0/Submodel> ; pa:element ?processes .
+    ?processes pa:semanticId <https://smartproductionlab.aau.dk/ProcessStructure/Processes/1/0> ; pa:element ?node .
+    ?node pa:semanticId <https://smartproductionlab.aau.dk/ProcessStructure/Process/1/0> ; pprl:describes ?leaf .
+    BIND(IRI(CONCAT(STR(?submodel), "#it")) AS ?whole)
   }
   UNION
   {
-    ?node pa:modelType "Entity" ; pprl:describes ?leaf .
-    ?leaf a css:Process .
-    FILTER NOT EXISTS { ?node pa:element/pa:modelType "Entity" . }
+    ?node pa:semanticId <https://smartproductionlab.aau.dk/ProcessStructure/Process/1/0> ; pprl:describes ?leaf .
     OPTIONAL {
       ?node pa:element ?container .
       ?container pa:element ?capabilityElement .
       ?capabilityElement pprl:describes ?capability .
       ?capability a pprl:RequiredCapability .
     }
-  }
-  UNION
-  {
-    ?node pa:element ?composition ; pprl:describes ?alternatives .
-    ?composition pa:semanticId <https://smartproductionlab.aau.dk/ProcessStructure/Composition/1/0> ; pa:value "Alternatives" .
   }
   UNION
   {
@@ -44,8 +41,6 @@ WHERE {
     BIND(IRI(CONCAT(STR(?edge), "#guard")) AS ?guard)
     OPTIONAL {
       ?edge pa:element ?o . ?o pa:supplementalSemanticId pprl:whenOutcome ; pa:refersTo ?outcome .
-      ?edge pa:element ?l . ?l pa:supplementalSemanticId pprl:outcomeOf ; pa:refersTo ?leafNode .
-      ?leafNode pprl:describes ?outcomeLeaf .
     }
     OPTIONAL {
       ?edge pa:element ?c . ?c pa:supplementalSemanticId pprl:whenCondition ; pa:refersTo ?conditionElement .

@@ -82,18 +82,6 @@ pprl:OccupiesDownwardShape a sh:NodeShape ;
         FILTER NOT EXISTS { ?r pprl:hasPart* ?e . }
       }""" ] .
 
-# Order only between siblings.
-pprl:PrecedesSiblingsShape a sh:NodeShape ;
-  sh:targetSubjectsOf pprl:directlyPrecedes ;
-  sh:sparql [
-    sh:message "{$this} directly precedes {?b}, which is not a sibling." ;
-    sh:prefixes pprl:prefixes ;
-    sh:select """
-      SELECT $this ?b WHERE {
-        $this pprl:directlyPrecedes ?b .
-        FILTER NOT EXISTS { ?parent pprl:hasSubProcess $this , ?b . }
-      }""" ] .
-
 # The order has no cycle.
 pprl:PrecedesAcyclicShape a sh:NodeShape ;
   sh:targetSubjectsOf pprl:directlyPrecedes ;
@@ -108,7 +96,7 @@ pprl:PrecedesAcyclicShape a sh:NodeShape ;
 # The process graph (PPRL 0.3; aas-model's execution model, section 17.8)
 #################################################################
 
-# A guard is on an order: its two processes are an order of siblings.
+# A guard is on an order: its two processes are an order (graph.guard).
 pprl:GuardOnAnOrderShape a sh:NodeShape ;
   sh:targetClass pprl:Guard ;
   sh:property [ sh:path pprl:guardFrom ; sh:minCount 1 ; sh:message "A guard has the first process of its order." ] ;
@@ -122,60 +110,33 @@ pprl:GuardOnAnOrderShape a sh:NodeShape ;
         FILTER NOT EXISTS { ?a pprl:directlyPrecedes ?b . }
       }""" ] .
 
-# A guard is an outcome of a leaf, or a condition: exactly one of the two.
+# A guarded edge has one guard: an outcome of first's capability, or a condition (graph.guard).
 pprl:GuardKindShape a sh:NodeShape ;
   sh:targetClass pprl:Guard ;
   sh:xone (
     [ sh:property [ sh:path pprl:whenOutcome ; sh:minCount 1 ; sh:maxCount 1 ] ;
-      sh:property [ sh:path pprl:outcomeOf ; sh:minCount 1 ] ;
       sh:property [ sh:path pprl:whenCondition ; sh:maxCount 0 ] ]
     [ sh:property [ sh:path pprl:whenCondition ; sh:minCount 1 ; sh:maxCount 1 ] ;
       sh:property [ sh:path pprl:whenOutcome ; sh:maxCount 0 ] ]
   ) ;
-  sh:message "A guard names either one outcome with its leaf, or one condition." .
+  sh:message "A guard names either one outcome or one condition." .
 
-# The leaf of an outcome guard is the guard's first process or inside it (graph.guard-outcome).
-pprl:GuardLeafInFirstShape a sh:NodeShape ;
-  sh:targetSubjectsOf pprl:outcomeOf ;
-  sh:sparql [
-    sh:message "Guard {$this}: its leaf {?leaf} is neither its first process {?a} nor inside it." ;
-    sh:prefixes pprl:prefixes ;
-    sh:select """
-      SELECT $this ?leaf ?a WHERE {
-        $this pprl:outcomeOf ?leaf ; pprl:guardFrom ?a .
-        FILTER NOT EXISTS { ?a pprl:hasSubProcess* ?leaf . }
-      }""" ] .
-
-# The outcome is one every capability that can run the leaf has (graph.guard-outcome): whichever
-# candidate is bound, the guard can be decided. (Judged over the capabilities matching the leaf's requirement, not over
+# The outcome is one every capability that can run the guard's first process has (graph.guard-outcome): whichever
+# candidate is bound, the guard can be decided. (Judged over the capabilities matching first's requirement, not over
 # candidateResource: a role's instances are only known at execution.)
 pprl:GuardOutcomeOfEveryCandidateShape a sh:NodeShape ;
   sh:targetSubjectsOf pprl:whenOutcome ;
   sh:sparql [
-    sh:message "Guard {$this}: the capability {?offered}, which can run {?leaf}, has no outcome {?outcome}." ;
+    sh:message "Guard {$this}: the capability {?offered}, which can run {?first}, has no outcome {?outcome}." ;
     sh:prefixes pprl:prefixes ;
     sh:select """
-      SELECT $this ?offered ?leaf ?outcome WHERE {
-        $this pprl:whenOutcome ?outcome ; pprl:outcomeOf ?leaf .
-        ?leaf css:requiresCapability/pprl:matches ?offered .
+      SELECT $this ?offered ?first ?outcome WHERE {
+        $this pprl:whenOutcome ?outcome ; pprl:guardFrom ?first .
+        ?first css:requiresCapability/pprl:matches ?offered .
         FILTER NOT EXISTS { ?offered pprl:hasOutcome ?outcome . }
       }""" ] .
 
-# Alternatives: two or more, and no order among them (graph.alternatives).
-pprl:AlternativesShape a sh:NodeShape ;
-  sh:targetClass pprl:Alternatives ;
-  sh:property [ sh:path pprl:hasSubProcess ; sh:minCount 2 ;
-                sh:message "Alternatives have two or more sub-processes." ] ;
-  sh:sparql [
-    sh:message "Alternatives {$this}: {?a} precedes {?b}; alternatives have no order." ;
-    sh:prefixes pprl:prefixes ;
-    sh:select """
-      SELECT $this ?a ?b WHERE {
-        $this pprl:hasSubProcess ?a , ?b .
-        ?a pprl:directlyPrecedes ?b .
-      }""" ] .
-
-# Every leaf runs on a role, exactly one, of the process's Roles (D53, graph.binding); a Bill of Process step (refined by
+# Every leaf runs on a role, exactly one, of the submodel's Roles (D53, graph.binding); a Bill of Process step (refined by
 # a leaf of the map) is not a leaf here.
 pprl:LeafHasRoleShape a sh:NodeShape ;
   sh:targetClass pprl:LeafProcess ;

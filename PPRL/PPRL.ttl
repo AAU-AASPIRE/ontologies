@@ -75,7 +75,7 @@ pprl:describes rdf:type owl:ObjectProperty ;
 pprl:describesProcess rdf:type owl:ObjectProperty ;
   rdfs:subPropertyOf pprl:describes ;
   rdfs:domain [ rdf:type owl:Class ; owl:unionOf ( apso:ProcessSMC apso:ProcessStructureSMC
-                                                   aproso:ProcessEntryNodeEntity aproso:ProcessNodeEntity ) ] ;
+                                                   aproso:GraphProcessSMC ) ] ;
   rdfs:range css:Process .
 
 pprl:describesProduct rdf:type owl:ObjectProperty ;
@@ -121,7 +121,7 @@ pprl:hasSubProcess rdf:type owl:ObjectProperty ;
   rdfs:domain css:Process ;
   rdfs:range css:Process ;
   owl:inverseOf pprl:subProcessOf ;
-  rdfs:comment "Direct decomposition (CSS: 'a process can be decomposed into sub-processes'). From APSO subProcesses and AProSO node nesting." .
+  rdfs:comment "Direct decomposition (CSS: 'a process can be decomposed into sub-processes'). From APSO subProcesses. A ProcessStructure 2.0 (flat, D54) is projected as the whole process that has every Process as a sub-process; nothing in it is nested deeper." .
 
 pprl:subProcessOf rdf:type owl:ObjectProperty ;
   rdfs:domain css:Process ;
@@ -320,7 +320,7 @@ pprl:ProductProperty rdf:type owl:Class ;
 # outgoing orders are false (dead-path elimination). Here are the relations the shapes check.
 
 pprl:Guard rdf:type owl:Class ;
-  rdfs:comment "A guard on an order between two siblings (AProSO's guarded Precedes): the second runs only if the guard held once the first had ended. Either an outcome (whenOutcome, of the leaf outcomeOf) or a condition (whenCondition). The order itself is also a pprl:directlyPrecedes." .
+  rdfs:comment "A guard on an order between two processes (AProSO's guarded Precedes): the second runs only if the guard held once the first had ended. Either an outcome of the first's capability (whenOutcome) or a condition (whenCondition). The order itself is also a pprl:directlyPrecedes." .
 
 pprl:guardFrom rdf:type owl:ObjectProperty , owl:FunctionalProperty ;
   rdfs:domain pprl:Guard ; rdfs:range css:Process ;
@@ -332,11 +332,11 @@ pprl:guardTo rdf:type owl:ObjectProperty , owl:FunctionalProperty ;
 
 pprl:whenOutcome rdf:type owl:ObjectProperty ;
   rdfs:domain pprl:Guard ;
-  rdfs:comment "The meaning of the outcome the guard waits for (lab:InTolerance): an outcome of every capability that can run the leaf outcomeOf (SHACL)." .
+  rdfs:comment "The meaning of the outcome the guard waits for (lab:InTolerance): an outcome of every capability that can run the guard's first process (SHACL)." .
 
 pprl:outcomeOf rdf:type owl:ObjectProperty , owl:FunctionalProperty ;
   rdfs:domain pprl:Guard ; rdfs:range pprl:LeafProcess ;
-  rdfs:comment "The leaf whose capability's outcome an outcome guard names: the guard's first process or a process inside it (SHACL)." .
+  rdfs:comment "Unused for now (ProcessStructure 2.0, D54: an outcome guard refers to first's own capability; it returns with groups). The leaf whose capability's outcome an outcome guard names: the guard's first process or a process inside it." .
 
 pprl:whenCondition rdf:type owl:ObjectProperty ;
   rdfs:domain pprl:Guard ;
@@ -348,11 +348,11 @@ pprl:hasOutcome rdf:type owl:ObjectProperty ;
 
 pprl:until rdf:type owl:ObjectProperty ;
   rdfs:domain css:Process ;
-  rdfs:comment "A repeated process runs again until this condition holds (AProSO's Repeat/Until; the element holding its ConditionSet)." .
+  rdfs:comment "Unused for now (ProcessStructure 2.0, D54; returns with groups). A repeated process runs again until this condition holds (the element holding its ConditionSet)." .
 
 pprl:Alternatives rdf:type owl:Class ;
   rdfs:subClassOf css:Process ;
-  rdfs:comment "A process whose sub-processes are alternative ways to make the same thing: exactly one runs, chosen by the executor's decider (a schedule, an agent's bid), never by an outcome. No order among them (SHACL)." .
+  rdfs:comment "Unused for now (ProcessStructure 2.0, D54; returns with groups). A process whose sub-processes are alternative ways to make the same thing: exactly one runs, chosen by the executor's decider (a schedule, an agent's bid), never by an outcome. No order among them." .
 
 pprl:ResourceRole rdf:type owl:Class ;
   rdfs:label "Resource role" ;
