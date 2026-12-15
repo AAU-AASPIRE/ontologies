@@ -156,11 +156,16 @@
 # process graph (a unit's production, a changeover), named under its
 # Process AAS; OccupiedBy holds the task, lab:Serves says which unit a
 # task produces (plan D50).
+#
+# 0.22 (15 Dec): Loading and Unloading are auxiliary: no product step
+# requires them, the planner inserts them where the unit has to be in a
+# tray or on a carrier (plan D51 (2)). lab:MountedAt, the station a tray
+# is mounted at.
 #################################################################
 
 <https://smartproductionlab.aau.dk/semantics>
   rdf:type owl:Ontology ;
-  owl:versionInfo "0.21" ;
+  owl:versionInfo "0.22" ;
   owl:imports <http://www.w3id.org/hsu-aut/css> ;
   owl:imports <https://w3id.org/2025/pprl> ;
   owl:imports <http://www.w3id.org/hsu-aut/VDI2860> ;
@@ -276,8 +281,8 @@ lab:Imaging rdf:type owl:Class ; rdfs:subClassOf css:Capability , lab:AuxiliaryC
 lab:Unpacking rdf:type owl:Class ; rdfs:subClassOf css:Capability , lab:ProcessCapability ;
   rdfs:label "Unpacking" ; rdfs:comment "Take containers out of their packaging." .
 
-lab:Loading rdf:type owl:Class ; rdfs:subClassOf css:Capability , lab:ProcessCapability ;
-  rdfs:label "Loading" ; rdfs:comment "Place a container on the carrier that takes it through the line." .
+lab:Loading rdf:type owl:Class ; rdfs:subClassOf css:Capability , lab:AuxiliaryCapability ;
+  rdfs:label "Loading" ; rdfs:comment "Place a container from a tray on the carrier that takes it through the line. Auxiliary: inserted by the planner, never required by a product (0.22)." .
 
 lab:Filling rdf:type owl:Class ; rdfs:subClassOf css:Capability , lab:ProcessCapability , din8580:Einfuellen ;
   rdfs:label "Filling" ; rdfs:comment "Fill a volume of liquid into an open container." ;
@@ -304,8 +309,8 @@ lab:Inspection rdf:type owl:Class ; rdfs:subClassOf css:Capability , lab:Process
   rdfs:label "Inspection" ; rdfs:comment "Inspect a container and decide whether it passes." ;
   pprl:post [ pprl:onProperty lab:Inspected ; pprl:expression "= true" ] .
 
-lab:Unloading rdf:type owl:Class ; rdfs:subClassOf css:Capability , lab:ProcessCapability ;
-  rdfs:label "Unloading" ; rdfs:comment "Take a container off its carrier." .
+lab:Unloading rdf:type owl:Class ; rdfs:subClassOf css:Capability , lab:AuxiliaryCapability ;
+  rdfs:label "Unloading" ; rdfs:comment "Take a container off its carrier into a tray. Auxiliary: inserted by the planner, never required by a product (0.22)." .
 
 lab:ToppingUp rdf:type owl:Class ; rdfs:subClassOf css:Capability , lab:ProcessCapability , din8580:Einfuellen ;
   rdfs:label "Topping up" ; rdfs:comment "Dose the shortfall into a container whose fill weighed less than the product requires (its FillResult lab:Underfilled), and weigh it again (0.19)." .
@@ -652,6 +657,10 @@ lab:AbsoluteZ rdf:type owl:Class ; rdfs:subClassOf css:Property ;
 
 lab:TransferPoint lab:placeTolerance 5.0 .
 lab:ProcessingPoint lab:placeTolerance 5.0 .
+
+lab:MountedAt rdf:type owl:Class ; rdfs:subClassOf css:Property ;
+  rdfs:label "Mounted at" ; lab:valueType "reference" ; lab:cardinality "single" ;
+  rdfs:comment "The station a tray is mounted at (its AAS, by reference), where that station's robot reaches it; none while the tray is carried away. Asserted, the tray's (0.22)." .
 
 lab:OccupiedBy rdf:type owl:Class ; rdfs:subClassOf css:Property ;
   rdfs:label "Occupied by" ; lab:valueType "reference" ; lab:cardinality "single" ;
