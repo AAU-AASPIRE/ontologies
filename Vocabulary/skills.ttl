@@ -53,11 +53,19 @@
 # commands.ttl). A station's composite runs the primitives of its
 # components; where those are not declared yet, its type says what it
 # offers.
+#
+# 0.7 (15 Dec): the robot modules' grippers are their own components,
+# opened and closed by the module over an ESP32 between the robot's jobs,
+# not by the robot program. Closing the gripper (GripperClose) realizes
+# Receiving and opening it (GripperOpen) Releasing; a robot's job only
+# brings the gripper there and realizes nothing of its own. The jobs still
+# contribute Loading or Unloading. KUKA5's jobs for the scrapping module,
+# PickReject and CarryToBin, contribute nothing a product can require.
 #################################################################
 
 <https://smartproductionlab.aau.dk/skills>
   rdf:type owl:Ontology ;
-  owl:versionInfo "0.6" ;
+  owl:versionInfo "0.7" ;
   owl:imports <https://smartproductionlab.aau.dk/semantics> ;
   rdfs:comment "The skill types of aseptic filling lines, of the components' primitive skills and the modules' composite skills, and the capability each contributes (AAU Smart Production Lab)." .
 
@@ -140,23 +148,33 @@ skl:CaptureSide rdf:type owl:Class ; rdfs:subClassOf css:Skill ;
 # Loading and unloading: a robot's jobs ----------------------------------------
 
 skl:PickFromTray rdf:type owl:Class ; rdfs:subClassOf css:Skill ;
-  rdfs:label "PickFromTray" ; rdfs:comment "A robot takes a container from a tray; its gripper has it from then on (0.3)." ;
-  lab:contributes lab:Loading ;
-  lab:realizes lab:Receiving .
+  rdfs:label "PickFromTray" ; rdfs:comment "A robot brings its open gripper around a container in a tray, for GripperClose to take it (0.3; 0.7)." ;
+  lab:contributes lab:Loading .
 
 skl:PlaceOnShuttle rdf:type owl:Class ; rdfs:subClassOf css:Skill ;
-  rdfs:label "PlaceOnShuttle" ; rdfs:comment "A robot puts the container it holds onto a shuttle and lets it go (0.3)." ;
-  lab:contributes lab:Loading ;
-  lab:realizes lab:Releasing .
+  rdfs:label "PlaceOnShuttle" ; rdfs:comment "A robot puts the container its gripper holds onto a shuttle, for GripperOpen to let it go (0.3; 0.7)." ;
+  lab:contributes lab:Loading .
 
 skl:PickFromShuttle rdf:type owl:Class ; rdfs:subClassOf css:Skill ;
-  rdfs:label "PickFromShuttle" ; rdfs:comment "A robot takes a container off a shuttle; its gripper has it from then on (0.3)." ;
-  lab:contributes lab:Unloading ;
-  lab:realizes lab:Receiving .
+  rdfs:label "PickFromShuttle" ; rdfs:comment "A robot brings its open gripper around a container on a shuttle, for GripperClose to take it (0.3; 0.7)." ;
+  lab:contributes lab:Unloading .
 
 skl:PlaceInTray rdf:type owl:Class ; rdfs:subClassOf css:Skill ;
-  rdfs:label "PlaceInTray" ; rdfs:comment "A robot puts the container it holds into a tray and lets it go (0.3)." ;
-  lab:contributes lab:Unloading ;
+  rdfs:label "PlaceInTray" ; rdfs:comment "A robot puts the container its gripper holds into a tray, for GripperOpen to let it go (0.3; 0.7)." ;
+  lab:contributes lab:Unloading .
+
+skl:PickReject rdf:type owl:Class ; rdfs:subClassOf css:Skill ;
+  rdfs:label "PickReject" ; rdfs:comment "A robot brings its open gripper around a rejected container on a shuttle, for GripperClose to take it; contributes no capability (0.7)." .
+
+skl:CarryToBin rdf:type owl:Class ; rdfs:subClassOf css:Skill ;
+  rdfs:label "CarryToBin" ; rdfs:comment "A robot carries the container its gripper holds over the scrap bin, for GripperOpen to drop it; contributes no capability (0.7)." .
+
+skl:GripperClose rdf:type owl:Class ; rdfs:subClassOf css:Skill ;
+  rdfs:label "GripperClose" ; rdfs:comment "Close a gripper on the container it is around; it has the container from then on (0.7)." ;
+  lab:realizes lab:Receiving .
+
+skl:GripperOpen rdf:type owl:Class ; rdfs:subClassOf css:Skill ;
+  rdfs:label "GripperOpen" ; rdfs:comment "Open a gripper, letting go of a container it holds (0.7)." ;
   lab:realizes lab:Releasing .
 
 skl:AwaitJob rdf:type owl:Class ; rdfs:subClassOf css:Skill ;
