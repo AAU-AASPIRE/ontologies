@@ -174,11 +174,14 @@
 # (lab:Supply, lab:Delivery, lab:Rejection), lab:Material what a holder
 # holds (the part's asset, as a product's bill of material names it),
 # lab:Delivered that a container left the line as finished.
+#
+# 0.25 (16 Dec): lab:Sampled, a unit picked by its order's sampling
+# (plan D56 (3)): set when the order is released, from the unit's index.
 #################################################################
 
 <https://smartproductionlab.aau.dk/semantics>
   rdf:type owl:Ontology ;
-  owl:versionInfo "0.24" ;
+  owl:versionInfo "0.25" ;
   owl:imports <http://www.w3id.org/hsu-aut/css> ;
   owl:imports <https://w3id.org/2025/pprl> ;
   owl:imports <http://www.w3id.org/hsu-aut/VDI2860> ;
@@ -725,6 +728,10 @@ lab:Delivered rdf:type owl:Class ; rdfs:subClassOf css:Property , pprl:ProductPr
   rdfs:label "Delivered" ; lab:valueType "boolean" ; lab:cardinality "single" ;
   rdfs:comment "The container was taken out of the line as finished, into a delivery nest (0.24): what a unit's goal asks of a good unit, beside its steps' posts, where the order no longer names the nest." ;
   lab:characterizes lab:Unloading .
+
+lab:Sampled rdf:type owl:Class ; rdfs:subClassOf css:Property , pprl:ProductProperty ;
+  rdfs:label "Sampled" ; lab:valueType "boolean" ; lab:cardinality "single" ;
+  rdfs:comment "The container is one its order samples (its order line's Sampling and its index; plan D56 (3)): asserted when the order is released; a product's goal may ask a sampled unit to pass more (its inspection) (0.25)." .
 
 lab:Rejected rdf:type owl:Class ; rdfs:subClassOf css:Property , pprl:ProductProperty ;
   rdfs:label "Rejected" ; lab:valueType "boolean" ; lab:cardinality "single" ;
