@@ -123,6 +123,10 @@ lab:hasPoint rdf:type owl:ObjectProperty ;
   rdfs:label "Cap crimper" ;
   rdfs:comment "Crimps a cap onto a container (lab:Crimping)." .
 
+<Resource/Component/Robot> rdf:type owl:Class ; rdfs:subClassOf <Resource/Component> ;
+  rdfs:label "Robot" ;
+  rdfs:comment "An industrial robot built into a module (the loading and unloading modules' KUKAs): its jobs are carried out by the module it is built into (lab:Loading, lab:Unloading); its base is a lab:RobotBase." .
+
 <Resource/Component/StopperingPiston> rdf:type owl:Class ; rdfs:subClassOf <Resource/Component> ;
   rdfs:label "Stoppering piston" ;
   rdfs:comment "Presses a stopper into a container (lab:Pressing)." .

@@ -177,11 +177,15 @@
 #
 # 0.25 (16 Dec): lab:Sampled, a unit picked by its order's sampling
 # (plan D56 (3)): set when the order is released, from the unit's index.
+#
+# 0.26 (17 Dec): lab:RobotBase, a robot's own frame, relative to the base
+# of the module it is built into; lab:ModuleBase as the line places a
+# module since 15 Dec (its back right corner, X towards the table).
 #################################################################
 
 <https://smartproductionlab.aau.dk/semantics>
   rdf:type owl:Ontology ;
-  owl:versionInfo "0.25" ;
+  owl:versionInfo "0.26" ;
   owl:imports <http://www.w3id.org/hsu-aut/css> ;
   owl:imports <https://w3id.org/2025/pprl> ;
   owl:imports <http://www.w3id.org/hsu-aut/VDI2860> ;
@@ -635,7 +639,11 @@ lab:TableBase rdf:type owl:Class ;
 
 lab:ModuleBase rdf:type owl:Class ;
   rdfs:label "Module base" ;
-  rdfs:comment "The origin of a module: the middle of its front, at the table's height, Y out of the front, Z up. Its points and axis origins are relative to it." .
+  rdfs:comment "The origin of a module: its back right corner seen from the module towards the table, at the table's height, X towards the table, Y to its left, Z up (0.26, as the line has placed its modules since 15 Dec; until then the middle of its front, Y out of it). Its points and axis origins are relative to it." .
+
+lab:RobotBase rdf:type owl:Class ;
+  rdfs:label "Robot base" ;
+  rdfs:comment "The origin of a robot built into a module (its manufacturer's base frame): relative to the module's base; the robot's reach and points are relative to it (0.26)." .
 
 lab:AxisOrigin rdf:type owl:Class ;
   rdfs:label "Axis origin" ;
