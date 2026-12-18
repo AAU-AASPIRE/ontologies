@@ -181,11 +181,16 @@
 # 0.26 (17 Dec): lab:RobotBase, a robot's own frame, relative to the base
 # of the module it is built into; lab:ModuleBase as the line places a
 # module since 15 Dec (its back right corner, X towards the table).
+#
+# 0.27 (18 Dec): a move's duration from its distance (plan D60): lab:Speed
+# characterizes lab:Transporting too (a shuttle's top speed), with
+# lab:Acceleration and lab:CallOverhead, the time a call takes besides
+# the motion.
 #################################################################
 
 <https://smartproductionlab.aau.dk/semantics>
   rdf:type owl:Ontology ;
-  owl:versionInfo "0.26" ;
+  owl:versionInfo "0.27" ;
   owl:imports <http://www.w3id.org/hsu-aut/css> ;
   owl:imports <https://w3id.org/2025/pprl> ;
   owl:imports <http://www.w3id.org/hsu-aut/VDI2860> ;
@@ -443,8 +448,18 @@ lab:FlowRate rdf:type owl:Class ; rdfs:subClassOf css:Property ;
 
 lab:Speed rdf:type owl:Class ; rdfs:subClassOf css:Property ;
   rdfs:label "Speed" ; lab:valueType "number" ; lab:unit "mm/s" ;
-  rdfs:comment "How fast an axis moves (0.10)." ;
-  lab:characterizes lab:Positioning , lab:Referencing ; lab:rateOf lab:Position .
+  rdfs:comment "How fast an axis moves (0.10); a shuttle's top speed on its table (0.27)." ;
+  lab:characterizes lab:Positioning , lab:Referencing , lab:Transporting ; lab:rateOf lab:Position .
+
+lab:Acceleration rdf:type owl:Class ; rdfs:subClassOf css:Property ;
+  rdfs:label "Acceleration" ; lab:valueType "number" ; lab:unit "mm/s2" ;
+  rdfs:comment "How fast a mover reaches its speed and stops: a shuttle's acceleration on its table, the same braking (0.27)." ;
+  lab:characterizes lab:Transporting ; lab:rateOf lab:Speed .
+
+lab:CallOverhead rdf:type owl:Class ; rdfs:subClassOf css:Property ;
+  rdfs:label "Call overhead" ; lab:valueType "number" ; lab:unit "s" ;
+  rdfs:comment "What a call takes besides the motion it commands: sending it through the DMP, the device starting and its reply reaching the store. Nominal until learned durations replace it (0.27)." ;
+  lab:characterizes lab:Transporting .
 
 lab:NestPosition rdf:type owl:Class ; rdfs:subClassOf css:Property , lab:Position ;
   rdfs:label "Nest position" ; lab:valueType "number" ; lab:unit "mm" ;
