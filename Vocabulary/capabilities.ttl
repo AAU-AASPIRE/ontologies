@@ -182,6 +182,12 @@
 # of the module it is built into; lab:ModuleBase as the line places a
 # module since 15 Dec (its back right corner, X towards the table).
 #
+# 0.28 (21 Dec): a resource's PackML state and unit mode (plan D64):
+# lab:PackMLState (lab:PackMLStopped ... lab:PackMLExecute, the 17 states
+# of ISA-TR88.00.02) and lab:UnitMode (lab:ProductionMode,
+# lab:MaintenanceMode, lab:ManualMode), observed from the device; a
+# carrier's lab:Occupancy is what keeps it empty for production.
+#
 # 0.27 (18 Dec): a move's duration from its distance (plan D60): lab:Speed
 # characterizes lab:Transporting too (a shuttle's top speed), with
 # lab:Acceleration and lab:CallOverhead, the time a call takes besides
@@ -190,7 +196,7 @@
 
 <https://smartproductionlab.aau.dk/semantics>
   rdf:type owl:Ontology ;
-  owl:versionInfo "0.27" ;
+  owl:versionInfo "0.28" ;
   owl:imports <http://www.w3id.org/hsu-aut/css> ;
   owl:imports <https://w3id.org/2025/pprl> ;
   owl:imports <http://www.w3id.org/hsu-aut/VDI2860> ;
@@ -550,7 +556,7 @@ lab:Holding rdf:type owl:Class ; rdfs:subClassOf css:Property ;
 
 lab:Occupancy rdf:type owl:Class ; rdfs:subClassOf css:Property ;
   rdfs:label "Occupancy" ; lab:valueType "number" ;
-  rdfs:comment "How many containers the resource has in its custody now (0.7)." ;
+  rdfs:comment "How many containers the resource has in its custody now (0.7): kept by the effects that hand a container on and off a carrier (Loading adds one, Unloading and Rejecting take one away); a carrier is claimed for production only at zero (plan D64, 0.28)." ;
   lab:characterizes lab:Receiving .
 
 lab:Capacity rdf:type owl:Class ; rdfs:subClassOf css:Property ;
@@ -727,6 +733,44 @@ lab:Material rdf:type owl:Class ; rdfs:subClassOf css:Property ;
 lab:OccupiedBy rdf:type owl:Class ; rdfs:subClassOf css:Property ;
   rdfs:label "Occupied by" ; lab:valueType "reference" ; lab:cardinality "single" ;
   rdfs:comment "The task a device serves (a lab:Task, by its IRI, the Session its calls carry; the unit's IRI before 0.21): the head of its process queue; none when the queue is empty. Observed from the device, where Occupancy counts what effects kept (0.11)." .
+
+lab:PackMLState rdf:type owl:Class ; rdfs:subClassOf css:Property ;
+  rdfs:label "PackML state" ; lab:valueType "reference" ; lab:cardinality "single" ;
+  rdfs:comment "The state a resource's PackML state machine is in (ISA-TR88.00.02; PackTags Status.StateCurrent): one of the lab:PackMLState individuals, lab:PackMLIdle and lab:PackMLExecute where it is ready to work. Observed from the device. A resource is used in production only in those two; after a restart it waits in Stopped or Aborted until the line has run its Clear, Reset and Start (plan D64) (0.28)." .
+
+lab:PackMLUndefined rdf:type owl:NamedIndividual , lab:PackMLStateValue ; rdfs:label "Undefined" ; lab:packmlNumber 0 .
+lab:PackMLClearing rdf:type owl:NamedIndividual , lab:PackMLStateValue ; rdfs:label "Clearing" ; lab:packmlNumber 1 .
+lab:PackMLStopped rdf:type owl:NamedIndividual , lab:PackMLStateValue ; rdfs:label "Stopped" ; lab:packmlNumber 2 .
+lab:PackMLStarting rdf:type owl:NamedIndividual , lab:PackMLStateValue ; rdfs:label "Starting" ; lab:packmlNumber 3 .
+lab:PackMLIdle rdf:type owl:NamedIndividual , lab:PackMLStateValue ; rdfs:label "Idle" ; lab:packmlNumber 4 .
+lab:PackMLSuspended rdf:type owl:NamedIndividual , lab:PackMLStateValue ; rdfs:label "Suspended" ; lab:packmlNumber 5 .
+lab:PackMLExecute rdf:type owl:NamedIndividual , lab:PackMLStateValue ; rdfs:label "Execute" ; lab:packmlNumber 6 .
+lab:PackMLStopping rdf:type owl:NamedIndividual , lab:PackMLStateValue ; rdfs:label "Stopping" ; lab:packmlNumber 7 .
+lab:PackMLAborting rdf:type owl:NamedIndividual , lab:PackMLStateValue ; rdfs:label "Aborting" ; lab:packmlNumber 8 .
+lab:PackMLAborted rdf:type owl:NamedIndividual , lab:PackMLStateValue ; rdfs:label "Aborted" ; lab:packmlNumber 9 .
+lab:PackMLHolding rdf:type owl:NamedIndividual , lab:PackMLStateValue ; rdfs:label "Holding" ; lab:packmlNumber 10 .
+lab:PackMLHeld rdf:type owl:NamedIndividual , lab:PackMLStateValue ; rdfs:label "Held" ; lab:packmlNumber 11 .
+lab:PackMLUnholding rdf:type owl:NamedIndividual , lab:PackMLStateValue ; rdfs:label "Unholding" ; lab:packmlNumber 12 .
+lab:PackMLSuspending rdf:type owl:NamedIndividual , lab:PackMLStateValue ; rdfs:label "Suspending" ; lab:packmlNumber 13 .
+lab:PackMLUnsuspending rdf:type owl:NamedIndividual , lab:PackMLStateValue ; rdfs:label "Unsuspending" ; lab:packmlNumber 14 .
+lab:PackMLResetting rdf:type owl:NamedIndividual , lab:PackMLStateValue ; rdfs:label "Resetting" ; lab:packmlNumber 15 .
+lab:PackMLCompleting rdf:type owl:NamedIndividual , lab:PackMLStateValue ; rdfs:label "Completing" ; lab:packmlNumber 16 .
+lab:PackMLComplete rdf:type owl:NamedIndividual , lab:PackMLStateValue ; rdfs:label "Complete" ; lab:packmlNumber 17 .
+
+lab:PackMLStateValue rdf:type owl:Class ;
+  rdfs:label "PackML state value" ;
+  rdfs:comment "A state of the PackML state model; lab:packmlNumber is its number in PackTags StateCurrent (0.28)." .
+
+lab:packmlNumber rdf:type owl:DatatypeProperty ;
+  rdfs:comment "A PackML state's number in PackTags Status.StateCurrent (0 Undefined ... 17 Complete) (0.28)." .
+
+lab:UnitMode rdf:type owl:Class ; rdfs:subClassOf css:Property ;
+  rdfs:label "Unit mode" ; lab:valueType "reference" ; lab:cardinality "single" ;
+  rdfs:comment "The mode a resource is in (ISA-TR88.00.02 unit modes; PackTags Status.UnitModeCurrent): lab:ProductionMode, lab:MaintenanceMode or lab:ManualMode. Production tasks use only a resource in Production, maintenance tasks one in Maintenance; Manual relaxes safeguards and is selected at the machine, never commanded. Observed from the device; one that has no modes is in Production, PackML's default (plan D64) (0.28)." .
+
+lab:ProductionMode rdf:type owl:NamedIndividual ; rdfs:label "Production" .
+lab:MaintenanceMode rdf:type owl:NamedIndividual ; rdfs:label "Maintenance" .
+lab:ManualMode rdf:type owl:NamedIndividual ; rdfs:label "Manual" .
 
 lab:Task rdf:type owl:Class ;
   rdfs:label "Task" ;
