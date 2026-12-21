@@ -188,6 +188,10 @@
 # lab:MaintenanceMode, lab:ManualMode), observed from the device; a
 # carrier's lab:Occupancy is what keeps it empty for production.
 #
+# 0.30 (21 Dec): lab:Stopping, PackML Stop, so a failed task can take a
+# resource it still holds from Execute to Stopped and out of production
+# (plan D64 (7)).
+#
 # 0.29 (21 Dec): the PackML commands as module-control capabilities (plan
 # D64 (4), (5)): lab:Clearing, lab:Resetting, lab:Starting, and
 # lab:ChangingMode with lab:ToMaintenance and lab:ToProduction.
@@ -200,7 +204,7 @@
 
 <https://smartproductionlab.aau.dk/semantics>
   rdf:type owl:Ontology ;
-  owl:versionInfo "0.29" ;
+  owl:versionInfo "0.30" ;
   owl:imports <http://www.w3id.org/hsu-aut/css> ;
   owl:imports <https://w3id.org/2025/pprl> ;
   owl:imports <http://www.w3id.org/hsu-aut/VDI2860> ;
@@ -325,6 +329,9 @@ lab:Resetting rdf:type owl:Class ; rdfs:subClassOf lab:ModuleControlCapability ;
 
 lab:Starting rdf:type owl:Class ; rdfs:subClassOf lab:ModuleControlCapability ;
   rdfs:label "Starting" ; rdfs:comment "PackML Start: an Idle resource to Execute (0.29)." .
+
+lab:Stopping rdf:type owl:Class ; rdfs:subClassOf lab:ModuleControlCapability ;
+  rdfs:label "Stopping" ; rdfs:comment "PackML Stop: a resource in Idle, Starting, Execute or Resetting to Stopped, its running skills halted. What lets a resource be taken out of production from where it failed (0.30)." .
 
 lab:ChangingMode rdf:type owl:Class ; rdfs:subClassOf lab:ModuleControlCapability ;
   rdfs:label "Changing mode" ; rdfs:comment "A resource's unit mode commanded, in Stopped, Idle or Aborted only (PackML's own condition). Only modes that change nothing about safety: lab:ToMaintenance and lab:ToProduction; Manual is selected at the machine (0.29)." .
