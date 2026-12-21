@@ -49,11 +49,11 @@ ex:MoveToModule pprl:directlyPrecedes ex:Filling .
 ex:OccupyModule pprl:directlyPrecedes ex:Filling .
 ex:Filling pprl:directlyPrecedes ex:ReleaseModule , ex:MoveToUnloading , ex:MoveToRejection .
 ex:MoveToUnloading pprl:directlyPrecedes ex:OccupyUnloading .
-ex:OccupyUnloading pprl:directlyPrecedes ex:Unloading , ex:ReleaseShuttle .
-ex:Unloading pprl:directlyPrecedes ex:ReleaseUnloading .
+ex:OccupyUnloading pprl:directlyPrecedes ex:Unloading .
+ex:Unloading pprl:directlyPrecedes ex:ReleaseUnloading , ex:ReleaseShuttle .
 ex:MoveToRejection pprl:directlyPrecedes ex:OccupyRejection .
-ex:OccupyRejection pprl:directlyPrecedes ex:Rejecting , ex:ReleaseShuttle .
-ex:Rejecting pprl:directlyPrecedes ex:ReleaseRejection .
+ex:OccupyRejection pprl:directlyPrecedes ex:Rejecting .
+ex:Rejecting pprl:directlyPrecedes ex:ReleaseRejection , ex:ReleaseShuttle .
 
 # The edges out of Filling to the moves are guarded by its outcomes (of Filling's own capability).
 ex:InTolerance a pprl:Guard ; pprl:guardFrom ex:Filling ; pprl:guardTo ex:MoveToUnloading ;
