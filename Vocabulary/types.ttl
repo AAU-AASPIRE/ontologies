@@ -83,8 +83,8 @@ lab:hasPoint rdf:type owl:ObjectProperty ;
   rdfs:label "Capping station" ;
   rdfs:comment "Puts a cap on a stoppered container (lab:Capping)." .
 
-<Resource/Module/DispensingStation> rdf:type owl:Class ; rdfs:subClassOf <Resource/Module> ;
-  rdfs:label "Dispensing station" ;
+<Resource/Module/FillingStation> rdf:type owl:Class ; rdfs:subClassOf <Resource/Module> ;
+  rdfs:label "Filling station" ;
   rdfs:comment "Fills a container (lab:Filling)." .
 
 <Resource/Module/LoadingStation> rdf:type owl:Class ; rdfs:subClassOf <Resource/Module> ;
@@ -99,9 +99,6 @@ lab:hasPoint rdf:type owl:ObjectProperty ;
   rdfs:label "Inspection station" ;
   rdfs:comment "Inspects a closed container (lab:Inspection)." .
 
-<Resource/Module/FillingModule> rdf:type owl:Class ; rdfs:subClassOf <Resource/Module> ;
-  rdfs:label "Filling module" ;
-  rdfs:comment "The lab's filling module: a needle on a linear axis, a pump and a scale." .
 
 <Resource/Component> rdf:type owl:Class ; rdfs:subClassOf <Resource> ;
   rdfs:label "Component" ;
