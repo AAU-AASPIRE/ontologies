@@ -77,7 +77,7 @@ ex:ReqOccupyRejection a pprl:RequiredCapability . ex:ReqReleaseRejection a pprl:
 ex:Shuttle1 a css:Resource ; css:providesCapability ex:OffMove1 , ex:OffOccupy1 , ex:OffRelease1 .
 ex:Shuttle2 a css:Resource ; css:providesCapability ex:OffMove2 , ex:OffOccupy2 , ex:OffRelease2 .
 ex:FillingModule a css:Resource ; css:providesCapability ex:OffFilling , ex:OffOccupyModule , ex:OffReleaseModule .
-ex:UnloadingStation a css:Resource ; css:providesCapability ex:OffUnloading , ex:OffOccupyUnloading , ex:OffReleaseUnloading .
+ex:UnloadingModule a css:Resource ; css:providesCapability ex:OffUnloading , ex:OffOccupyUnloading , ex:OffReleaseUnloading .
 ex:RejectionStation a css:Resource ; css:providesCapability ex:OffRejecting , ex:OffOccupyRejection , ex:OffReleaseRejection .
 
 ex:OffMove1 a pprl:OfferedCapability . ex:OffMove2 a pprl:OfferedCapability .

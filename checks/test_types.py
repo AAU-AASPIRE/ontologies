@@ -104,7 +104,7 @@ def test_shapes_target_kinds_and_require_the_vocabularys_meanings(types):
 EX = Namespace("https://smartproductionlab.aau.dk/example/types#")
 VIAL = URIRef(BASE + "Product/VialProduct")
 PLANAR_SHUTTLE = URIRef(BASE + "Resource/Component/Shuttle/PlanarShuttle")
-STATION = URIRef(BASE + "Resource/Module/StopperingStation")
+STATION = URIRef(BASE + "Resource/Module/StopperingModule")
 LIQUID_PRODUCT = ("InnerDiameter", "InnerBottomHeight", "RimHeight", "ContentVolume", "HeldBy")
 SHUTTLE = ("OccupiedBy", "Location", "AbsoluteX", "AbsoluteY")
 TABLE = URIRef(BASE + "Resource/System/PlanarTable")

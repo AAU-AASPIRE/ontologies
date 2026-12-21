@@ -10,7 +10,7 @@
 #
 # Each class is what an AAS's assetType names: the asset types the
 # lab's AASs have always had (https://smartproductionlab.aau.dk/
-# Resource/Module/LoadingStation, .../Product) are these classes'
+# Resource/Module/LoadingModule, .../Product) are these classes'
 # IRIs, and the classes in between that had none got one. Every class
 # has one parent here, so the kinds form a tree, as the Type AASs that
 # aas-model builds for them do (aaspire-internal docs/execution-plan.md
@@ -75,28 +75,28 @@ lab:hasPoint rdf:type owl:ObjectProperty ;
   rdfs:label "Module" ;
   rdfs:comment "The unit of plug and produce: a station of the line on its own controller, made of components (ARSO's resource AAS). It is under module control: it serves one task at a time, the head of its process queue (lab:OccupiedBy). The AP2030 stations are modules, as the lab's IEC 61499 modules are." .
 
-<Resource/Module/StopperingStation> rdf:type owl:Class ; rdfs:subClassOf <Resource/Module> ;
-  rdfs:label "Stoppering station" ;
+<Resource/Module/StopperingModule> rdf:type owl:Class ; rdfs:subClassOf <Resource/Module> ;
+  rdfs:label "Stoppering module" ;
   rdfs:comment "Presses a stopper into a filled container (lab:Stoppering)." .
 
-<Resource/Module/CappingStation> rdf:type owl:Class ; rdfs:subClassOf <Resource/Module> ;
-  rdfs:label "Capping station" ;
+<Resource/Module/CappingModule> rdf:type owl:Class ; rdfs:subClassOf <Resource/Module> ;
+  rdfs:label "Capping module" ;
   rdfs:comment "Puts a cap on a stoppered container (lab:Capping)." .
 
-<Resource/Module/FillingStation> rdf:type owl:Class ; rdfs:subClassOf <Resource/Module> ;
-  rdfs:label "Filling station" ;
+<Resource/Module/FillingModule> rdf:type owl:Class ; rdfs:subClassOf <Resource/Module> ;
+  rdfs:label "Filling module" ;
   rdfs:comment "Fills a container (lab:Filling)." .
 
-<Resource/Module/LoadingStation> rdf:type owl:Class ; rdfs:subClassOf <Resource/Module> ;
-  rdfs:label "Loading station" ;
+<Resource/Module/LoadingModule> rdf:type owl:Class ; rdfs:subClassOf <Resource/Module> ;
+  rdfs:label "Loading module" ;
   rdfs:comment "Puts a container on a carrier (lab:Loading)." .
 
-<Resource/Module/UnloadingStation> rdf:type owl:Class ; rdfs:subClassOf <Resource/Module> ;
-  rdfs:label "Unloading station" ;
+<Resource/Module/UnloadingModule> rdf:type owl:Class ; rdfs:subClassOf <Resource/Module> ;
+  rdfs:label "Unloading module" ;
   rdfs:comment "Takes a container off a carrier (lab:Unloading)." .
 
-<Resource/Module/InspectionStation> rdf:type owl:Class ; rdfs:subClassOf <Resource/Module> ;
-  rdfs:label "Inspection station" ;
+<Resource/Module/InspectionModule> rdf:type owl:Class ; rdfs:subClassOf <Resource/Module> ;
+  rdfs:label "Inspection module" ;
   rdfs:comment "Inspects a closed container (lab:Inspection)." .
 
 
