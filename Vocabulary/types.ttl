@@ -172,10 +172,6 @@ lab:hasPoint rdf:type owl:ObjectProperty ;
   rdfs:label "Orchestrator" ;
   rdfs:comment "Runs the plans: the behaviour trees of the units." .
 
-<Resource/StopperingPress> rdf:type owl:Class ; rdfs:subClassOf <Resource> ;
-  rdfs:label "Stoppering press" ;
-  rdfs:comment "A press that stoppers a container held in it, without module control (the open-time example)." .
-
 
 #################################################################
 # Products and parts
