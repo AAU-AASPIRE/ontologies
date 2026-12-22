@@ -188,6 +188,12 @@
 # lab:MaintenanceMode, lab:ManualMode), observed from the device; a
 # carrier's lab:Occupancy is what keeps it empty for production.
 #
+# 0.32 (22 Dec): the operator's capabilities (plan D63, D66 (3)):
+# lab:RemoveUnit, lab:ClearFault, lab:InspectUnit, each a
+# lab:OperatorCapability; lab:Available, whether a person takes tasks,
+# and what an inspected unit was found to be, lab:UnitCondition
+# (lab:Intact, lab:Damaged).
+#
 # 0.31 (22 Dec): a deviation as a fact of the state (plan D66):
 # lab:Deviation, its lab:DeviationState (lab:DeviationOpen,
 # lab:DeviationApproved, lab:DeviationClosed) and what it lab:Concerns,
@@ -209,7 +215,7 @@
 
 <https://smartproductionlab.aau.dk/semantics>
   rdf:type owl:Ontology ;
-  owl:versionInfo "0.31" ;
+  owl:versionInfo "0.32" ;
   owl:imports <http://www.w3id.org/hsu-aut/css> ;
   owl:imports <https://w3id.org/2025/pprl> ;
   owl:imports <http://www.w3id.org/hsu-aut/VDI2860> ;
@@ -346,6 +352,19 @@ lab:ToMaintenance rdf:type owl:Class ; rdfs:subClassOf lab:ChangingMode ;
 
 lab:ToProduction rdf:type owl:Class ; rdfs:subClassOf lab:ChangingMode ;
   rdfs:label "To Production" ; rdfs:comment "Returns a resource to production (0.29)." .
+
+lab:OperatorCapability rdf:type owl:Class ; rdfs:subClassOf css:Capability , lab:AuxiliaryCapability ;
+  rdfs:label "Operator capability" ;
+  rdfs:comment "What a person does on the line, as a capability of the operator's AAS (plan D63): offered by who is qualified for it, called through a work list, its effects asserted once the person says it is done. Never required by a product (0.32)." .
+
+lab:RemoveUnit rdf:type owl:Class ; rdfs:subClassOf lab:OperatorCapability ;
+  rdfs:label "Remove unit" ; rdfs:comment "Take a container off the carrier that kept it after a failure, by hand, and out of the line as rejected; the carrier in Maintenance (0.32)." .
+
+lab:ClearFault rdf:type owl:Class ; rdfs:subClassOf lab:OperatorCapability ;
+  rdfs:label "Clear fault" ; rdfs:comment "Put right what made a resource abort and clear it at the machine: Aborted to Stopped, its Reset after. Where the cause needs no person, lab:Clearing does it (0.32)." .
+
+lab:InspectUnit rdf:type owl:Class ; rdfs:subClassOf lab:OperatorCapability ;
+  rdfs:label "Inspect unit" ; rdfs:comment "Look at a container whose state is in question after a failure and say what it is found to be (lab:UnitCondition). Not lab:Inspection, the product's own check (0.32)." .
 
 lab:Imaging rdf:type owl:Class ; rdfs:subClassOf css:Capability , lab:AuxiliaryCapability , vdi2860:Pruefen ;
   rdfs:label "Imaging" ; rdfs:comment "Take an image of the container and judge it." ;
@@ -771,6 +790,19 @@ lab:Material rdf:type owl:Class ; rdfs:subClassOf css:Property ;
 lab:OccupiedBy rdf:type owl:Class ; rdfs:subClassOf css:Property ;
   rdfs:label "Occupied by" ; lab:valueType "reference" ; lab:cardinality "single" ;
   rdfs:comment "The task a device serves (a lab:Task, by its IRI, the Session its calls carry; the unit's IRI before 0.21): the head of its process queue; none when the queue is empty. Observed from the device, where Occupancy counts what effects kept (0.11)." .
+
+lab:Available rdf:type owl:Class ; rdfs:subClassOf css:Property ;
+  rdfs:label "Available" ; lab:valueType "boolean" ; lab:cardinality "single" ;
+  rdfs:comment "Whether an operator takes tasks now: they said so in the work list. Observed from it; a task may be offered only to one who is (0.32)." .
+
+lab:UnitCondition rdf:type owl:Class ; rdfs:subClassOf css:Property , pprl:ProductProperty ;
+  rdfs:label "Unit condition" ; lab:valueType "reference" ; lab:cardinality "single" ;
+  rdfs:comment "What a person found a container to be after a failure: lab:Intact or lab:Damaged; none until looked at (0.32)." ;
+  lab:characterizes lab:InspectUnit .
+lab:Intact rdf:type owl:NamedIndividual ; rdfs:label "Intact" ;
+  rdfs:comment "The container and its closure are whole (0.32)." .
+lab:Damaged rdf:type owl:NamedIndividual ; rdfs:label "Damaged" ;
+  rdfs:comment "The container or its closure is broken, or has spilled (0.32)." .
 
 lab:PackMLState rdf:type owl:Class ; rdfs:subClassOf css:Property ;
   rdfs:label "PackML state" ; lab:valueType "reference" ; lab:cardinality "single" ;

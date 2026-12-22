@@ -30,6 +30,8 @@
 # the class is directly below Resource. The IRIs are not in the lab
 # vocabulary's namespace because the AASs had them first.
 #
+# 0.2 (22 Dec): the operator, a resource like a module (plan D63).
+#
 # 0.1 (1 Dec): the resources as ARSO has its kinds (module, component,
 # system), with shuttles and software; neither protocol
 # (MqttOperationalStation and the like), nor a grouping by what a
@@ -42,7 +44,7 @@
 
 <https://smartproductionlab.aau.dk/semantics/types>
   rdf:type owl:Ontology ;
-  owl:versionInfo "0.1" ;
+  owl:versionInfo "0.2" ;
   owl:imports <http://www.w3id.org/hsu-aut/css> ;
   owl:imports <https://smartproductionlab.aau.dk/semantics> ;
   rdfs:comment "The kinds of resource, product and process of the AAU Smart Production Lab: the classes the asset types of its AASs name, in one tree." .
@@ -139,6 +141,10 @@ lab:hasPoint rdf:type owl:ObjectProperty ;
 <Resource/Nest> rdf:type owl:Class ; rdfs:subClassOf <Resource> ;
   rdfs:label "Nest" ;
   rdfs:comment "A passive holder of bulk units, with slots, mounted at a loading or unloading module (lab:MountedAt) whose robot takes units from it or puts them into it; carried away full. Holds the units in it (their lab:HeldBy names it); which slot each takes is the scheduler's. Not under module control. Not the holder on a shuttle, which is the shuttle's mount (lab:Mount; vocabulary 0.22)." .
+
+<Resource/Operator> rdf:type owl:Class ; rdfs:subClassOf <Resource> ;
+  rdfs:label "Operator" ;
+  rdfs:comment "A person who works on the line, as a resource: serves one task at a time (lab:OccupiedBy) while available (lab:Available), and offers the capabilities they are qualified for (lab:OperatorCapability). Known by a pseudonymous id; who it is stays in the site's own systems (0.2)." .
 
 <Resource/System> rdf:type owl:Class ; rdfs:subClassOf <Resource> ;
   rdfs:label "System" ;

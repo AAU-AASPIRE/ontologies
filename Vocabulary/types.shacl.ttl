@@ -20,12 +20,13 @@
 # Only what every member has is here: what one product or one module
 # adds is its type's.
 #
+# 0.2 (22 Dec): operators.
 # 0.1 (1 Dec): modules, shuttles, planar tables, products, liquid products.
 #################################################################
 
 <https://smartproductionlab.aau.dk/semantics/types/shapes>
   rdf:type owl:Ontology ;
-  owl:versionInfo "0.1" ;
+  owl:versionInfo "0.2" ;
   owl:imports <https://smartproductionlab.aau.dk/semantics/types> ;
   rdfs:comment "The meanings a member of each kind of resource and product has to have, as SHACL shapes." .
 
@@ -48,6 +49,14 @@ lab:ShuttleShape rdf:type sh:NodeShape ;
                 sh:message "a shuttle has no lab:AbsoluteY" ] ;
   sh:property [ sh:path lab:hasPoint ; sh:qualifiedValueShape [ sh:class lab:Mount ] ; sh:qualifiedMinCount 1 ;
                 sh:message "a shuttle has no lab:Mount" ] .
+
+lab:OperatorShape rdf:type sh:NodeShape ;
+  sh:targetClass <Resource/Operator> ;
+  rdfs:comment "An operator serves one task at a time, and takes one only while available." ;
+  sh:property [ sh:path lab:hasProperty ; sh:qualifiedValueShape [ sh:class lab:OccupiedBy ] ; sh:qualifiedMinCount 1 ;
+                sh:message "an operator has no lab:OccupiedBy" ] ;
+  sh:property [ sh:path lab:hasProperty ; sh:qualifiedValueShape [ sh:class lab:Available ] ; sh:qualifiedMinCount 1 ;
+                sh:message "an operator has no lab:Available" ] .
 
 lab:PlanarTableShape rdf:type sh:NodeShape ;
   sh:targetClass <Resource/System/PlanarTable> ;
