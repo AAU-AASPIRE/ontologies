@@ -188,6 +188,9 @@
 # lab:MaintenanceMode, lab:ManualMode), observed from the device; a
 # carrier's lab:Occupancy is what keeps it empty for production.
 #
+# 0.33 (22 Dec): lab:ServicePoint, where a person puts a carrier on
+# the line or takes it out (plan D66 (4)); a line's, not a module's.
+#
 # 0.32 (22 Dec): the operator's capabilities (plan D63, D66 (3)):
 # lab:RemoveUnit, lab:ClearFault, lab:InspectUnit, each a
 # lab:OperatorCapability; lab:Available, whether a person takes tasks,
@@ -215,7 +218,7 @@
 
 <https://smartproductionlab.aau.dk/semantics>
   rdf:type owl:Ontology ;
-  owl:versionInfo "0.32" ;
+  owl:versionInfo "0.33" ;
   owl:imports <http://www.w3id.org/hsu-aut/css> ;
   owl:imports <https://w3id.org/2025/pprl> ;
   owl:imports <http://www.w3id.org/hsu-aut/VDI2860> ;
@@ -694,6 +697,11 @@ lab:PlacePoint rdf:type owl:Class ; rdfs:subClassOf lab:PointOfInterest ;
   rdfs:comment "Where a robot or gripper puts a container or a part down." .
 
 
+lab:ServicePoint rdf:type owl:Class ;
+  rdfs:label "Service point" ;
+  rdfs:comment "A line's place where a person reaches a carrier: where carriers enter the line in a batch changeover, and where one that failed is emptied, serviced or taken out. Clear of every station's point, so what stands there blocks nobody. A coordinate of the line's AAS relative to its table's base; a carrier is sent to it in Maintenance only (0.33)." .
+
+
 #################################################################
 # Parts of the planar table (0.4)
 #################################################################
@@ -768,6 +776,7 @@ lab:AbsoluteZ rdf:type owl:Class ; rdfs:subClassOf css:Property ;
 
 lab:TransferPoint lab:placeTolerance 5.0 .
 lab:ProcessingPoint lab:placeTolerance 5.0 .
+lab:ServicePoint lab:placeTolerance 5.0 .
 
 lab:MountedAt rdf:type owl:Class ; rdfs:subClassOf css:Property ;
   rdfs:label "Mounted at" ; lab:valueType "reference" ; lab:cardinality "single" ;
