@@ -118,6 +118,16 @@ skl:PressStopper rdf:type owl:Class ; rdfs:subClassOf css:Skill ;
   lab:contributes lab:Stoppering ;
   lab:realizes lab:Pressing .
 
+skl:LoadStopper rdf:type owl:Class ; rdfs:subClassOf css:Skill ;
+  rdfs:label "LoadStopper" ; rdfs:comment "Take a stopper from the magazine with the servo arm and bring it to the head: the arm out and back, open loop (22 Dec 2026)." ;
+  lab:contributes lab:Stoppering ;
+  lab:realizes lab:Feeding .
+
+skl:InsertStopper rdf:type owl:Class ; rdfs:subClassOf css:Skill , skl:MoveAxis ;
+  rdfs:label "InsertStopper" ; rdfs:comment "Move the axis from the approach position down to the press position, pressing the stopper in: a MoveAxis whose contact with the stopper makes it a press fit, so it realizes Pressing as well as Positioning. Its force and precision are the stage's (an open-loop stepper: neither measured yet) (22 Dec 2026)." ;
+  lab:contributes lab:Stoppering ;
+  lab:realizes lab:Pressing .
+
 skl:RetractPiston rdf:type owl:Class ; rdfs:subClassOf css:Skill ;
   rdfs:label "RetractPiston" ; rdfs:comment "Draw a piston in, as after an abort; contributes no capability." .
 
@@ -149,6 +159,9 @@ skl:CaptureSide rdf:type owl:Class ; rdfs:subClassOf css:Skill ;
 
 
 # Loading and unloading: a robot's jobs ----------------------------------------
+
+skl:TestMove rdf:type owl:Class ; rdfs:subClassOf css:Skill ;
+  rdfs:label "TestMove" ; rdfs:comment "A robot runs its test job (job 9 of its program), to check it from the line; contributes no capability (18 Dec 2026)." .
 
 skl:PickFromTray rdf:type owl:Class ; rdfs:subClassOf css:Skill ;
   rdfs:label "PickFromTray" ; rdfs:comment "A robot brings its open gripper around a container in a tray, for GripperClose to take it (0.3; 0.7)." ;
