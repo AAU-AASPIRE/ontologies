@@ -188,6 +188,11 @@
 # lab:MaintenanceMode, lab:ManualMode), observed from the device; a
 # carrier's lab:Occupancy is what keeps it empty for production.
 #
+# 0.31 (22 Dec): a deviation as a fact of the state (plan D66):
+# lab:Deviation, its lab:DeviationState (lab:DeviationOpen,
+# lab:DeviationApproved, lab:DeviationClosed) and what it lab:Concerns,
+# so conditions and goals can ask for it; its record is the order's.
+#
 # 0.30 (21 Dec): lab:Stopping, PackML Stop, so a failed task can take a
 # resource it still holds from Execute to Stopped and out of production
 # (plan D64 (7)).
@@ -204,7 +209,7 @@
 
 <https://smartproductionlab.aau.dk/semantics>
   rdf:type owl:Ontology ;
-  owl:versionInfo "0.30" ;
+  owl:versionInfo "0.31" ;
   owl:imports <http://www.w3id.org/hsu-aut/css> ;
   owl:imports <https://w3id.org/2025/pprl> ;
   owl:imports <http://www.w3id.org/hsu-aut/VDI2860> ;
@@ -812,6 +817,22 @@ lab:Task rdf:type owl:Class ;
 lab:Serves rdf:type owl:Class ; rdfs:subClassOf css:Property ;
   rdfs:label "Serves" ; lab:valueType "reference" ; lab:cardinality "single" ;
   rdfs:comment "Of a task: the unit it produces, by the unit's IRI; none for a task without a product, such as a changeover. Asserted by the executor when it admits the task (0.21)." .
+
+lab:Deviation rdf:type owl:Class ;
+  rdfs:label "Deviation" ;
+  rdfs:comment "A departure from the process as planned that a person has to see through (GMP): a task that failed. Named under the task that raised it (<task IRI>/deviation). The state holds what conditions and goals ask of it (DeviationState, Concerns); what happened, and its evidence, is in its record in the Order AAS's Deviations (plan D66) (0.31)." .
+
+lab:DeviationState rdf:type owl:Class ; rdfs:subClassOf css:Property ;
+  rdfs:label "Deviation state" ; lab:valueType "reference" ; lab:cardinality "single" ;
+  rdfs:comment "Where a deviation stands: lab:DeviationOpen once raised, lab:DeviationApproved once a person approved its recovery, lab:DeviationClosed once what it concerns is back in order. Asserted: by the executor that raises it, then by who approves and closes it (0.31)." .
+
+lab:DeviationOpen rdf:type owl:NamedIndividual ; rdfs:label "Open" .
+lab:DeviationApproved rdf:type owl:NamedIndividual ; rdfs:label "Approved" .
+lab:DeviationClosed rdf:type owl:NamedIndividual ; rdfs:label "Closed" .
+
+lab:Concerns rdf:type owl:Class ; rdfs:subClassOf css:Property ;
+  rdfs:label "Concerns" ; lab:valueType "reference" ; lab:cardinality "set" ;
+  rdfs:comment "Of a deviation: what it leaves in question, and its recovery has to put right: the unit, the resource that holds it, the resource the failed step ran on, and what the failed task could not release (0.31)." .
 
 lab:FillResult rdf:type owl:Class ; rdfs:subClassOf css:Property , pprl:ProductProperty ;
   rdfs:label "Fill result" ; lab:valueType "reference" ; lab:cardinality "single" ;
