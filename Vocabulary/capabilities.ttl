@@ -100,11 +100,17 @@
 # InTolerance and OutOfTolerance, the outcome a fill is classified as;
 # Occupying, taking a container into custody as the Occupy skill does,
 # the same class as Receiving.
+#
+# 0.12 (23 Dec): a container that did not pass leaves the line by its
+# own way. Rejecting, what the station with the scrap bin offers and a
+# process ends with instead of Unloading; InspectionResult with Passed
+# and Failed, the outcome an inspection is classified as, as FillResult
+# is a filling's.
 #################################################################
 
 <https://smartproductionlab.aau.dk/semantics>
   rdf:type owl:Ontology ;
-  owl:versionInfo "0.11" ;
+  owl:versionInfo "0.12" ;
   owl:imports <http://www.w3id.org/hsu-aut/css> ;
   owl:imports <https://w3id.org/2025/pprl> ;
   owl:imports <http://www.w3id.org/hsu-aut/VDI2860> ;
@@ -249,6 +255,9 @@ lab:Inspection rdf:type owl:Class ; rdfs:subClassOf css:Capability , lab:Process
 lab:Unloading rdf:type owl:Class ; rdfs:subClassOf css:Capability , lab:ProcessCapability ;
   rdfs:label "Unloading" ; rdfs:comment "Take a container off its carrier." .
 
+lab:Rejecting rdf:type owl:Class ; rdfs:subClassOf css:Capability , lab:ProcessCapability ;
+  rdfs:label "Rejecting" ; rdfs:comment "Take a container that did not pass off its carrier and out of the line, never to be used: the other end of a unit's way beside Unloading (0.12)." .
+
 lab:Packing rdf:type owl:Class ; rdfs:subClassOf css:Capability , lab:ProcessCapability ;
   rdfs:label "Packing" ; rdfs:comment "Put finished containers into their packaging." .
 
@@ -260,12 +269,12 @@ lab:Packing rdf:type owl:Class ; rdfs:subClassOf css:Capability , lab:ProcessCap
 lab:ContainerType rdf:type owl:Class ; rdfs:subClassOf css:Property ;
   rdfs:label "Container type" ; lab:valueType "string" ;
   rdfs:comment "The kind of primary container: vial, syringe or cartridge." ;
-  lab:characterizes lab:Loading , lab:Filling , lab:Stoppering , lab:Capping , lab:Inspection , lab:Unloading .
+  lab:characterizes lab:Loading , lab:Filling , lab:Stoppering , lab:Capping , lab:Inspection , lab:Unloading , lab:Rejecting .
 
 lab:GraspDiameter rdf:type owl:Class ; rdfs:subClassOf css:Property ;
   rdfs:label "Grasp diameter" ; lab:valueType "number" ; lab:unit "mm" ;
   rdfs:comment "Outer diameter of the container where it is held." ;
-  lab:characterizes lab:Loading , lab:Filling , lab:Stoppering , lab:Capping , lab:Inspection , lab:Unloading .
+  lab:characterizes lab:Loading , lab:Filling , lab:Stoppering , lab:Capping , lab:Inspection , lab:Unloading , lab:Rejecting .
 
 lab:TargetX rdf:type owl:Class ; rdfs:subClassOf css:Property ;
   rdfs:label "Target X" ; lab:valueType "number" ; lab:unit "mm" ;
@@ -574,6 +583,14 @@ lab:FillResult rdf:type owl:Class ; rdfs:subClassOf css:Property , pprl:ProductP
 
 lab:InTolerance rdf:type owl:NamedIndividual ; rdfs:label "In tolerance" .
 lab:OutOfTolerance rdf:type owl:NamedIndividual ; rdfs:label "Out of tolerance" .
+
+lab:InspectionResult rdf:type owl:Class ; rdfs:subClassOf css:Property , pprl:ProductProperty ;
+  rdfs:label "Inspection result" ; lab:valueType "reference" ; lab:cardinality "single" ;
+  rdfs:comment "Whether the container passed its inspection: lab:Passed or lab:Failed (0.12)." ;
+  lab:characterizes lab:Inspection .
+
+lab:Passed rdf:type owl:NamedIndividual ; rdfs:label "Passed" .
+lab:Failed rdf:type owl:NamedIndividual ; rdfs:label "Failed" .
 
 lab:Occupying rdf:type owl:Class ; rdfs:subClassOf css:Capability ;
   rdfs:label "Occupying" ; owl:equivalentClass lab:Receiving ;
