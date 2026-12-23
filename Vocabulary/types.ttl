@@ -1,0 +1,257 @@
+@prefix lab:  <https://smartproductionlab.aau.dk/semantics/> .
+@prefix css:  <http://www.w3id.org/hsu-aut/css#> .
+@prefix owl:  <http://www.w3.org/2002/07/owl#> .
+@prefix rdf:  <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@base <https://smartproductionlab.aau.dk/> .
+
+#################################################################
+# The lab's kinds of resource, product and process.
+#
+# Each class is what an AAS's assetType names: the asset types the
+# lab's AASs have always had (https://smartproductionlab.aau.dk/
+# Resource/Module/LoadingModule, .../Product) are these classes'
+# IRIs, and the classes in between that had none got one. Every class
+# has one parent here, so the kinds form a tree, as the Type AASs that
+# aas-model builds for them do (aaspire-internal docs/execution-plan.md
+# D33, D39): the Type AAS of a class is derived from the Type AAS of its
+# parent, and an instance's asset type is its own class or one below
+# the class of the type it is derived from.
+#
+# What the ontology says of a kind is coarse: its place in the tree and,
+# in types.shacl.ttl, the meanings a member has to have (a container
+# has an InnerBottomHeight). Where an AAS holds them (paths, submodels,
+# defaults) is aas-model's, in the Type AASs. How a resource is reached
+# (MQTT, OPC UA) is not a kind: it is the instance's interface.
+#
+# An IRI's path is not its place in the tree: a shuttle's begins with
+# .../Resource/Component, as the asset types of the shuttles always
+# have, so ARSO describes its AAS as a component's (arso:assetType), but
+# the class is directly below Resource. The IRIs are not in the lab
+# vocabulary's namespace because the AASs had them first.
+#
+# 0.2 (22 Dec): the operator, a resource like a module (plan D63).
+#
+# 0.1 (1 Dec): the resources as ARSO has its kinds (module, component,
+# system), with shuttles and software; neither protocol
+# (MqttOperationalStation and the like), nor a grouping by what a
+# resource does (Station, ProcessingStation, HandlingStation), nor one by
+# what it has (PhysicalResource, OperationalResource) is a kind.
+# Systems: a production system, a production line, a planar table.
+# Product with LiquidProduct (Vial-, Cartridge-, SyringeProduct) and Part
+# (Container, Closure, Liquid), side by side; Process.
+#################################################################
+
+<https://smartproductionlab.aau.dk/semantics/types>
+  rdf:type owl:Ontology ;
+  owl:versionInfo "0.2" ;
+  owl:imports <http://www.w3id.org/hsu-aut/css> ;
+  owl:imports <https://smartproductionlab.aau.dk/semantics> ;
+  rdfs:comment "The kinds of resource, product and process of the AAU Smart Production Lab: the classes the asset types of its AASs name, in one tree." .
+
+lab:hasProperty rdf:type owl:ObjectProperty ;
+  rdfs:range css:Property ;
+  rdfs:label "has property" ;
+  rdfs:comment "A resource or a product has a property of this kind, its class the property's meaning: in its AAS, an element whose supplemental semantic id is that meaning (types 0.1)." .
+
+lab:hasPoint rdf:type owl:ObjectProperty ;
+  rdfs:label "has point" ;
+  rdfs:comment "A resource has a point of this kind (lab:Mount, lab:ModuleBase, lab:TransferPoint): in its AAS, a coordinate whose supplemental semantic id is the kind (types 0.1)." .
+
+
+#################################################################
+# Resources
+#
+# One level below Resource, as ARSO has its kinds: a module, a
+# component of one, a system made of resources; besides them a shuttle
+# and software. Who belongs to whom (a line has its modules and a table,
+# the table its shuttles, a module its components) is the systems'
+# Hierarchical Structures, never a subclass.
+#################################################################
+
+<Resource> rdf:type owl:Class ; rdfs:subClassOf css:Resource ;
+  rdfs:label "Resource" ;
+  rdfs:comment "Anything of the lab that carries out skills: a module, a component of one, a shuttle, a system of resources, software. The root of the kinds of resource." .
+
+<Resource/Module> rdf:type owl:Class ; rdfs:subClassOf <Resource> ;
+  rdfs:label "Module" ;
+  rdfs:comment "The unit of plug and produce: a station of the line on its own controller, made of components (ARSO's resource AAS). It is under module control: it serves one task at a time, the head of its process queue (lab:OccupiedBy). The AP2030 stations are modules, as the lab's IEC 61499 modules are." .
+
+<Resource/Module/StopperingModule> rdf:type owl:Class ; rdfs:subClassOf <Resource/Module> ;
+  rdfs:label "Stoppering module" ;
+  rdfs:comment "Presses a stopper into a filled container (lab:Stoppering)." .
+
+<Resource/Module/CappingModule> rdf:type owl:Class ; rdfs:subClassOf <Resource/Module> ;
+  rdfs:label "Capping module" ;
+  rdfs:comment "Puts a cap on a stoppered container (lab:Capping)." .
+
+<Resource/Module/FillingModule> rdf:type owl:Class ; rdfs:subClassOf <Resource/Module> ;
+  rdfs:label "Filling module" ;
+  rdfs:comment "Fills a container (lab:Filling)." .
+
+<Resource/Module/LoadingModule> rdf:type owl:Class ; rdfs:subClassOf <Resource/Module> ;
+  rdfs:label "Loading module" ;
+  rdfs:comment "Puts a container on a carrier (lab:Loading)." .
+
+<Resource/Module/UnloadingModule> rdf:type owl:Class ; rdfs:subClassOf <Resource/Module> ;
+  rdfs:label "Unloading module" ;
+  rdfs:comment "Takes a container off a carrier (lab:Unloading)." .
+
+<Resource/Module/InspectionModule> rdf:type owl:Class ; rdfs:subClassOf <Resource/Module> ;
+  rdfs:label "Inspection module" ;
+  rdfs:comment "Inspects a closed container (lab:Inspection)." .
+
+
+<Resource/Component> rdf:type owl:Class ; rdfs:subClassOf <Resource> ;
+  rdfs:label "Component" ;
+  rdfs:comment "A part of a module that acts (an axis, a pump, a scale): its skills are carried out by the module it is built into (ARSO's component AAS)." .
+
+<Resource/Component/LinearAxis> rdf:type owl:Class ; rdfs:subClassOf <Resource/Component> ;
+  rdfs:label "Linear axis" ;
+  rdfs:comment "An axis that moves a tool along one direction (lab:Positioning)." .
+
+<Resource/Component/FillingPump> rdf:type owl:Class ; rdfs:subClassOf <Resource/Component> ;
+  rdfs:label "Filling pump" ;
+  rdfs:comment "A pump that doses liquid (lab:Dosing)." .
+
+<Resource/Component/Scale> rdf:type owl:Class ; rdfs:subClassOf <Resource/Component> ;
+  rdfs:label "Scale" ;
+  rdfs:comment "Weighs what stands on it (lab:Weighing)." .
+
+<Resource/Component/CapCrimper> rdf:type owl:Class ; rdfs:subClassOf <Resource/Component> ;
+  rdfs:label "Cap crimper" ;
+  rdfs:comment "Crimps a cap onto a container (lab:Crimping)." .
+
+<Resource/Component/Robot> rdf:type owl:Class ; rdfs:subClassOf <Resource/Component> ;
+  rdfs:label "Robot" ;
+  rdfs:comment "An industrial robot built into a module (the loading and unloading modules' KUKAs): its jobs are carried out by the module it is built into (lab:Loading, lab:Unloading); its base is a lab:RobotBase." .
+
+<Resource/Component/StopperingPiston> rdf:type owl:Class ; rdfs:subClassOf <Resource/Component> ;
+  rdfs:label "Stoppering piston" ;
+  rdfs:comment "Presses a stopper into a container (lab:Pressing)." .
+
+<Resource/Component/Shuttle> rdf:type owl:Class ; rdfs:subClassOf <Resource> ;
+  rdfs:label "Shuttle" ;
+  rdfs:comment "A carrier that holds one unit on its mount (lab:Mount) and moves it between places; where it is (lab:Location) follows from its reported pose. Under module control, as a module is. Its IRI begins with .../Resource/Component, as the shuttles' asset types always have, so ARSO describes its AAS as a component's; it is not a component of a module." .
+
+<Resource/Component/Shuttle/PlanarShuttle> rdf:type owl:Class ; rdfs:subClassOf <Resource/Component/Shuttle> ;
+  rdfs:label "Planar shuttle" ;
+  rdfs:comment "A mover of a planar table (an xbot), levitating over its flyways; the table owns it." .
+
+<Resource/Nest> rdf:type owl:Class ; rdfs:subClassOf <Resource> ;
+  rdfs:label "Nest" ;
+  rdfs:comment "A passive holder of bulk units, with slots, mounted at a loading or unloading module (lab:MountedAt) whose robot takes units from it or puts them into it; carried away full. Holds the units in it (their lab:HeldBy names it); which slot each takes is the scheduler's. Not under module control. Not the holder on a shuttle, which is the shuttle's mount (lab:Mount; vocabulary 0.22)." .
+
+<Resource/Operator> rdf:type owl:Class ; rdfs:subClassOf <Resource> ;
+  rdfs:label "Operator" ;
+  rdfs:comment "A person who works on the line, as a resource: serves one task at a time (lab:OccupiedBy) while available (lab:Available), and offers the capabilities they are qualified for (lab:OperatorCapability). Known by a pseudonymous id; who it is stays in the site's own systems (0.2)." .
+
+<Resource/System> rdf:type owl:Class ; rdfs:subClassOf <Resource> ;
+  rdfs:label "System" ;
+  rdfs:comment "A resource made of other resources, each found by its asset id in its Hierarchical Structures (ARSO's system AAS)." .
+
+<Resource/System/ProductionSystem> rdf:type owl:Class ; rdfs:subClassOf <Resource/System> ;
+  rdfs:label "Production system" ;
+  rdfs:comment "A production system: the lines it is made of." .
+
+<Resource/System/ProductionLine> rdf:type owl:Class ; rdfs:subClassOf <Resource/System> ;
+  rdfs:label "Production line" ;
+  rdfs:comment "A production line: its modules and the transport between them (a planar table); a production system may have it." .
+
+<Resource/System/FillingLine> rdf:type owl:Class ; rdfs:subClassOf <Resource/System/ProductionLine> ;
+  rdfs:label "Filling line" ;
+  rdfs:comment "An aseptic filling line." .
+
+<Resource/System/PlanarTable> rdf:type owl:Class ; rdfs:subClassOf <Resource/System> ;
+  rdfs:label "Planar table" ;
+  rdfs:comment "A magnetic levitation table: its flyways and the shuttles over them, which it owns; its base (lab:TableBase) is the root of its line's coordinates. A line owns it." .
+
+<Resource/Software> rdf:type owl:Class ; rdfs:subClassOf <Resource> ;
+  rdfs:label "Software resource" ;
+  rdfs:comment "A resource that is a program: it has skills and interfaces but no place on a line." .
+
+<Resource/Software/ProductionPlanner> rdf:type owl:Class ; rdfs:subClassOf <Resource/Software> ;
+  rdfs:label "Production planner" ;
+  rdfs:comment "Plans how a batch is made on a line." .
+
+<Resource/Software/Orchestrator> rdf:type owl:Class ; rdfs:subClassOf <Resource/Software> ;
+  rdfs:label "Orchestrator" ;
+  rdfs:comment "Runs the plans: the behaviour trees of the units." .
+
+
+#################################################################
+# Products and parts
+#
+# A product is what a line makes and an order asks for: a unit of it is
+# what a batch's behaviour tree makes, and what a subject stands for when
+# it is a unit. A part is what goes into a product: a container, a
+# closure, the liquid. Both are below css:Product, side by side: a part
+# has no recipe of its own unless it gets a product AAS. Being an
+# assembly is no kind (ISO 10303-44: a product is an assembly by its
+# component usages): what a product is made of is its bill of material.
+#################################################################
+
+<Product> rdf:type owl:Class ; rdfs:subClassOf css:Product ;
+  rdfs:label "Product" ;
+  rdfs:comment "What a line makes and an order asks for (APSO's product AAS): its recipe, the processes it needs, its bill of material." .
+
+<Product/LiquidProduct> rdf:type owl:Class ; rdfs:subClassOf <Product> ;
+  rdfs:label "Liquid product" ;
+  rdfs:comment "A liquid product filled into a container and closed: a unit of it has its container's geometry (lab:InnerDiameter, lab:InnerBottomHeight, lab:RimHeight), which says where the liquid is, and a content (lab:ContentVolume)." .
+
+<Product/VialProduct> rdf:type owl:Class ; rdfs:subClassOf <Product/LiquidProduct> ;
+  rdfs:label "Vial product" ;
+  rdfs:comment "A liquid product in a vial, closed with a stopper and a crimp cap." .
+
+<Product/CartridgeProduct> rdf:type owl:Class ; rdfs:subClassOf <Product/LiquidProduct> ;
+  rdfs:label "Cartridge product" ;
+  rdfs:comment "A liquid product in a cartridge for a pen." .
+
+<Product/SyringeProduct> rdf:type owl:Class ; rdfs:subClassOf <Product/LiquidProduct> ;
+  rdfs:label "Syringe product" ;
+  rdfs:comment "A liquid product in a prefilled syringe." .
+
+<Part> rdf:type owl:Class ; rdfs:subClassOf css:Product ;
+  rdfs:label "Part" ;
+  rdfs:comment "What goes into a product (APSO's part AAS): a component counted in pieces, or a material measured in an amount, named by a node of the product's bill of material." .
+
+<Part/Container> rdf:type owl:Class ; rdfs:subClassOf <Part> ;
+  rdfs:label "Container" ;
+  rdfs:comment "A part that holds a content: a vial, a cartridge, a syringe." .
+
+<Part/Container/Vial> rdf:type owl:Class ; rdfs:subClassOf <Part/Container> ;
+  rdfs:label "Vial" ;
+  rdfs:comment "A glass vial." .
+
+<Part/Container/Cartridge> rdf:type owl:Class ; rdfs:subClassOf <Part/Container> ;
+  rdfs:label "Cartridge" ;
+  rdfs:comment "A glass cartridge for a pen." .
+
+<Part/Container/Syringe> rdf:type owl:Class ; rdfs:subClassOf <Part/Container> ;
+  rdfs:label "Syringe" ;
+  rdfs:comment "A syringe barrel." .
+
+<Part/Closure> rdf:type owl:Class ; rdfs:subClassOf <Part> ;
+  rdfs:label "Closure" ;
+  rdfs:comment "A part that closes a container: a stopper, a cap." .
+
+<Part/Closure/Stopper> rdf:type owl:Class ; rdfs:subClassOf <Part/Closure> ;
+  rdfs:label "Stopper" ;
+  rdfs:comment "A rubber stopper pressed into a container." .
+
+<Part/Closure/Cap> rdf:type owl:Class ; rdfs:subClassOf <Part/Closure> ;
+  rdfs:label "Cap" ;
+  rdfs:comment "A cap put on a stoppered container and crimped or screwed." .
+
+<Part/Liquid> rdf:type owl:Class ; rdfs:subClassOf <Part> ;
+  rdfs:label "Liquid" ;
+  rdfs:comment "A liquid that is filled into a container (the drug solution, a buffer): measured in an amount (mL), not counted." .
+
+
+#################################################################
+# Processes
+#################################################################
+
+<Process> rdf:type owl:Class ; rdfs:subClassOf css:Process ;
+  rdfs:label "Process" ;
+  rdfs:comment "A product's recipe bound to one production system (ISA-88's master recipe): what a process AAS describes." .

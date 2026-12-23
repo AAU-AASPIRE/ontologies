@@ -82,18 +82,6 @@ pprl:OccupiesDownwardShape a sh:NodeShape ;
         FILTER NOT EXISTS { ?r pprl:hasPart* ?e . }
       }""" ] .
 
-# Order only between siblings.
-pprl:PrecedesSiblingsShape a sh:NodeShape ;
-  sh:targetSubjectsOf pprl:directlyPrecedes ;
-  sh:sparql [
-    sh:message "{$this} directly precedes {?b}, which is not a sibling." ;
-    sh:prefixes pprl:prefixes ;
-    sh:select """
-      SELECT $this ?b WHERE {
-        $this pprl:directlyPrecedes ?b .
-        FILTER NOT EXISTS { ?parent pprl:hasSubProcess $this , ?b . }
-      }""" ] .
-
 # The order has no cycle.
 pprl:PrecedesAcyclicShape a sh:NodeShape ;
   sh:targetSubjectsOf pprl:directlyPrecedes ;
@@ -102,3 +90,78 @@ pprl:PrecedesAcyclicShape a sh:NodeShape ;
     sh:prefixes pprl:prefixes ;
     sh:select """
       SELECT $this WHERE { $this pprl:directlyPrecedes+ $this . }""" ] .
+
+
+#################################################################
+# The process graph (PPRL 0.3; aas-model's execution model, section 17.8)
+#################################################################
+
+# A guard is on an order: its two processes are an order (graph.guard).
+pprl:GuardOnAnOrderShape a sh:NodeShape ;
+  sh:targetClass pprl:Guard ;
+  sh:property [ sh:path pprl:guardFrom ; sh:minCount 1 ; sh:message "A guard has the first process of its order." ] ;
+  sh:property [ sh:path pprl:guardTo ; sh:minCount 1 ; sh:message "A guard has the second process of its order." ] ;
+  sh:sparql [
+    sh:message "Guard {$this}: {?a} does not directly precede {?b}." ;
+    sh:prefixes pprl:prefixes ;
+    sh:select """
+      SELECT $this ?a ?b WHERE {
+        $this pprl:guardFrom ?a ; pprl:guardTo ?b .
+        FILTER NOT EXISTS { ?a pprl:directlyPrecedes ?b . }
+      }""" ] .
+
+# A guarded edge has one guard: an outcome of first's capability, or a condition (graph.guard).
+pprl:GuardKindShape a sh:NodeShape ;
+  sh:targetClass pprl:Guard ;
+  sh:xone (
+    [ sh:property [ sh:path pprl:whenOutcome ; sh:minCount 1 ; sh:maxCount 1 ] ;
+      sh:property [ sh:path pprl:whenCondition ; sh:maxCount 0 ] ]
+    [ sh:property [ sh:path pprl:whenCondition ; sh:minCount 1 ; sh:maxCount 1 ] ;
+      sh:property [ sh:path pprl:whenOutcome ; sh:maxCount 0 ] ]
+  ) ;
+  sh:message "A guard names either one outcome or one condition." .
+
+# The outcome is one every capability that can run the guard's first process has (graph.guard-outcome): whichever
+# candidate is bound, the guard can be decided. (Judged over the capabilities matching first's requirement, not over
+# candidateResource: a role's instances are only known at execution.)
+pprl:GuardOutcomeOfEveryCandidateShape a sh:NodeShape ;
+  sh:targetSubjectsOf pprl:whenOutcome ;
+  sh:sparql [
+    sh:message "Guard {$this}: the capability {?offered}, which can run {?first}, has no outcome {?outcome}." ;
+    sh:prefixes pprl:prefixes ;
+    sh:select """
+      SELECT $this ?offered ?first ?outcome WHERE {
+        $this pprl:whenOutcome ?outcome ; pprl:guardFrom ?first .
+        ?first css:requiresCapability/pprl:matches ?offered .
+        FILTER NOT EXISTS { ?offered pprl:hasOutcome ?outcome . }
+      }""" ] .
+
+# A process joins on Any or All, and one of them (graph.join). That a process has to state one, where the outcomes before
+# it leave open how many of its orders are true, takes running the graph with every outcome: modplan and bt-controller
+# check it, no shape does.
+pprl:JoinShape a sh:NodeShape ;
+  sh:targetSubjectsOf pprl:joinsOn ;
+  sh:property [ sh:path pprl:joinsOn ; sh:maxCount 1 ; sh:in ( "Any" "All" ) ;
+                sh:message "A process joins on Any or All." ] .
+
+# Every leaf runs on a role, exactly one, of its structure's Roles (D53, graph.binding); a Bill of Process step (refined by
+# a leaf of the map) is not a leaf here.
+pprl:LeafHasRoleShape a sh:NodeShape ;
+  sh:targetClass pprl:LeafProcess ;
+  sh:property [ sh:path pprl:executedByRole ; sh:minCount 1 ; sh:maxCount 1 ; sh:class pprl:ResourceRole ;
+                sh:message "A leaf runs on exactly one role (a ResourceRole)." ] .
+
+# A role says which instances may fill it: a type, or the instances it is restricted to.
+pprl:ResourceRoleShape a sh:NodeShape ;
+  sh:targetClass pprl:ResourceRole ;
+  sh:or ( [ sh:path pprl:roleType ; sh:minCount 1 ] [ sh:path pprl:restrictedTo ; sh:minCount 1 ] ) ;
+  sh:message "A role has a Type or the instances it is restricted to." .
+
+# A role is never distinct from itself.
+pprl:DistinctFromShape a sh:NodeShape ;
+  sh:targetSubjectsOf pprl:distinctFrom ;
+  sh:sparql [
+    sh:message "{$this} is distinct from itself." ;
+    sh:prefixes pprl:prefixes ;
+    sh:select """
+      SELECT $this WHERE { $this pprl:distinctFrom $this . }""" ] .

@@ -9,98 +9,142 @@
 #################################################################
 # SMT STRUCTURE OVERVIEW
 #################################################################
-# ProcessStructure (Submodel) — the process map for one product on one line, in the shape of
-# IDTA 02011 Hierarchical Structures (Entities with statements), with the flow in the same tree.
+# ProcessStructures 1.0 (Submodel) — the ways one product can be made on one line, one ProcessStructure SMC each,
+# under its own name (Main where there is one); semanticId https://smartproductionlab.aau.dk/ProcessStructures/1/0/Submodel.
 #
-#   ├─ EntryNode [Entity, 1] — the product-level process (e.g. Produce HGH)
-#   └─ ArcheType [Property, 1] — Full
+# ProcessStructure 3.0 (SMC, 1..*) — one of them: a process graph, flat: roles, processes,
+# the order between them, and the guards on it. It is no longer an IDTA 02011 Hierarchical Structures
+# submodel (no Entity nodes, nothing nested); semanticId https://smartproductionlab.aau.dk/ProcessStructure/3/0.
 #
-# Every process node (EntryNode or Node) may carry in its statements:
-#   ├─ {node} [Entity Node, 0..*] — its sub-processes (recursive; a node without
-#   │    sub-processes is a leaf, the level at which one capability is required)
-#   ├─ HasPart [RelationshipElement, 0..*] — 02011 parent -> child (optional; the nesting
-#   │    of the Entities already says it)
-#   ├─ Precedes [RelationshipElement, 0..*] — first finishes before second starts; between
-#   │    sub-processes of this node only (a partial order: unordered siblings may run in parallel)
-#   ├─ ProcessType [Property, xs:anyURI, 0..1] — process class IRI
-#   ├─ Refines [ReferenceElement, 0..1] — the Process or ProcessStructure of the product's Bill
-#   │    of Process this node realises (steps added for the line, e.g. transport, have none)
-#   ├─ RequiredCapability [SMC CapabilityContainer (02020, role Required), 0..1] — leaves
-#   │    added for the line; leaves that refine a BoP process use its RequiredCapability
-#   ├─ OnlyIf [SMC, 0..1] — run the node only if a product parameter has a value:
-#   │    Parameter [ReferenceElement, 1], Equals [Property, 1]
-#   └─ Repeat [SMC, 0..1] — run the node several times: Count [Property, 0..1] or
-#        CountFrom [ReferenceElement to a product parameter, 0..1]
+#   ├─ Roles [SMC, 0..1] — the resources the process needs, one Role each (by the type its instances are
+#   │    derived from, or the instances it is restricted to; execution model 17.5, D53)
+#   ├─ Processes [SMC, 1] — one Process SMC per process (supplemental semantic id css:Process):
+#   │    ├─ RequiredCapability [SMC CapabilityContainer (02020, role Required), 0..1]
+#   │    ├─ Binding [SMC, 0..1] — Resource (the role that runs it, pprl:executedByRole), Subjects, Inputs
+#   │    ├─ Join [Property xs:string, 0..1] — what it needs of the edges into it (pprl:joinsOn): Any, one that is true
+#   │    │    (also where there is no Join), or All
+#   │    └─ Refines [ReferenceElement, 0..1] — the process of the product's Bill of Process this one
+#   │         realises (pprl:refines); steps added for the line (transport, occupy, release) have none
+#   ├─ Precedes [SMC, 1] — the edges, first ends before second starts (pprl:directlyPrecedes);
+#   │    processes with no path between them run in parallel:
+#   │    ├─ Precedes [RelationshipElement, 0..*] — an unguarded edge
+#   │    └─ GuardedPrecedes [AnnotatedRelationshipElement, 0..*] — a guarded edge, second runs only if
+#   │         the guard held when first ended; exactly one annotation:
+#   │           Outcome [ReferenceElement, ExternalReference to the outcome's meaning, pprl:whenOutcome]
+#   │             — an outcome of first's own capability, e.g. lab:InTolerance, or
+#   │           Condition [ReferenceElement, ModelReference to a Guard, pprl:whenCondition]
+#   └─ Guards [SMC, 0..1] — Guard SMCs, each a ConditionSet of the execution model (aas-model
+#        docs/execution-model.md, sections 5 and 17), evaluated on the state store once first has ended
 #
-# The three flow constructs (partial order, OnlyIf, Repeat) replace the BPMN subset; choice
-# of resource is not flow but binding (CapabilityBindings).
+# A process is referred to as [Submodel, SMC <structure>, SMC Processes, SMC <name>], a role as [Submodel,
+# SMC <structure>, SMC Roles, SMC <role>], a guard as [Submodel, SMC <structure>, SMC Guards, SMC <guard>], always of the
+# same structure. Every leaf requires one capability.
+#
+# Gone since 2.0 (D54): EntryNode and Node entities, nesting (hasSubProcess), Composition (Alternatives),
+# Repeat/Until/Count, OnlyIf, the Leaf annotation of an outcome guard and ProcessType. They return later as
+# groups. What the order means for an executor (when a process runs or is skipped, dead-path elimination) is
+# aas-model's execution model, section 17. Validation codes (17.8): graph.leaf, graph.precedes, graph.cycle,
+# graph.guard, graph.guard-outcome, graph.guard-condition, graph.binding, graph.version, graph.join.
+# 0.2 (7 Dec 2026): guards, Until, Alternatives (D41 to D45). 0.3 (11 Dec 2026): Claim removed; occupying and
+# releasing are processes like any other (17.4). 0.4: ProcessStructure 2.0, flat (D54). 0.5 (23 Dec 2026): Join.
+# 0.6 (23 Dec 2026): ProcessStructures, one ProcessStructure (3.0, now a collection) per way to make the product (D77).
 
 <https://w3id.org/2025/aproso/modules/process-structure>
   rdf:type owl:Ontology ;
   owl:imports <https://admin-shell.io/aas/3/1/> ;
-  owl:imports <https://w3id.org/2025/arso/modules/hierarchical-structures> ;
   owl:imports <https://w3id.org/2025/arso/modules/capabilities> ;
-  rdfs:comment """AProSO module: ProcessStructure, the nested process map of a Process AAS
-  (IDTA 02011 shape reused for processes, flow relations in the node statements).""" .
+  rdfs:comment """AProSO module: ProcessStructures 1.0, the flat process graphs of a Process AAS, one per way to make the product (roles,
+  processes, the order between them, guards). Not an extension of IDTA 02011 Hierarchical Structures.""" .
 
 #################################################################
 # SUBMODEL AND ELEMENT TYPES
 #################################################################
 
-aproso:ProcessStructureSubmodel rdf:type owl:Class ;
-  rdfs:subClassOf arso:HierarchicalStructuresSubmodel ;
-  rdfs:label "ProcessStructure Submodel" ;
-  rdfs:comment "Process map: a Hierarchical Structures submodel whose nodes are processes." .
+aproso:ProcessStructuresSubmodel rdf:type owl:Class ;
+  rdfs:subClassOf aas:Submodel ;
+  rdfs:label "ProcessStructures Submodel" ;
+  rdfs:comment "The ways the product can be made on the line, version 1.0: one ProcessStructure SMC each. Which one a unit takes is not stated in the Process AAS." .
 
-aproso:ProcessEntryNodeEntity rdf:type owl:Class ;
-  rdfs:subClassOf arso:EntryNodeEntity ;
-  rdfs:comment "EntryNode — the product-level process. The Process AAS's own asset." .
+aproso:ProcessStructureSMC rdf:type owl:Class ;
+  rdfs:subClassOf aas:SubmodelElementCollection ;
+  rdfs:label "ProcessStructure SMC" ;
+  rdfs:comment "SMC ProcessStructure, version 3.0, under a name of its own: a process graph a unit may go through: Roles, Processes, Precedes and Guards; flat." .
 
-aproso:ProcessNodeEntity rdf:type owl:Class ;
-  rdfs:subClassOf arso:NodeEntity ;
-  rdfs:comment "Node — a sub-process at any level (CoManagedEntity)." .
+aproso:RolesSMC rdf:type owl:Class ;
+  rdfs:subClassOf aas:SubmodelElementCollection ;
+  rdfs:comment "SMC Roles — one Role SMC per resource the process needs." .
 
-aproso:PrecedesRel rdf:type owl:Class ;
-  rdfs:subClassOf aas:RelationshipElement ;
-  rdfs:comment "RelationshipElement Precedes — first: a sub-process; second: a sibling that starts only after first has finished." .
+aproso:RoleSMC rdf:type owl:Class ;
+  rdfs:subClassOf aas:SubmodelElementCollection ;
+  rdfs:comment "SMC Role (pprl:ResourceRole) — a resource the process needs: Type (the type AAS its instances are derived from, pprl:roleType), Only (the instances it is restricted to, pprl:restrictedTo), DistinctFrom (roles filled by other instances, pprl:distinctFrom). A Type or Only is required." .
 
-aproso:ProcessTypeIriProperty rdf:type owl:Class ;
-  rdfs:subClassOf aas:Property ;
-  rdfs:comment "Property ProcessType (xs:anyURI) — the process class, e.g. https://smartproductionlab.aau.dk/Process/Dispensing." .
+aproso:ProcessesSMC rdf:type owl:Class ;
+  rdfs:subClassOf aas:SubmodelElementCollection ;
+  rdfs:comment "SMC Processes — one Process SMC per process; every one a leaf." .
 
-aproso:RefinesRef rdf:type owl:Class ;
-  rdfs:subClassOf aas:ReferenceElement ;
-  rdfs:comment "ReferenceElement Refines — the process of the Product AAS's Bill of Process that this node realises on the line." .
+aproso:GraphProcessSMC rdf:type owl:Class ;
+  rdfs:subClassOf aas:SubmodelElementCollection ;
+  rdfs:comment "SMC Process (css:Process) — a leaf process: requires one capability (RequiredCapability), run by a role (Binding), may say what it needs of the edges into it (Join), realises a step of the product's Bill of Process where it has one (Refines)." .
 
 aproso:NodeRequiredCapabilitySMC rdf:type owl:Class ;
   rdfs:subClassOf arso:CapabilityContainerSMC ;
-  rdfs:comment "RequiredCapability — an IDTA 02020 CapabilityContainer with role Required, for leaves that do not refine a Bill of Process process (e.g. transport between modules)." .
+  rdfs:comment "RequiredCapability — an IDTA 02020 CapabilityContainer with role Required: the one capability a process requires." .
 
-aproso:OnlyIfSMC rdf:type owl:Class ;
+aproso:ProcessBindingSMC rdf:type owl:Class ;
   rdfs:subClassOf aas:SubmodelElementCollection ;
-  rdfs:comment "SMC OnlyIf — Parameter (ReferenceElement to a product parameter) and Equals (Property): the node runs only when the parameter has that value (e.g. inspection when InspectionRequired = true)." .
+  rdfs:comment "SMC Binding — Resource (the role whose instance runs the process, pprl:executedByRole), Subjects (what the capability's run-time subjects are bound to), Inputs (what the SkillInvocation's inputs are handed)." .
 
-aproso:RepeatSMC rdf:type owl:Class ;
+aproso:ProcessJoinProperty rdf:type owl:Class ;
+  rdfs:subClassOf aas:Property ;
+  rdfs:comment "Property Join (pprl:joinsOn) — Any: the process runs if one of the edges into it is true, also where it has no Join; All: only if every one is. Stated where the outcomes before the process leave open how many are (graph.join)." .
+
+aproso:RefinesRef rdf:type owl:Class ;
+  rdfs:subClassOf aas:ReferenceElement ;
+  rdfs:comment "ReferenceElement Refines (pprl:refines) — the process of the Product AAS's Bill of Process that this process realises on the line." .
+
+aproso:PrecedesSetSMC rdf:type owl:Class ;
   rdfs:subClassOf aas:SubmodelElementCollection ;
-  rdfs:comment "SMC Repeat — Count (Property) or CountFrom (ReferenceElement to a product parameter): the node runs that many times in a row (e.g. DosingCycles)." .
+  rdfs:comment "SMC Precedes — the edges of the graph, plain and guarded." .
+
+aproso:PrecedesRel rdf:type owl:Class ;
+  rdfs:subClassOf aas:RelationshipElement ;
+  rdfs:comment "RelationshipElement Precedes (pprl:directlyPrecedes) — first and second are Processes; second starts only after first has ended." .
+
+aproso:GuardedPrecedesRel rdf:type owl:Class ;
+  rdfs:subClassOf aas:AnnotatedRelationshipElement ;
+  rdfs:comment "AnnotatedRelationshipElement Precedes (pprl:directlyPrecedes) with a guard: second starts only after first has ended, and runs only if the guard held then. Exactly one annotation: Outcome or Condition." .
+
+aproso:GuardOutcomeRef rdf:type owl:Class ;
+  rdfs:subClassOf aas:ReferenceElement ;
+  rdfs:comment "ReferenceElement Outcome (pprl:whenOutcome) — an ExternalReference to the meaning of an Outcome of first's own capability, e.g. lab:InTolerance." .
+
+aproso:GuardConditionRef rdf:type owl:Class ;
+  rdfs:subClassOf aas:ReferenceElement ;
+  rdfs:comment "ReferenceElement Condition (pprl:whenCondition) — a ModelReference to a Guard SMC of Guards." .
+
+aproso:GuardsSMC rdf:type owl:Class ;
+  rdfs:subClassOf aas:SubmodelElementCollection ;
+  rdfs:comment "SMC Guards — the conditions guarded Precedes name." .
+
+aproso:GuardSMC rdf:type owl:Class ;
+  rdfs:subClassOf aas:SubmodelElementCollection ;
+  rdfs:comment "SMC Guard — a ConditionSet of the execution model that a guarded Precedes names; true iff it holds on the state store once the edge's first process has ended." .
 
 #################################################################
 # CONTAINMENT CONSTRAINTS
 #################################################################
 
-aproso:ProcessStructureSubmodel rdfs:subClassOf [
-  rdf:type owl:Restriction ;
-  owl:onProperty <https://admin-shell.io/aas/3/1/Submodel/submodelElements> ;
-  owl:qualifiedCardinality "1"^^xsd:nonNegativeInteger ;
-  owl:onClass aproso:ProcessEntryNodeEntity ] .
+aproso:ProcessStructuresSubmodel rdfs:subClassOf
+  [ rdf:type owl:Restriction ; owl:onProperty <https://admin-shell.io/aas/3/1/Submodel/submodelElements> ; owl:minQualifiedCardinality "1"^^xsd:nonNegativeInteger ; owl:onClass aproso:ProcessStructureSMC ] .
 
-aproso:ProcessEntryNodeEntity rdfs:subClassOf
-  [ rdf:type owl:Restriction ; owl:onProperty <https://admin-shell.io/aas/3/1/Entity/statements> ; owl:maxQualifiedCardinality "1"^^xsd:nonNegativeInteger ; owl:onClass aproso:ProcessTypeIriProperty ],
-  [ rdf:type owl:Restriction ; owl:onProperty <https://admin-shell.io/aas/3/1/Entity/statements> ; owl:maxQualifiedCardinality "1"^^xsd:nonNegativeInteger ; owl:onClass aproso:RefinesRef ] .
+aproso:ProcessStructureSMC rdfs:subClassOf
+  [ rdf:type owl:Restriction ; owl:onProperty <https://admin-shell.io/aas/3/1/SubmodelElementCollection/value> ; owl:maxQualifiedCardinality "1"^^xsd:nonNegativeInteger ; owl:onClass aproso:RolesSMC ],
+  [ rdf:type owl:Restriction ; owl:onProperty <https://admin-shell.io/aas/3/1/SubmodelElementCollection/value> ; owl:qualifiedCardinality "1"^^xsd:nonNegativeInteger ; owl:onClass aproso:ProcessesSMC ],
+  [ rdf:type owl:Restriction ; owl:onProperty <https://admin-shell.io/aas/3/1/SubmodelElementCollection/value> ; owl:qualifiedCardinality "1"^^xsd:nonNegativeInteger ; owl:onClass aproso:PrecedesSetSMC ],
+  [ rdf:type owl:Restriction ; owl:onProperty <https://admin-shell.io/aas/3/1/SubmodelElementCollection/value> ; owl:maxQualifiedCardinality "1"^^xsd:nonNegativeInteger ; owl:onClass aproso:GuardsSMC ] .
 
-aproso:ProcessNodeEntity rdfs:subClassOf
-  [ rdf:type owl:Restriction ; owl:onProperty <https://admin-shell.io/aas/3/1/Entity/statements> ; owl:maxQualifiedCardinality "1"^^xsd:nonNegativeInteger ; owl:onClass aproso:ProcessTypeIriProperty ],
-  [ rdf:type owl:Restriction ; owl:onProperty <https://admin-shell.io/aas/3/1/Entity/statements> ; owl:maxQualifiedCardinality "1"^^xsd:nonNegativeInteger ; owl:onClass aproso:RefinesRef ],
-  [ rdf:type owl:Restriction ; owl:onProperty <https://admin-shell.io/aas/3/1/Entity/statements> ; owl:maxQualifiedCardinality "1"^^xsd:nonNegativeInteger ; owl:onClass aproso:NodeRequiredCapabilitySMC ],
-  [ rdf:type owl:Restriction ; owl:onProperty <https://admin-shell.io/aas/3/1/Entity/statements> ; owl:maxQualifiedCardinality "1"^^xsd:nonNegativeInteger ; owl:onClass aproso:OnlyIfSMC ],
-  [ rdf:type owl:Restriction ; owl:onProperty <https://admin-shell.io/aas/3/1/Entity/statements> ; owl:maxQualifiedCardinality "1"^^xsd:nonNegativeInteger ; owl:onClass aproso:RepeatSMC ] .
+aproso:GraphProcessSMC rdfs:subClassOf
+  [ rdf:type owl:Restriction ; owl:onProperty <https://admin-shell.io/aas/3/1/SubmodelElementCollection/value> ; owl:maxQualifiedCardinality "1"^^xsd:nonNegativeInteger ; owl:onClass aproso:NodeRequiredCapabilitySMC ],
+  [ rdf:type owl:Restriction ; owl:onProperty <https://admin-shell.io/aas/3/1/SubmodelElementCollection/value> ; owl:maxQualifiedCardinality "1"^^xsd:nonNegativeInteger ; owl:onClass aproso:ProcessBindingSMC ],
+  [ rdf:type owl:Restriction ; owl:onProperty <https://admin-shell.io/aas/3/1/SubmodelElementCollection/value> ; owl:maxQualifiedCardinality "1"^^xsd:nonNegativeInteger ; owl:onClass aproso:ProcessJoinProperty ],
+  [ rdf:type owl:Restriction ; owl:onProperty <https://admin-shell.io/aas/3/1/SubmodelElementCollection/value> ; owl:maxQualifiedCardinality "1"^^xsd:nonNegativeInteger ; owl:onClass aproso:RefinesRef ] .

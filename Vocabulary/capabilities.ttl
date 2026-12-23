@@ -51,7 +51,7 @@
 # TargetRz: where Transporting carries a container to.
 #
 # 0.7 (30 Oct): custody, who has a container. A resource that carries
-# or holds a container (a shuttle, a gripper, a tray) has it in its
+# or holds a container (a shuttle, a gripper, a nest) has it in its
 # custody from Receiving to Releasing, and only the resource that has
 # it can transport it: Transporting needs Holding. Holding is the
 # container's HeldBy seen from a resource; Occupancy and Capacity say
@@ -86,6 +86,48 @@
 # a Filling that keeps OutletImmersion between MinImmersion and
 # MaxImmersion, bounds the product gives: what makes it narrower is a
 # constraint, so it can be planned (docs/skill-planning.md).
+# 0.17 (3 Dec): where a skill acts. A ProcessingPoint is where the
+# container has to be for a module's process to act on it, and the place a
+# shuttle is sent to (placeTolerance); a TransferPoint only marks where a
+# shuttle passes on its way to a station, as the planar table waits and
+# queues the moves itself. Location is also a unit's: where the resource
+# holding it is (its custody, HeldBy, transitively), so a capability can
+# need its unit at a point. Density, of a liquid product, turns what a
+# scale weighs into the content's volume.
+# 0.18 (3 Dec): lab:classifies. FillResult classifies FillWeight: it is
+# InTolerance where the measured fill weight lies within what the product
+# requires of it, else OutOfTolerance, once the weight is known.
+#
+# 0.16 (1 Dec): Moving, an axis is on its way (its program drives it), and
+# AtHome, it is at its reference switch: the state a primitive's Conditions
+# read beside Position and Referenced (ARSO 0.16: Conditions as the
+# execution model's terms).
+#
+# 0.15 (1 Dec): the point kinds and the height a condition reads through a
+# subject's type (aaspire-internal docs/execution-plan.md D39): Mount is
+# now where a carrier holds what it carries (a container standing on a
+# shuttle), and AxisOrigin what Mount meant until 0.14, where a moving
+# part is fixed to its module at its zero; AbsoluteZ, the Z of a pose in
+# the line's root frame, beside AbsoluteX and AbsoluteY. The container's
+# geometry (InnerDiameter, InnerBottomHeight, RimHeight) is as in 0.10.
+#
+# 0.14 (30 Nov): the state of a container that is open to the air and of a
+# resource that serves no unit, for the execution model's dynamics and
+# derivations (aas-model docs/execution-model.md, draft 2): OpenTime, how long
+# a container has been open (a process makes it grow, in s); MaxOpenTime, the
+# longest a product may be open (a requirement of the product, like FillVolume,
+# so no cardinality); OpenRate, the rate OpenTime grows at (1 s/s: rateOf);
+# Spoiled, set by an event once a product was open too long; Free, derived
+# from the custody of the units: a resource holds none; Stroke, how far a
+# press travels in one pass (a property of a capability, no cardinality).
+#
+# 0.13 (30 Nov): Holding and Occupancy, the custody states of the shuttles and
+# robots, have a cardinality (single); Occupying is stated an auxiliary
+# capability, as Receiving, the class it is the same as, already is.
+#
+# 0.12 (27 Nov): Referenced, Tared and Weight, which modules plan with, have a
+# cardinality (single), as every state property does since 0.11.
+#
 # 0.11 (26 Nov): the execution model's state (from aas-model's proposal
 # vocabulary/lab-execution.ttl, AP2030; aaspire-internal docs/execution-
 # plan.md D14, D23, D36). A state property says whether it has one value
@@ -101,16 +143,92 @@
 # Occupying, taking a container into custody as the Occupy skill does,
 # the same class as Receiving.
 #
-# 0.12 (23 Dec): a container that did not pass leaves the line by its
-# own way. Rejecting, what the station with the scrap bin offers and a
-# process ends with instead of Unloading; InspectionResult with Passed
-# and Failed, the outcome an inspection is classified as, as FillResult
-# is a filling's.
+# 0.19 (11 Dec): a fill below the product's range is Underfilled, which
+# ToppingUp (dosing the shortfall once) turns into InTolerance or
+# OutOfTolerance; a container Rejecting took out of the line is Rejected.
+#
+# 0.20 (14 Dec): lab:conformingValue, the value of a classification that
+# meets the product's requirement (FillResult: InTolerance), from which a
+# product's goal is generated (plan D49); InspectionResult, Passed or
+# Failed, what Inspection judges the container to be.
+#
+# 0.21 (14 Dec): the occupant of a resource is a lab:Task, a run of a
+# process graph (a unit's production, a changeover), named under its
+# Process AAS; OccupiedBy holds the task, lab:Serves says which unit a
+# task produces (plan D50).
+#
+# 0.22 (15 Dec): Loading and Unloading are logistics capabilities, a kind
+# of auxiliary one: no product step requires them, the planner inserts
+# them where the unit has to be in a nest or on a carrier (plan D51 (2));
+# a module's composite skill offers them as it offers a process
+# capability. lab:MountedAt, the station a nest is mounted at.
+#
+# 0.23 (15 Dec): lab:InsertPosition, where an axis puts a tool's tip to
+# be InsertDepth below the rim of the container under it: what a filling
+# module is sent, in place of the face's position, the rim and the depth
+# it computed it from. NestPosition, a station's placeholder for the
+# face, kept for the module's own capability statements.
+#
+# 0.24 (16 Dec): an order names no nests (plan D57): a station owns the
+# nests mounted at it. lab:NestPurpose says what a nest is for
+# (lab:Supply, lab:Delivery, lab:Rejection), lab:Material what a holder
+# holds (the part's asset, as a product's bill of material names it),
+# lab:Delivered that a container left the line as finished.
+#
+# 0.25 (16 Dec): lab:Sampled, a unit picked by its order's sampling
+# (plan D56 (3)): set when the order is released, from the unit's index.
+#
+# 0.26 (17 Dec): lab:RobotBase, a robot's own frame, relative to the base
+# of the module it is built into; lab:ModuleBase as the line places a
+# module since 15 Dec (its back right corner, X towards the table).
+#
+# 0.28 (21 Dec): a resource's PackML state and unit mode (plan D64):
+# lab:PackMLState (lab:PackMLStopped ... lab:PackMLExecute, the 17 states
+# of ISA-TR88.00.02) and lab:UnitMode (lab:ProductionMode,
+# lab:MaintenanceMode, lab:ManualMode), observed from the device; a
+# carrier's lab:Occupancy is what keeps it empty for production.
+#
+# 0.36 (23 Dec): main merged (its 0.12): a container that did not pass leaves
+# the line at the station with the scrap bin, which offers Rejecting;
+# ContainerType and GraspDiameter characterize it too.
+#
+# 0.35 (23 Dec): lab:comparedAs, how what a product requires of a property is
+# compared with what a resource states of it (plan D76): a Setting, a
+# Guarantee, a Characteristic; a Result and a Material are not compared.
+#
+# 0.34 (23 Dec): main merged: lab:Feeding, lab:StopperLoaded and lab:ApproachPosition
+# (the stoppering arm, the robots), the two states with their cardinality
+# 0.33 (22 Dec): lab:ServicePoint, where a person puts a carrier on
+# the line or takes it out (plan D66 (4)); a line's, not a module's.
+#
+# 0.32 (22 Dec): the operator's capabilities (plan D63, D66 (3)):
+# lab:RemoveUnit, lab:ClearFault, lab:InspectUnit, each a
+# lab:OperatorCapability; lab:Available, whether a person takes tasks,
+# and what an inspected unit was found to be, lab:UnitCondition
+# (lab:Intact, lab:Damaged).
+#
+# 0.31 (22 Dec): a deviation as a fact of the state (plan D66):
+# lab:Deviation, its lab:DeviationState (lab:DeviationOpen,
+# lab:DeviationApproved, lab:DeviationClosed) and what it lab:Concerns,
+# so conditions and goals can ask for it; its record is the order's.
+#
+# 0.30 (21 Dec): lab:Stopping, PackML Stop, so a failed task can take a
+# resource it still holds from Execute to Stopped and out of production
+# (plan D64 (7)).
+#
+# 0.29 (21 Dec): the PackML commands as module-control capabilities (plan
+# D64 (4), (5)): lab:Clearing, lab:Resetting, lab:Starting, and
+# lab:ChangingMode with lab:ToMaintenance and lab:ToProduction.
+#
+# 0.27 (18 Dec): a move's duration from its distance (plan D60): lab:Speed
+# characterizes lab:Transporting too (a shuttle's top speed), with
+# lab:Acceleration and lab:CallOverhead, the time a call takes besides
+# the motion.
 #################################################################
 
 <https://smartproductionlab.aau.dk/semantics>
   rdf:type owl:Ontology ;
-  owl:versionInfo "0.12" ;
+  owl:versionInfo "0.36" ;
   owl:imports <http://www.w3id.org/hsu-aut/css> ;
   owl:imports <https://w3id.org/2025/pprl> ;
   owl:imports <http://www.w3id.org/hsu-aut/VDI2860> ;
@@ -129,6 +247,9 @@ lab:cardinality rdf:type owl:AnnotationProperty ;
 lab:derived rdf:type owl:AnnotationProperty ;
   rdfs:comment "Of a state property: true where queries compute it from other state; it is never stored, and an effect on it is what the next observation should confirm (0.11)." .
 
+lab:comparedAs rdf:type owl:AnnotationProperty ;
+  rdfs:comment "Of a property a product can require: how it is compared with what a resource states. Setting: chosen per job, so what is required lies within what is offered (a fill volume). Guarantee: what the resource achieves, so what is offered lies within what is required (a fill error). Characteristic: equal to the offered value, or one of the offered values (a container type). Result: what a finished product is checked against, and Material: a fact of what is processed; neither is asked of a resource (0.35)." .
+
 lab:placeTolerance rdf:type owl:AnnotationProperty ;
   rdfs:comment "Of a kind of place: the distance in mm within which a carrier's position is at a place of that kind (0.11)." .
 
@@ -140,6 +261,12 @@ lab:contributes rdf:type owl:AnnotationProperty ;
 
 lab:realizes rdf:type owl:AnnotationProperty ;
   rdfs:comment "Said of a skill type (Skills vocabulary): the capability of its component a primitive of this type realizes, with what that capability needs, does and keeps (0.2). It is a part of the module's capabilities, never offered on its own." .
+
+lab:classifies rdf:type owl:AnnotationProperty ;
+  rdfs:comment "Said of a property whose values are lab:InTolerance and lab:OutOfTolerance: the measured property it classifies. A capability that measures that property sets this one to InTolerance where the measured value lies within what the product requires of it, else to OutOfTolerance (0.18)." .
+
+lab:conformingValue rdf:type owl:AnnotationProperty ;
+  rdfs:comment "Said of a property whose values classify a container (FillResult, InspectionResult): the value that meets what the product requires. A product's step that requires a capability the property characterizes leaves the container with this value (0.20)." .
 
 lab:rateOf rdf:type owl:AnnotationProperty ;
   rdfs:comment "Said of a property: how fast another property changes, per second. A capability that has it and changes the other changes it steadily at that rate, from its start to its end, and runs as long as the change takes (0.10)." .
@@ -165,6 +292,10 @@ lab:AuxiliaryCapability rdf:type owl:Class ; rdfs:subClassOf css:Capability ;
   owl:disjointWith lab:ProcessCapability ;
   rdfs:label "Auxiliary capability" ;
   rdfs:comment "A capability that serves other skills: offered only through the skills that use it, never required by a product." .
+
+lab:LogisticsCapability rdf:type owl:Class ; rdfs:subClassOf css:Capability , lab:AuxiliaryCapability ;
+  rdfs:label "Logistics capability" ;
+  rdfs:comment "An auxiliary capability that brings the product into or out of the line (a robot's job): never required by a product, inserted by the planner where a step or the goal needs the product somewhere, and offered by a module's composite skill as a process capability is (0.22)." .
 
 lab:Positioning rdf:type owl:Class ; rdfs:subClassOf css:Capability , lab:AuxiliaryCapability , vdi2860:Positionieren ;
   rdfs:label "Positioning" ; rdfs:comment "Move an axis to a position measured from its reference." ;
@@ -217,6 +348,44 @@ lab:Releasing rdf:type owl:Class ; rdfs:subClassOf css:Capability , lab:Auxiliar
   pprl:pre  [ pprl:onProperty lab:Holding ; pprl:expression "= true" ] ;
   pprl:post [ pprl:onProperty lab:Holding ; pprl:expression "= false" ] .
 
+lab:ModuleControlCapability rdf:type owl:Class ; rdfs:subClassOf css:Capability , lab:AuxiliaryCapability ;
+  rdfs:label "Module control capability" ;
+  rdfs:comment "A PackML command of a resource as a capability (plan D64 (4)): it changes the resource's state or mode, never a unit. The line plans it to bring a resource back into production after a restart or a failure, and to take one out (0.29)." .
+
+lab:Clearing rdf:type owl:Class ; rdfs:subClassOf lab:ModuleControlCapability ;
+  rdfs:label "Clearing" ; rdfs:comment "PackML Clear: an Aborted resource to Stopped (0.29)." .
+
+lab:Resetting rdf:type owl:Class ; rdfs:subClassOf lab:ModuleControlCapability ;
+  rdfs:label "Resetting" ; rdfs:comment "PackML Reset: a Stopped resource to Idle. Carries the readiness conditions of a resource that restarted, a carrier empty first (0.29)." .
+
+lab:Starting rdf:type owl:Class ; rdfs:subClassOf lab:ModuleControlCapability ;
+  rdfs:label "Starting" ; rdfs:comment "PackML Start: an Idle resource to Execute (0.29)." .
+
+lab:Stopping rdf:type owl:Class ; rdfs:subClassOf lab:ModuleControlCapability ;
+  rdfs:label "Stopping" ; rdfs:comment "PackML Stop: a resource in Idle, Starting, Execute or Resetting to Stopped, its running skills halted. What lets a resource be taken out of production from where it failed (0.30)." .
+
+lab:ChangingMode rdf:type owl:Class ; rdfs:subClassOf lab:ModuleControlCapability ;
+  rdfs:label "Changing mode" ; rdfs:comment "A resource's unit mode commanded, in Stopped, Idle or Aborted only (PackML's own condition). Only modes that change nothing about safety: lab:ToMaintenance and lab:ToProduction; Manual is selected at the machine (0.29)." .
+
+lab:ToMaintenance rdf:type owl:Class ; rdfs:subClassOf lab:ChangingMode ;
+  rdfs:label "To Maintenance" ; rdfs:comment "Takes a resource out of production: it then serves maintenance tasks only (0.29)." .
+
+lab:ToProduction rdf:type owl:Class ; rdfs:subClassOf lab:ChangingMode ;
+  rdfs:label "To Production" ; rdfs:comment "Returns a resource to production (0.29)." .
+
+lab:OperatorCapability rdf:type owl:Class ; rdfs:subClassOf css:Capability , lab:AuxiliaryCapability ;
+  rdfs:label "Operator capability" ;
+  rdfs:comment "What a person does on the line, as a capability of the operator's AAS (plan D63): offered by who is qualified for it, called through a work list, its effects asserted once the person says it is done. Never required by a product (0.32)." .
+
+lab:RemoveUnit rdf:type owl:Class ; rdfs:subClassOf lab:OperatorCapability ;
+  rdfs:label "Remove unit" ; rdfs:comment "Take a container off the carrier that kept it after a failure, by hand, and out of the line as rejected; the carrier in Maintenance (0.32)." .
+
+lab:ClearFault rdf:type owl:Class ; rdfs:subClassOf lab:OperatorCapability ;
+  rdfs:label "Clear fault" ; rdfs:comment "Put right what made a resource abort and clear it at the machine: Aborted to Stopped, its Reset after. Where the cause needs no person, lab:Clearing does it (0.32)." .
+
+lab:InspectUnit rdf:type owl:Class ; rdfs:subClassOf lab:OperatorCapability ;
+  rdfs:label "Inspect unit" ; rdfs:comment "Look at a container whose state is in question after a failure and say what it is found to be (lab:UnitCondition). Not lab:Inspection, the product's own check (0.32)." .
+
 lab:Imaging rdf:type owl:Class ; rdfs:subClassOf css:Capability , lab:AuxiliaryCapability , vdi2860:Pruefen ;
   rdfs:label "Imaging" ; rdfs:comment "Take an image of the container and judge it." ;
   pprl:post [ pprl:onProperty lab:Inspected ; pprl:expression "= true" ] .
@@ -224,8 +393,8 @@ lab:Imaging rdf:type owl:Class ; rdfs:subClassOf css:Capability , lab:AuxiliaryC
 lab:Unpacking rdf:type owl:Class ; rdfs:subClassOf css:Capability , lab:ProcessCapability ;
   rdfs:label "Unpacking" ; rdfs:comment "Take containers out of their packaging." .
 
-lab:Loading rdf:type owl:Class ; rdfs:subClassOf css:Capability , lab:ProcessCapability ;
-  rdfs:label "Loading" ; rdfs:comment "Place a container on the carrier that takes it through the line." .
+lab:Loading rdf:type owl:Class ; rdfs:subClassOf css:Capability , lab:LogisticsCapability ;
+  rdfs:label "Loading" ; rdfs:comment "Place a container from a nest on the carrier that takes it through the line. Logistics: inserted by the planner, never required by a product (0.22)." .
 
 lab:Filling rdf:type owl:Class ; rdfs:subClassOf css:Capability , lab:ProcessCapability , din8580:Einfuellen ;
   rdfs:label "Filling" ; rdfs:comment "Fill a volume of liquid into an open container." ;
@@ -252,11 +421,15 @@ lab:Inspection rdf:type owl:Class ; rdfs:subClassOf css:Capability , lab:Process
   rdfs:label "Inspection" ; rdfs:comment "Inspect a container and decide whether it passes." ;
   pprl:post [ pprl:onProperty lab:Inspected ; pprl:expression "= true" ] .
 
-lab:Unloading rdf:type owl:Class ; rdfs:subClassOf css:Capability , lab:ProcessCapability ;
-  rdfs:label "Unloading" ; rdfs:comment "Take a container off its carrier." .
+lab:Unloading rdf:type owl:Class ; rdfs:subClassOf css:Capability , lab:LogisticsCapability ;
+  rdfs:label "Unloading" ; rdfs:comment "Take a container off its carrier into a delivery nest, delivering it (lab:Delivered). Logistics: inserted by the planner, never required by a product (0.22, 0.24)." .
+
+lab:ToppingUp rdf:type owl:Class ; rdfs:subClassOf css:Capability , lab:ProcessCapability , din8580:Einfuellen ;
+  rdfs:label "Topping up" ; rdfs:comment "Dose the shortfall into a container whose fill weighed less than the product requires (its FillResult lab:Underfilled), and weigh it again (0.19)." .
 
 lab:Rejecting rdf:type owl:Class ; rdfs:subClassOf css:Capability , lab:ProcessCapability ;
-  rdfs:label "Rejecting" ; rdfs:comment "Take a container that did not pass off its carrier and out of the line, never to be used: the other end of a unit's way beside Unloading (0.12)." .
+  rdfs:label "Rejecting" ; rdfs:comment "Take a container that did not pass off its carrier and out of the line, never to be used: the other end of a unit's way beside Unloading." ;
+  pprl:post [ pprl:onProperty lab:Rejected ; pprl:expression "= true" ] .
 
 lab:Packing rdf:type owl:Class ; rdfs:subClassOf css:Capability , lab:ProcessCapability ;
   rdfs:label "Packing" ; rdfs:comment "Put finished containers into their packaging." .
@@ -267,12 +440,12 @@ lab:Packing rdf:type owl:Class ; rdfs:subClassOf css:Capability , lab:ProcessCap
 #################################################################
 
 lab:ContainerType rdf:type owl:Class ; rdfs:subClassOf css:Property ;
-  rdfs:label "Container type" ; lab:valueType "string" ;
+  rdfs:label "Container type" ; lab:valueType "string" ; lab:comparedAs "Characteristic" ;
   rdfs:comment "The kind of primary container: vial, syringe or cartridge." ;
   lab:characterizes lab:Loading , lab:Filling , lab:Stoppering , lab:Capping , lab:Inspection , lab:Unloading , lab:Rejecting .
 
 lab:GraspDiameter rdf:type owl:Class ; rdfs:subClassOf css:Property ;
-  rdfs:label "Grasp diameter" ; lab:valueType "number" ; lab:unit "mm" ;
+  rdfs:label "Grasp diameter" ; lab:valueType "number" ; lab:comparedAs "Setting" ; lab:unit "mm" ;
   rdfs:comment "Outer diameter of the container where it is held." ;
   lab:characterizes lab:Loading , lab:Filling , lab:Stoppering , lab:Capping , lab:Inspection , lab:Unloading , lab:Rejecting .
 
@@ -292,22 +465,22 @@ lab:TargetRz rdf:type owl:Class ; rdfs:subClassOf css:Property ;
   lab:characterizes lab:Transporting .
 
 lab:FillVolume rdf:type owl:Class ; rdfs:subClassOf css:Property ;
-  rdfs:label "Fill volume" ; lab:valueType "number" ; lab:unit "mL" ;
+  rdfs:label "Fill volume" ; lab:valueType "number" ; lab:comparedAs "Setting" ; lab:unit "mL" ;
   rdfs:comment "Volume of liquid filled into one container in one filling." ;
   lab:characterizes lab:Filling .
 
 lab:AbsoluteFillError rdf:type owl:Class ; rdfs:subClassOf css:Property ;
-  rdfs:label "Absolute fill error" ; lab:valueType "number" ; lab:unit "mL" ;
+  rdfs:label "Absolute fill error" ; lab:valueType "number" ; lab:comparedAs "Guarantee" ; lab:unit "mL" ;
   rdfs:comment "Largest deviation of the filled volume from the fill volume." ;
   lab:characterizes lab:Filling .
 
 lab:StopperDiameter rdf:type owl:Class ; rdfs:subClassOf css:Property ;
-  rdfs:label "Stopper diameter" ; lab:valueType "number" ; lab:unit "mm" ;
+  rdfs:label "Stopper diameter" ; lab:valueType "number" ; lab:comparedAs "Setting" ; lab:unit "mm" ;
   rdfs:comment "Diameter of the stopper that is placed." ;
   lab:characterizes lab:Stoppering .
 
 lab:CapDiameter rdf:type owl:Class ; rdfs:subClassOf css:Property ;
-  rdfs:label "Cap diameter" ; lab:valueType "number" ; lab:unit "mm" ;
+  rdfs:label "Cap diameter" ; lab:valueType "number" ; lab:comparedAs "Setting" ; lab:unit "mm" ;
   rdfs:comment "Diameter of the cap that is put on." ;
   lab:characterizes lab:Capping .
 
@@ -320,6 +493,16 @@ lab:Referenced rdf:type owl:Class ; rdfs:subClassOf css:Property ;
   rdfs:label "Referenced" ; lab:valueType "boolean" ;
   rdfs:comment "An axis knows where it is: it has been at its reference since it was switched on." ;
   lab:characterizes lab:Positioning , lab:Referencing .
+
+lab:Moving rdf:type owl:Class ; rdfs:subClassOf css:Property ;
+  rdfs:label "Moving" ; lab:valueType "boolean" ;
+  rdfs:comment "An axis is on its way: its program drives it towards where it was sent." ;
+  lab:characterizes lab:Positioning .
+
+lab:AtHome rdf:type owl:Class ; rdfs:subClassOf css:Property ;
+  rdfs:label "At home" ; lab:valueType "boolean" ;
+  rdfs:comment "An axis is at its reference: its home switch is pressed. Where it stops when it is referenced (Referenced says it has been there since it was switched on)." ;
+  lab:characterizes lab:Referencing .
 
 lab:FillPosition rdf:type owl:Class ; rdfs:subClassOf css:Property , lab:Position ;
   rdfs:label "Fill position" ; lab:valueType "number" ; lab:unit "mm" ;
@@ -358,12 +541,27 @@ lab:FlowRate rdf:type owl:Class ; rdfs:subClassOf css:Property ;
 
 lab:Speed rdf:type owl:Class ; rdfs:subClassOf css:Property ;
   rdfs:label "Speed" ; lab:valueType "number" ; lab:unit "mm/s" ;
-  rdfs:comment "How fast an axis moves (0.10)." ;
-  lab:characterizes lab:Positioning , lab:Referencing ; lab:rateOf lab:Position .
+  rdfs:comment "How fast an axis moves (0.10); a shuttle's top speed on its table (0.27)." ;
+  lab:characterizes lab:Positioning , lab:Referencing , lab:Transporting ; lab:rateOf lab:Position .
+
+lab:Acceleration rdf:type owl:Class ; rdfs:subClassOf css:Property ;
+  rdfs:label "Acceleration" ; lab:valueType "number" ; lab:unit "mm/s2" ;
+  rdfs:comment "How fast a mover reaches its speed and stops: a shuttle's acceleration on its table, the same braking (0.27)." ;
+  lab:characterizes lab:Transporting ; lab:rateOf lab:Speed .
+
+lab:CallOverhead rdf:type owl:Class ; rdfs:subClassOf css:Property ;
+  rdfs:label "Call overhead" ; lab:valueType "number" ; lab:unit "s" ;
+  rdfs:comment "What a call takes besides the motion it commands: sending it through the DMP, the device starting and its reply reaching the store. Nominal until learned durations replace it (0.27)." ;
+  lab:characterizes lab:Transporting .
 
 lab:NestPosition rdf:type owl:Class ; rdfs:subClassOf css:Property , lab:Position ;
   rdfs:label "Nest position" ; lab:valueType "number" ; lab:unit "mm" ;
   rdfs:comment "Where the face a container stands on in its nest is, along an axis over it: the position of the axis at which the tool's tip would touch it (0.10)." ;
+  lab:characterizes lab:Dosing , lab:Positioning .
+
+lab:InsertPosition rdf:type owl:Class ; rdfs:subClassOf css:Property , lab:Position ;
+  rdfs:label "Insert position" ; lab:valueType "number" ; lab:unit "mm" ;
+  rdfs:comment "Where along an axis over a container its tool's tip is InsertDepth below the container's rim: the axis's origin less the absolute Z of the mount of the carrier holding the container (lab:Mount), less its RimHeight, plus InsertDepth. Read through the frames, so resolved by the planner for the carrier it binds (0.23)." ;
   lab:characterizes lab:Dosing , lab:Positioning .
 
 lab:InsertDepth rdf:type owl:Class ; rdfs:subClassOf css:Property ;
@@ -397,7 +595,7 @@ lab:Tared rdf:type owl:Class ; rdfs:subClassOf css:Property ;
   lab:characterizes lab:Weighing , lab:Taring .
 
 lab:FillWeight rdf:type owl:Class ; rdfs:subClassOf css:Property ;
-  rdfs:label "Fill weight" ; lab:valueType "number" ; lab:unit "g" ;
+  rdfs:label "Fill weight" ; lab:valueType "number" ; lab:comparedAs "Result" ; lab:unit "g" ;
   rdfs:comment "The weight of the container after filling, for the batch record: a result of filling." ;
   lab:characterizes lab:Filling ;
   pprl:knownWhen [ pprl:onProperty lab:Weighed ; pprl:expression "= true" ] .
@@ -424,6 +622,11 @@ lab:RimHeight rdf:type owl:Class ; rdfs:subClassOf css:Property , pprl:ProductPr
   rdfs:comment "Height of the container's rim above the face it stands on (0.10)." ;
   lab:characterizes lab:Filling , lab:Dosing .
 
+lab:Density rdf:type owl:Class ; rdfs:subClassOf css:Property , pprl:ProductProperty ;
+  rdfs:label "Density" ; lab:valueType "number" ; lab:comparedAs "Material" ; lab:unit "g/mL" ;
+  rdfs:comment "Density of the liquid product: what a fill weighs per volume, so a weighed fill gives the content's volume (0.17)." ;
+  lab:characterizes lab:Filling , lab:Weighing .
+
 lab:OutletImmersion rdf:type owl:Class ; rdfs:subClassOf css:Property , pprl:ProductProperty ;
   rdfs:label "Outlet immersion" ; lab:valueType "number" ; lab:unit "mm" ;
   rdfs:comment "How far the outlet a liquid is dosed through is below the liquid's surface in the container, negative when it is above it. A module states how it follows from where its axis is, the container's geometry and its content; defined only while it doses (0.10)." ;
@@ -440,7 +643,7 @@ lab:Holding rdf:type owl:Class ; rdfs:subClassOf css:Property ;
 
 lab:Occupancy rdf:type owl:Class ; rdfs:subClassOf css:Property ;
   rdfs:label "Occupancy" ; lab:valueType "number" ;
-  rdfs:comment "How many containers the resource has in its custody now (0.7)." ;
+  rdfs:comment "How many containers the resource has in its custody now (0.7): kept by the effects that hand a container on and off a carrier (Loading adds one, Unloading and Rejecting take one away); a carrier is claimed for production only at zero (plan D64, 0.28)." ;
   lab:characterizes lab:Receiving .
 
 lab:Capacity rdf:type owl:Class ; rdfs:subClassOf css:Property ;
@@ -473,8 +676,19 @@ lab:Inspected rdf:type owl:Class ; rdfs:subClassOf css:Property , pprl:ProductPr
   rdfs:comment "The container has been inspected." ;
   lab:characterizes lab:Imaging , lab:Inspection .
 
+lab:InspectionResult rdf:type owl:Class ; rdfs:subClassOf css:Property , pprl:ProductProperty ;
+  rdfs:label "Inspection result" ; lab:valueType "reference" ; lab:cardinality "single" ;
+  rdfs:comment "What an inspection judged the container to be: lab:Passed or lab:Failed. It classifies no measured property: the inspecting resource judges it (0.20)." ;
+  lab:characterizes lab:Imaging , lab:Inspection ;
+  lab:conformingValue lab:Passed .
+
+lab:Passed rdf:type owl:NamedIndividual ; rdfs:label "Passed" ;
+  rdfs:comment "The inspection found nothing wrong with the container (0.20)." .
+lab:Failed rdf:type owl:NamedIndividual ; rdfs:label "Failed" ;
+  rdfs:comment "The inspection found the container defective (0.20)." .
+
 lab:InspectionMethod rdf:type owl:Class ; rdfs:subClassOf css:Property ;
-  rdfs:label "Inspection method" ; lab:valueType "string" ;
+  rdfs:label "Inspection method" ; lab:valueType "string" ; lab:comparedAs "Characteristic" ;
   rdfs:comment "How the container is inspected, e.g. vision." ;
   lab:characterizes lab:Inspection .
 
@@ -495,11 +709,11 @@ lab:PointOfInterest rdf:type owl:Class ;
 
 lab:TransferPoint rdf:type owl:Class ; rdfs:subClassOf lab:PointOfInterest ;
   rdfs:label "Transfer point" ;
-  rdfs:comment "Where a shuttle stands to hand a container to the module and to take it back: the target of the shuttle's move, in the planar table's frame." .
+  rdfs:comment "Where a shuttle passes on the table on its way to a station. Since 0.17 no target of a planned move: the planar table waits and queues the moves to a station's points itself." .
 
 lab:ProcessingPoint rdf:type owl:Class ; rdfs:subClassOf lab:PointOfInterest ;
   rdfs:label "Processing point" ;
-  rdfs:comment "Where the module's process acts on the container: where the needle enters, where the press comes down." .
+  rdfs:comment "Where the module's process acts on the container: where the needle enters, where the press comes down. A capability that needs its unit there says so (Location of the unit); a shuttle is sent to it, in the planar table's frame (0.17)." .
 
 lab:PickPoint rdf:type owl:Class ; rdfs:subClassOf lab:PointOfInterest ;
   rdfs:label "Pick point" ;
@@ -508,6 +722,11 @@ lab:PickPoint rdf:type owl:Class ; rdfs:subClassOf lab:PointOfInterest ;
 lab:PlacePoint rdf:type owl:Class ; rdfs:subClassOf lab:PointOfInterest ;
   rdfs:label "Place point" ;
   rdfs:comment "Where a robot or gripper puts a container or a part down." .
+
+
+lab:ServicePoint rdf:type owl:Class ;
+  rdfs:label "Service point" ;
+  rdfs:comment "A line's place where a person reaches a carrier: where carriers enter the line in a batch changeover, and where one that failed is emptied, serviced or taken out. Clear of every station's point, so what stands there blocks nobody. A coordinate of the line's AAS relative to its table's base; a carrier is sent to it in Maintenance only (0.33)." .
 
 
 #################################################################
@@ -533,15 +752,23 @@ lab:TableBase rdf:type owl:Class ;
 
 lab:ModuleBase rdf:type owl:Class ;
   rdfs:label "Module base" ;
-  rdfs:comment "The origin of a module: the middle of its front, at the table's height, Y out of the front, Z up. Its points and mounts are relative to it." .
+  rdfs:comment "The origin of a module: its back right corner seen from the module towards the table, at the table's height, X towards the table, Y to its left, Z up (0.26, as the line has placed its modules since 15 Dec; until then the middle of its front, Y out of it). Its points and axis origins are relative to it." .
+
+lab:RobotBase rdf:type owl:Class ;
+  rdfs:label "Robot base" ;
+  rdfs:comment "The origin of a robot built into a module (its manufacturer's base frame): relative to the module's base; the robot's reach and points are relative to it (0.26)." .
+
+lab:AxisOrigin rdf:type owl:Class ;
+  rdfs:label "Axis origin" ;
+  rdfs:comment "Where a moving part is fixed to its module, as it stands at its zero: the coordinate the moving part's own coordinate is relative to (what lab:Mount meant until 0.15)." .
 
 lab:Mount rdf:type owl:Class ;
   rdfs:label "Mount" ;
-  rdfs:comment "Where a moving part is fixed to its module, as it stands at its zero: the coordinate the moving part's own coordinate is relative to." .
+  rdfs:comment "Where a carrier holds what it carries: the face a container stands on, on a shuttle, relative to the carrier's own pose (0.15; until then the meaning of lab:AxisOrigin)." .
 
 lab:EndEffector rdf:type owl:Class ;
   rdfs:label "End effector" ;
-  rdfs:comment "The tool point of a moving part (the needle's tip, the press head, a gripper): relative to its mount, the value that moves following the part's measured position." .
+  rdfs:comment "The tool point of a moving part (the needle's tip, the press head, a gripper): relative to its axis origin, the value that moves following the part's measured position." .
 
 lab:Mover rdf:type owl:Class ;
   rdfs:label "Mover" ;
@@ -559,7 +786,7 @@ lab:Mover rdf:type owl:Class ;
 
 lab:Location rdf:type owl:Class ; rdfs:subClassOf css:Property ;
   rdfs:label "Location" ; lab:valueType "reference" ; lab:cardinality "single" ; lab:derived true ;
-  rdfs:comment "Where a carrier is: the place whose projected position (AbsoluteX, AbsoluteY) is within the place kind's lab:placeTolerance of the carrier's own; none if no place is. Derived, never stored (0.11)." ;
+  rdfs:comment "Where a carrier is: the place whose projected position (AbsoluteX, AbsoluteY) is within the place kind's lab:placeTolerance of the carrier's own; none if no place is. A unit's is where the resource holding it is (HeldBy, transitively; 0.17). Derived, never stored (0.11)." ;
   lab:characterizes lab:Transporting .
 
 lab:AbsoluteX rdf:type owl:Class ; rdfs:subClassOf css:Property ;
@@ -570,29 +797,171 @@ lab:AbsoluteY rdf:type owl:Class ; rdfs:subClassOf css:Property ;
   rdfs:label "Absolute Y" ; lab:valueType "number" ; lab:unit "mm" ; lab:cardinality "single" ;
   rdfs:comment "The Y of a pose in the line's root frame: a coordinate composed along its RelativeTo chain, or a carrier's reported position (0.11)." .
 
+lab:AbsoluteZ rdf:type owl:Class ; rdfs:subClassOf css:Property ;
+  rdfs:label "Absolute Z" ; lab:valueType "number" ; lab:unit "mm" ; lab:cardinality "single" ;
+  rdfs:comment "The Z of a pose in the line's root frame (up from the table's surface): a coordinate composed along its RelativeTo chain, such as a carrier's mount (0.15)." .
+
 lab:TransferPoint lab:placeTolerance 5.0 .
+lab:ProcessingPoint lab:placeTolerance 5.0 .
+lab:ServicePoint lab:placeTolerance 5.0 .
+
+lab:MountedAt rdf:type owl:Class ; rdfs:subClassOf css:Property ;
+  rdfs:label "Mounted at" ; lab:valueType "reference" ; lab:cardinality "single" ;
+  rdfs:comment "The module a nest is mounted at (its AAS, by reference), where that module's robot reaches it; none while the nest is carried away. Asserted, the nest's (0.22)." .
+
+lab:NestPurpose rdf:type owl:Class ; rdfs:subClassOf css:Property ;
+  rdfs:label "Nest purpose" ; lab:valueType "reference" ; lab:cardinality "single" ;
+  rdfs:comment "What a nest is for at the station it is mounted at: lab:Supply (units are taken from it), lab:Delivery (finished units are put into it) or lab:Rejection (rejected units are put into it). Asserted, the nest's; an order names no nest, the station's nests serve it (0.24)." .
+lab:Supply rdf:type owl:NamedIndividual ; rdfs:label "Supply" ;
+  rdfs:comment "A nest units are taken from onto the line (0.24)." .
+lab:Delivery rdf:type owl:NamedIndividual ; rdfs:label "Delivery" ;
+  rdfs:comment "A nest finished units are put into (0.24)." .
+lab:Rejection rdf:type owl:NamedIndividual ; rdfs:label "Rejection" ;
+  rdfs:comment "A nest rejected units are put into (0.24)." .
+
+lab:Material rdf:type owl:Class ; rdfs:subClassOf css:Property ;
+  rdfs:label "Material" ; lab:valueType "reference" ; lab:cardinality "single" ;
+  rdfs:comment "What a holder holds for the line to use (a supply nest's empty containers; later a module's liquid, stoppers, caps): the part's asset, as a product's bill of material names its part, so a product can be checked against what the line holds; none if it holds nothing. Asserted when it is loaded (0.24)." .
 
 lab:OccupiedBy rdf:type owl:Class ; rdfs:subClassOf css:Property ;
   rdfs:label "Occupied by" ; lab:valueType "reference" ; lab:cardinality "single" ;
-  rdfs:comment "The unit a device serves: the head of its process queue, by the unit's IRI (urn:uuid:<uuid>); none when the queue is empty. Observed from the device, where Occupancy counts what effects kept (0.11)." .
+  rdfs:comment "The task a device serves (a lab:Task, by its IRI, the Session its calls carry; the unit's IRI before 0.21): the head of its process queue; none when the queue is empty. Observed from the device, where Occupancy counts what effects kept (0.11)." .
+
+lab:Available rdf:type owl:Class ; rdfs:subClassOf css:Property ;
+  rdfs:label "Available" ; lab:valueType "boolean" ; lab:cardinality "single" ;
+  rdfs:comment "Whether an operator takes tasks now: they said so in the work list. Observed from it; a task may be offered only to one who is (0.32)." .
+
+lab:UnitCondition rdf:type owl:Class ; rdfs:subClassOf css:Property , pprl:ProductProperty ;
+  rdfs:label "Unit condition" ; lab:valueType "reference" ; lab:cardinality "single" ;
+  rdfs:comment "What a person found a container to be after a failure: lab:Intact or lab:Damaged; none until looked at (0.32)." ;
+  lab:characterizes lab:InspectUnit .
+lab:Intact rdf:type owl:NamedIndividual ; rdfs:label "Intact" ;
+  rdfs:comment "The container and its closure are whole (0.32)." .
+lab:Damaged rdf:type owl:NamedIndividual ; rdfs:label "Damaged" ;
+  rdfs:comment "The container or its closure is broken, or has spilled (0.32)." .
+
+lab:PackMLState rdf:type owl:Class ; rdfs:subClassOf css:Property ;
+  rdfs:label "PackML state" ; lab:valueType "reference" ; lab:cardinality "single" ;
+  rdfs:comment "The state a resource's PackML state machine is in (ISA-TR88.00.02; PackTags Status.StateCurrent): one of the lab:PackMLState individuals, lab:PackMLIdle and lab:PackMLExecute where it is ready to work. Observed from the device. A resource is used in production only in those two; after a restart it waits in Stopped or Aborted until the line has run its Clear, Reset and Start (plan D64) (0.28)." .
+
+lab:PackMLUndefined rdf:type owl:NamedIndividual , lab:PackMLStateValue ; rdfs:label "Undefined" ; lab:packmlNumber 0 .
+lab:PackMLClearing rdf:type owl:NamedIndividual , lab:PackMLStateValue ; rdfs:label "Clearing" ; lab:packmlNumber 1 .
+lab:PackMLStopped rdf:type owl:NamedIndividual , lab:PackMLStateValue ; rdfs:label "Stopped" ; lab:packmlNumber 2 .
+lab:PackMLStarting rdf:type owl:NamedIndividual , lab:PackMLStateValue ; rdfs:label "Starting" ; lab:packmlNumber 3 .
+lab:PackMLIdle rdf:type owl:NamedIndividual , lab:PackMLStateValue ; rdfs:label "Idle" ; lab:packmlNumber 4 .
+lab:PackMLSuspended rdf:type owl:NamedIndividual , lab:PackMLStateValue ; rdfs:label "Suspended" ; lab:packmlNumber 5 .
+lab:PackMLExecute rdf:type owl:NamedIndividual , lab:PackMLStateValue ; rdfs:label "Execute" ; lab:packmlNumber 6 .
+lab:PackMLStopping rdf:type owl:NamedIndividual , lab:PackMLStateValue ; rdfs:label "Stopping" ; lab:packmlNumber 7 .
+lab:PackMLAborting rdf:type owl:NamedIndividual , lab:PackMLStateValue ; rdfs:label "Aborting" ; lab:packmlNumber 8 .
+lab:PackMLAborted rdf:type owl:NamedIndividual , lab:PackMLStateValue ; rdfs:label "Aborted" ; lab:packmlNumber 9 .
+lab:PackMLHolding rdf:type owl:NamedIndividual , lab:PackMLStateValue ; rdfs:label "Holding" ; lab:packmlNumber 10 .
+lab:PackMLHeld rdf:type owl:NamedIndividual , lab:PackMLStateValue ; rdfs:label "Held" ; lab:packmlNumber 11 .
+lab:PackMLUnholding rdf:type owl:NamedIndividual , lab:PackMLStateValue ; rdfs:label "Unholding" ; lab:packmlNumber 12 .
+lab:PackMLSuspending rdf:type owl:NamedIndividual , lab:PackMLStateValue ; rdfs:label "Suspending" ; lab:packmlNumber 13 .
+lab:PackMLUnsuspending rdf:type owl:NamedIndividual , lab:PackMLStateValue ; rdfs:label "Unsuspending" ; lab:packmlNumber 14 .
+lab:PackMLResetting rdf:type owl:NamedIndividual , lab:PackMLStateValue ; rdfs:label "Resetting" ; lab:packmlNumber 15 .
+lab:PackMLCompleting rdf:type owl:NamedIndividual , lab:PackMLStateValue ; rdfs:label "Completing" ; lab:packmlNumber 16 .
+lab:PackMLComplete rdf:type owl:NamedIndividual , lab:PackMLStateValue ; rdfs:label "Complete" ; lab:packmlNumber 17 .
+
+lab:PackMLStateValue rdf:type owl:Class ;
+  rdfs:label "PackML state value" ;
+  rdfs:comment "A state of the PackML state model; lab:packmlNumber is its number in PackTags StateCurrent (0.28)." .
+
+lab:packmlNumber rdf:type owl:DatatypeProperty ;
+  rdfs:comment "A PackML state's number in PackTags Status.StateCurrent (0 Undefined ... 17 Complete) (0.28)." .
+
+lab:UnitMode rdf:type owl:Class ; rdfs:subClassOf css:Property ;
+  rdfs:label "Unit mode" ; lab:valueType "reference" ; lab:cardinality "single" ;
+  rdfs:comment "The mode a resource is in (ISA-TR88.00.02 unit modes; PackTags Status.UnitModeCurrent): lab:ProductionMode, lab:MaintenanceMode or lab:ManualMode. Production tasks use only a resource in Production, maintenance tasks one in Maintenance; Manual relaxes safeguards and is selected at the machine, never commanded. Observed from the device; one that has no modes is in Production, PackML's default (plan D64) (0.28)." .
+
+lab:ProductionMode rdf:type owl:NamedIndividual ; rdfs:label "Production" .
+lab:MaintenanceMode rdf:type owl:NamedIndividual ; rdfs:label "Maintenance" .
+lab:ManualMode rdf:type owl:NamedIndividual ; rdfs:label "Manual" .
+
+lab:Task rdf:type owl:Class ;
+  rdfs:label "Task" ;
+  rdfs:comment "A run of a process graph for one occupant: a unit's production, a changeover, a module's preparation (ISA-95's operation types). Named under its Process AAS (<process AAS id>/tasks/<uuid>); it occupies the resources it runs skills on, and the Session of its calls is its IRI (0.21)." .
+
+lab:Serves rdf:type owl:Class ; rdfs:subClassOf css:Property ;
+  rdfs:label "Serves" ; lab:valueType "reference" ; lab:cardinality "single" ;
+  rdfs:comment "Of a task: the unit it produces, by the unit's IRI; none for a task without a product, such as a changeover. Asserted by the executor when it admits the task (0.21)." .
+
+lab:Deviation rdf:type owl:Class ;
+  rdfs:label "Deviation" ;
+  rdfs:comment "A departure from the process as planned that a person has to see through (GMP): a task that failed. Named under the task that raised it (<task IRI>/deviation). The state holds what conditions and goals ask of it (DeviationState, Concerns); what happened, and its evidence, is in its record in the Order AAS's Deviations (plan D66) (0.31)." .
+
+lab:DeviationState rdf:type owl:Class ; rdfs:subClassOf css:Property ;
+  rdfs:label "Deviation state" ; lab:valueType "reference" ; lab:cardinality "single" ;
+  rdfs:comment "Where a deviation stands: lab:DeviationOpen once raised, lab:DeviationApproved once a person approved its recovery, lab:DeviationClosed once what it concerns is back in order. Asserted: by the executor that raises it, then by who approves and closes it (0.31)." .
+
+lab:DeviationOpen rdf:type owl:NamedIndividual ; rdfs:label "Open" .
+lab:DeviationApproved rdf:type owl:NamedIndividual ; rdfs:label "Approved" .
+lab:DeviationClosed rdf:type owl:NamedIndividual ; rdfs:label "Closed" .
+
+lab:Concerns rdf:type owl:Class ; rdfs:subClassOf css:Property ;
+  rdfs:label "Concerns" ; lab:valueType "reference" ; lab:cardinality "set" ;
+  rdfs:comment "Of a deviation: what it leaves in question, and its recovery has to put right: the unit, the resource that holds it, the resource the failed step ran on, and what the failed task could not release (0.31)." .
 
 lab:FillResult rdf:type owl:Class ; rdfs:subClassOf css:Property , pprl:ProductProperty ;
   rdfs:label "Fill result" ; lab:valueType "reference" ; lab:cardinality "single" ;
-  rdfs:comment "Whether the container's measured fill is within the product's requirement: lab:InTolerance or lab:OutOfTolerance. Set by classifying a measured result; the number stays in the time series (0.11)." ;
-  lab:characterizes lab:Filling .
+  rdfs:comment "Whether the container's measured fill is within the product's requirement: lab:InTolerance, lab:Underfilled (below it, 0.19) or lab:OutOfTolerance. Set by classifying a measured result; the number stays in the time series (0.11)." ;
+  lab:characterizes lab:Filling , lab:ToppingUp ; lab:classifies lab:FillWeight ;
+  lab:conformingValue lab:InTolerance .
 
 lab:InTolerance rdf:type owl:NamedIndividual ; rdfs:label "In tolerance" .
 lab:OutOfTolerance rdf:type owl:NamedIndividual ; rdfs:label "Out of tolerance" .
+lab:Underfilled rdf:type owl:NamedIndividual ; rdfs:label "Underfilled" ;
+  rdfs:comment "Below the product's requirement, so topping up may bring it within (0.19)." .
 
-lab:InspectionResult rdf:type owl:Class ; rdfs:subClassOf css:Property , pprl:ProductProperty ;
-  rdfs:label "Inspection result" ; lab:valueType "reference" ; lab:cardinality "single" ;
-  rdfs:comment "Whether the container passed its inspection: lab:Passed or lab:Failed (0.12)." ;
-  lab:characterizes lab:Inspection .
+lab:Delivered rdf:type owl:Class ; rdfs:subClassOf css:Property , pprl:ProductProperty ;
+  rdfs:label "Delivered" ; lab:valueType "boolean" ; lab:cardinality "single" ;
+  rdfs:comment "The container was taken out of the line as finished, into a delivery nest (0.24): what a unit's goal asks of a good unit, beside its steps' posts, where the order no longer names the nest." ;
+  lab:characterizes lab:Unloading .
 
-lab:Passed rdf:type owl:NamedIndividual ; rdfs:label "Passed" .
-lab:Failed rdf:type owl:NamedIndividual ; rdfs:label "Failed" .
+lab:Sampled rdf:type owl:Class ; rdfs:subClassOf css:Property , pprl:ProductProperty ;
+  rdfs:label "Sampled" ; lab:valueType "boolean" ; lab:cardinality "single" ;
+  rdfs:comment "The container is one its order samples (its order line's Sampling and its index; plan D56 (3)): asserted when the order is released; a product's goal may ask a sampled unit to pass more (its inspection) (0.25)." .
 
-lab:Occupying rdf:type owl:Class ; rdfs:subClassOf css:Capability ;
+lab:Rejected rdf:type owl:Class ; rdfs:subClassOf css:Property , pprl:ProductProperty ;
+  rdfs:label "Rejected" ; lab:valueType "boolean" ; lab:cardinality "single" ;
+  rdfs:comment "The container was taken out of the line as failed (0.19)." ;
+  lab:characterizes lab:Rejecting .
+
+# Open to the air, and spoiled (0.14): what the execution model's processes and
+# events change (OpenTime grows while a unit is not stoppered; Spoiled is set once
+# it grew past MaxOpenTime), and a resource's derived state (Free).
+
+lab:OpenTime rdf:type owl:Class ; rdfs:subClassOf css:Property , pprl:ProductProperty ;
+  rdfs:label "Open time" ; lab:valueType "number" ; lab:unit "s" ; lab:cardinality "single" ;
+  rdfs:comment "How long the container has been open to the air: it grows, by a process, while it is not stoppered (0.14)." ;
+  lab:characterizes lab:Stoppering .
+
+lab:OpenRate rdf:type owl:Class ; rdfs:subClassOf css:Property ;
+  rdfs:label "Open rate" ; lab:valueType "number" ; lab:unit "s/s" ;
+  rdfs:comment "How fast OpenTime grows while the container is open: 1 s/s, a clock (0.14)." ;
+  lab:characterizes lab:Stoppering ; lab:rateOf lab:OpenTime .
+
+lab:MaxOpenTime rdf:type owl:Class ; rdfs:subClassOf css:Property ;
+  rdfs:label "Maximum open time" ; lab:valueType "number" ; lab:unit "s" ;
+  rdfs:comment "The longest the product may be open to the air: a requirement of the product (like FillVolume), which an event compares OpenTime with (0.14)." ;
+  lab:characterizes lab:Stoppering .
+
+lab:Spoiled rdf:type owl:Class ; rdfs:subClassOf css:Property , pprl:ProductProperty ;
+  rdfs:label "Spoiled" ; lab:valueType "boolean" ; lab:cardinality "single" ;
+  rdfs:comment "The product was open longer than it may be and cannot be used (0.14)." ;
+  lab:characterizes lab:Stoppering .
+
+lab:Free rdf:type owl:Class ; rdfs:subClassOf css:Property ;
+  rdfs:label "Free" ; lab:valueType "boolean" ; lab:cardinality "single" ; lab:derived true ;
+  rdfs:comment "The resource holds no unit: no unit has it as its HeldBy. Derived from the units' custody by the variable's Derivation, never stored (0.14)." ;
+  lab:characterizes lab:Occupying .
+
+lab:Stroke rdf:type owl:Class ; rdfs:subClassOf css:Property ;
+  rdfs:label "Stroke" ; lab:valueType "number" ; lab:unit "mm" ;
+  rdfs:comment "How far a press or an axis travels in one pass (0.14)." ;
+  lab:characterizes lab:Pressing , lab:Stoppering .
+
+lab:Occupying rdf:type owl:Class ; rdfs:subClassOf css:Capability , lab:AuxiliaryCapability ;
   rdfs:label "Occupying" ; owl:equivalentClass lab:Receiving ;
   rdfs:comment "Taking a container into custody from the carrier that brings it, as the Occupy skill does: the container is then held by the resource. Named as the skill; the same class as Receiving (0.11)." .
 
@@ -603,8 +972,18 @@ lab:OutletImmersion lab:cardinality "single" .
 lab:FillWeight lab:cardinality "single" .
 lab:Weighed lab:cardinality "single" .
 lab:Stoppered lab:cardinality "single" .
+lab:StopperLoaded lab:cardinality "single" .
+lab:ApproachPosition lab:cardinality "single" .
 lab:Capped lab:cardinality "single" .
 lab:Inspected lab:cardinality "single" .
+lab:Referenced lab:cardinality "single" .
+lab:Moving lab:cardinality "single" .
+lab:AtHome lab:cardinality "single" .
+lab:Tared lab:cardinality "single" .
+lab:Weight lab:cardinality "single" .
+lab:Holding lab:cardinality "single" .
+lab:Occupancy lab:cardinality "single" .
 lab:InnerDiameter lab:cardinality "single" .
 lab:InnerBottomHeight lab:cardinality "single" .
 lab:RimHeight lab:cardinality "single" .
+lab:Density lab:cardinality "single" .

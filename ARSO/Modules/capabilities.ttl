@@ -15,6 +15,7 @@
 #             ├─ CapabilityComment [MLP, 0..1]
 #             ├─ PropertySet [SMC, 0..*]
 #             │    └─ PropertyContainer [SMC, 1..*]
+#             │         ├─ PropertyRealizedBy [RelationshipElement, 0..*]
 #             │         ├─ SameProperty [RelationshipElement, 0..*]
 #             │         ├─ PropertyComment [MLP, 0..1]
 #             │         └─ CapabilityPropertyType [abstract, 1]
@@ -125,7 +126,12 @@ arso:PropertySetSMC rdf:type owl:Class ;
 arso:PropertyContainerSMC rdf:type owl:Class ;
   rdfs:subClassOf aas:SubmodelElementCollection ;
   arso:semanticId "https://admin-shell.io/idta/CapabilityDescription/PropertyContainer/1/0" ;
-  rdfs:comment "SMC PropertyContainer — holds one CapabilityPropertyType instance plus SameProperty and PropertyComment." .
+  rdfs:comment "SMC PropertyContainer — holds one CapabilityPropertyType instance plus PropertyRealizedBy, SameProperty and PropertyComment." .
+
+arso:PropertyRealizedByRel rdf:type owl:Class ;
+  rdfs:subClassOf aas:RelationshipElement ;
+  arso:semanticId "https://admin-shell.io/idta/CapabilityDescription/PropertyRealizedBy/1/0" ;
+  rdfs:comment "RelationshipElement PropertyRealizedBy (IDTA 02020 1.0.3) — links the property in this PropertyContainer (first) to the property of a Skill that realizes it (second): the input variable of the realizing skill's Operation the property's value is sent to." .
 
 arso:SamePropertyRel rdf:type owl:Class ;
   rdfs:subClassOf aas:RelationshipElement ;

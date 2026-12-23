@@ -1,0 +1,103 @@
+@prefix ex:   <https://smartproductionlab.aau.dk/example/filling-slice-graph#> .
+@prefix lab:  <https://smartproductionlab.aau.dk/semantics/> .
+@prefix pprl: <https://w3id.org/2025/pprl#> .
+@prefix css:  <http://www.w3id.org/hsu-aut/css#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+
+# Worked example of the process graph at the CSS level (PPRL 0.4, ProcessStructure 3.0): the filling slice of aas-model's
+# execution model, section 17.7, as the projection of its Process AAS and the resources' AASs would
+# create it. One vial: occupy a shuttle (open: either shuttle), move to the filling module (occupied
+# beside the move, released after Filling), then by Filling's outcome to unloading or to rejection
+# (Rejecting stands for any reaction; the example line has no such station); the shuttle is released
+# once a station has taken the vial. Occupying and Releasing are leaves like any other. Used by
+# checks/test_ontology.py.
+
+#################################################################
+# Process map (Process AAS: ProcessStructures, one flat ProcessStructure: ex:FillAVial is that structure itself, the whole process that
+# has every Process of Processes as a sub-process)
+#################################################################
+
+ex:FillAVial a css:Process ; rdfs:label "Fill a vial" ;
+  pprl:hasSubProcess ex:OccupyShuttle , ex:MoveToModule , ex:OccupyModule , ex:Filling , ex:ReleaseModule ,
+                     ex:MoveToUnloading , ex:OccupyUnloading , ex:Unloading , ex:ReleaseUnloading ,
+                     ex:MoveToRejection , ex:OccupyRejection , ex:Rejecting , ex:ReleaseRejection , ex:ReleaseShuttle .
+
+ex:OccupyShuttle a pprl:LeafProcess ; css:requiresCapability ex:ReqOccupyShuttle ; pprl:executedByRole ex:ShuttleRole .
+ex:MoveToModule a pprl:LeafProcess ; css:requiresCapability ex:ReqMove1 ; pprl:executedByRole ex:ShuttleRole .
+ex:OccupyModule a pprl:LeafProcess ; css:requiresCapability ex:ReqOccupyModule ; pprl:executedByRole ex:FillingModuleRole .
+ex:Filling a pprl:LeafProcess ; css:requiresCapability ex:ReqFilling ; pprl:executedByRole ex:FillingModuleRole .
+ex:ReleaseModule a pprl:LeafProcess ; css:requiresCapability ex:ReqReleaseModule ; pprl:executedByRole ex:FillingModuleRole .
+ex:MoveToUnloading a pprl:LeafProcess ; css:requiresCapability ex:ReqMove2 ; pprl:executedByRole ex:ShuttleRole .
+ex:OccupyUnloading a pprl:LeafProcess ; css:requiresCapability ex:ReqOccupyUnloading ; pprl:executedByRole ex:UnloadingStationRole .
+ex:Unloading a pprl:LeafProcess ; css:requiresCapability ex:ReqUnloading ; pprl:executedByRole ex:UnloadingStationRole .
+ex:ReleaseUnloading a pprl:LeafProcess ; css:requiresCapability ex:ReqReleaseUnloading ; pprl:executedByRole ex:UnloadingStationRole .
+ex:MoveToRejection a pprl:LeafProcess ; css:requiresCapability ex:ReqMove3 ; pprl:executedByRole ex:ShuttleRole .
+ex:OccupyRejection a pprl:LeafProcess ; css:requiresCapability ex:ReqOccupyRejection ; pprl:executedByRole ex:RejectionStationRole .
+ex:Rejecting a pprl:LeafProcess ; css:requiresCapability ex:ReqRejecting ; pprl:executedByRole ex:RejectionStationRole .
+ex:ReleaseRejection a pprl:LeafProcess ; css:requiresCapability ex:ReqReleaseRejection ; pprl:executedByRole ex:RejectionStationRole .
+ex:ReleaseShuttle a pprl:LeafProcess ; css:requiresCapability ex:ReqReleaseShuttle ; pprl:executedByRole ex:ShuttleRole .
+
+# The roles (D53): resources by type; the rejection station has no type, so the role is restricted to it.
+ex:ShuttleRole a pprl:ResourceRole ; pprl:roleType ex:ShuttleType .
+ex:FillingModuleRole a pprl:ResourceRole ; pprl:roleType ex:FillingModuleType .
+ex:UnloadingStationRole a pprl:ResourceRole ; pprl:roleType ex:UnloadingStationType ; pprl:distinctFrom ex:ShuttleRole .
+ex:RejectionStationRole a pprl:ResourceRole ; pprl:restrictedTo ex:RejectionStation .
+ex:ShuttleType a css:Resource . ex:FillingModuleType a css:Resource . ex:UnloadingStationType a css:Resource .
+
+ex:OccupyShuttle pprl:directlyPrecedes ex:MoveToModule .
+ex:MoveToModule pprl:directlyPrecedes ex:Filling .
+ex:OccupyModule pprl:directlyPrecedes ex:Filling .
+ex:Filling pprl:directlyPrecedes ex:ReleaseModule , ex:MoveToUnloading , ex:MoveToRejection .
+ex:MoveToUnloading pprl:directlyPrecedes ex:OccupyUnloading .
+ex:OccupyUnloading pprl:directlyPrecedes ex:Unloading .
+ex:Unloading pprl:directlyPrecedes ex:ReleaseUnloading , ex:ReleaseShuttle .
+ex:MoveToRejection pprl:directlyPrecedes ex:OccupyRejection .
+ex:OccupyRejection pprl:directlyPrecedes ex:Rejecting .
+ex:Rejecting pprl:directlyPrecedes ex:ReleaseRejection , ex:ReleaseShuttle .
+
+# The edges out of Filling to the moves are guarded by its outcomes (of Filling's own capability).
+ex:InTolerance a pprl:Guard ; pprl:guardFrom ex:Filling ; pprl:guardTo ex:MoveToUnloading ;
+  pprl:whenOutcome lab:InTolerance .
+ex:OutOfTolerance a pprl:Guard ; pprl:guardFrom ex:Filling ; pprl:guardTo ex:MoveToRejection ;
+  pprl:whenOutcome lab:OutOfTolerance .
+
+ex:ReqMove1 a pprl:RequiredCapability . ex:ReqMove2 a pprl:RequiredCapability . ex:ReqMove3 a pprl:RequiredCapability .
+ex:ReqFilling a pprl:RequiredCapability .
+ex:ReqUnloading a pprl:RequiredCapability .
+ex:ReqRejecting a pprl:RequiredCapability .
+ex:ReqOccupyShuttle a pprl:RequiredCapability . ex:ReqReleaseShuttle a pprl:RequiredCapability .
+ex:ReqOccupyModule a pprl:RequiredCapability . ex:ReqReleaseModule a pprl:RequiredCapability .
+ex:ReqOccupyUnloading a pprl:RequiredCapability . ex:ReqReleaseUnloading a pprl:RequiredCapability .
+ex:ReqOccupyRejection a pprl:RequiredCapability . ex:ReqReleaseRejection a pprl:RequiredCapability .
+
+#################################################################
+# Resources and matching
+#################################################################
+
+ex:Shuttle1 a css:Resource ; css:providesCapability ex:OffMove1 , ex:OffOccupy1 , ex:OffRelease1 .
+ex:Shuttle2 a css:Resource ; css:providesCapability ex:OffMove2 , ex:OffOccupy2 , ex:OffRelease2 .
+ex:FillingModule a css:Resource ; css:providesCapability ex:OffFilling , ex:OffOccupyModule , ex:OffReleaseModule .
+ex:UnloadingModule a css:Resource ; css:providesCapability ex:OffUnloading , ex:OffOccupyUnloading , ex:OffReleaseUnloading .
+ex:RejectionStation a css:Resource ; css:providesCapability ex:OffRejecting , ex:OffOccupyRejection , ex:OffReleaseRejection .
+
+ex:OffMove1 a pprl:OfferedCapability . ex:OffMove2 a pprl:OfferedCapability .
+ex:OffFilling a pprl:OfferedCapability ; pprl:hasOutcome lab:InTolerance , lab:OutOfTolerance .
+ex:OffUnloading a pprl:OfferedCapability .
+ex:OffRejecting a pprl:OfferedCapability .
+ex:OffOccupy1 a pprl:OfferedCapability . ex:OffOccupy2 a pprl:OfferedCapability .
+ex:OffRelease1 a pprl:OfferedCapability . ex:OffRelease2 a pprl:OfferedCapability .
+ex:OffOccupyModule a pprl:OfferedCapability . ex:OffReleaseModule a pprl:OfferedCapability .
+ex:OffOccupyUnloading a pprl:OfferedCapability . ex:OffReleaseUnloading a pprl:OfferedCapability .
+ex:OffOccupyRejection a pprl:OfferedCapability . ex:OffReleaseRejection a pprl:OfferedCapability .
+
+ex:ReqMove1 pprl:matches ex:OffMove1 , ex:OffMove2 .
+ex:ReqMove2 pprl:matches ex:OffMove1 , ex:OffMove2 .
+ex:ReqMove3 pprl:matches ex:OffMove1 , ex:OffMove2 .
+ex:ReqFilling pprl:matches ex:OffFilling .
+ex:ReqUnloading pprl:matches ex:OffUnloading .
+ex:ReqRejecting pprl:matches ex:OffRejecting .
+ex:ReqOccupyShuttle pprl:matches ex:OffOccupy1 , ex:OffOccupy2 .
+ex:ReqReleaseShuttle pprl:matches ex:OffRelease1 , ex:OffRelease2 .
+ex:ReqOccupyModule pprl:matches ex:OffOccupyModule . ex:ReqReleaseModule pprl:matches ex:OffReleaseModule .
+ex:ReqOccupyUnloading pprl:matches ex:OffOccupyUnloading . ex:ReqReleaseUnloading pprl:matches ex:OffReleaseUnloading .
+ex:ReqOccupyRejection pprl:matches ex:OffOccupyRejection . ex:ReqReleaseRejection pprl:matches ex:OffReleaseRejection .

@@ -1,0 +1,15 @@
+# A OneOf among a capability's End effects (aas-model's execution model, section 5.6) has Outcomes,
+# each meaning what it decides (lab:InTolerance). The capability its container describes has them:
+# a guard of the process graph names one by that meaning (PPRL 0.3, section 2f).
+PREFIX pa:   <https://w3id.org/2025/pprl/aas#>
+PREFIX pprl: <https://w3id.org/2025/pprl#>
+
+CONSTRUCT {
+  ?capability pprl:hasOutcome ?meaning .
+}
+WHERE {
+  ?element pprl:describes ?capability ; pa:modelType "Capability" .
+  ?container pa:element ?element ; pa:element+ ?outcome .
+  ?outcome pa:semanticId <https://smartproductionlab.aau.dk/execution/OneOf/Outcome/1/0> ;
+           pa:supplementalSemanticId ?meaning .
+}

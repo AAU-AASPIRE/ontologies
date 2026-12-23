@@ -9,17 +9,40 @@
 # SMT STRUCTURE OVERVIEW
 #################################################################
 # Nameplate (Submodel)
-#   ├─ URIOfTheProduct [Property, xs:anyURI, 1]
+#   ├─ UniqueProductIdentifier [Property, xs:anyURI, 0..1]
+#   ├─ ProductBatchOrLotId [Property, xs:anyURI, 0..1]
+#   ├─ ProductTypeId [Property, xs:anyURI, 0..1]
 #   ├─ ManufacturerName [MLP, 1]
-#   ├─ ManufacturerProductDesignation [MLP, 1]
+#   ├─ ManufacturerId [Property, xs:anyURI, 0..1]
 #   ├─ AddressInformation [SMC, 1]
-#   ├─ OrderCodeOfManufacturer [Property, xs:string, 1]
-#   ├─ Markings [SML, 0..1]
-#   │    └─ Markings__00__ [SMC, 1..*]
-#   │         ├─ MarkingName [Property, xs:string, 1]
-#   │         └─ MarkingFile [File, 1]
-#   └─ AssetSpecificProperties [SMC, 0..1]
-#        └─ GuidelineSpecificProperties [SML, 0..1]
+#   │    ├─ StreetName [MLP, 0..1]
+#   │    ├─ StreetNo [Property, xs:string, 0..1]
+#   │    ├─ PostalCode [Property, xs:string, 1]
+#   │    ├─ CityName [MLP, 1]
+#   │    └─ CountryCode [Property, xs:string, 1]
+#   ├─ TypeNameOfProduct [MLP, 0..1]
+#   ├─ FamilyNameOfProduct [MLP, 0..1]
+#   ├─ ModelNameOfProduct [MLP, 0..1]
+#   ├─ CodeOfProduct [Property, xs:string, 0..1]
+#   ├─ OrderCodeOfProduct [Property, xs:string, 0..1]
+#   ├─ ArticleNumber [Property, xs:string, 0..1]
+#   ├─ SerialNumber [Property, xs:string, 0..1]
+#   ├─ DateOfManufacture [Property, xs:date, 0..1]
+#   ├─ HardwareVersion [Property, xs:string, 0..1]
+#   ├─ FirmwareVersion [Property, xs:string, 0..1]
+#   ├─ SoftwareVersion [Property, xs:string, 0..1]
+#   ├─ CountryOfOrigin [Property, xs:string, 0..1]
+#   ├─ FacilityId [Property, xs:string, 0..1]
+#   ├─ CompanyLogo [File, 0..1]
+#   └─ Markings [SML, 0..1]
+#        └─ Marking [SMC, 1..*]
+#             ├─ TypeOfConformityRegulation [Property, xs:string, 1]
+#             ├─ IdentifierOfCertificate [Property, xs:string, 0..1]
+#             ├─ CertificateSupplement [Property, xs:string, 0..1]
+#             ├─ DateOfIssue [Property, xs:date, 0..1]
+#             ├─ EndOfValidity [Property, xs:date, 0..1]
+#             ├─ MarkingFile [File, 1]
+#             └─ AdditionalMarkingText [MLP, 0..1]
 
 #################################################################
 # ONTOLOGY METADATA
@@ -28,9 +51,10 @@
 <https://w3id.org/2025/arso/modules/nameplate>
   rdf:type owl:Ontology ;
   owl:imports <https://admin-shell.io/aas/3/1/> ;
-  rdfs:comment """ARSO module: Digital Nameplate (IDTA 02006-3-0, November 2024).
+  rdfs:comment """ARSO module: Digital Nameplate for Technical Assets (IDTA 02006-4-0).
 
-  Submodel semanticId: https://admin-shell.io/idta/nameplate/3/0/Nameplate""" .
+  Submodel semanticId: https://admin-shell.io/idta/cds/nameplate/4. Version 4.0 names and identifies the elements after
+  IEC 61360-7; a nameplate of version 3.0 is not one of this module.""" .
 
 
 #################################################################
@@ -40,218 +64,198 @@
 arso:DigitalNameplateSubmodel rdf:type owl:Class ;
   rdfs:subClassOf aas:Submodel ;
   rdfs:label "Digital Nameplate Submodel" ;
-  arso:semanticId "https://admin-shell.io/idta/nameplate/3/0/Nameplate" ,
-                  "https://admin-shell.io/zvei/nameplate/2/0/Nameplate" ;
-  rdfs:comment "IDTA 02006-3-0 — Digital Nameplate for Industrial Equipment." .
+  arso:semanticId "https://admin-shell.io/idta/cds/nameplate/4" ;
+  rdfs:comment "IDTA 02006-4-0 — Digital Nameplate for Technical Assets." .
 
 
 #################################################################
-# ELEMENT TYPES — top-level mandatory properties
+# ELEMENT TYPES — of the submodel
 #################################################################
 
-arso:URIOfTheProductProperty rdf:type owl:Class ;
+arso:UniqueProductIdentifierProperty rdf:type owl:Class ;
   rdfs:subClassOf aas:Property ;
-  arso:semanticId "0112/2///61987#ABN590#002" ;
-  rdfs:comment "Property URIOfTheProduct (xs:anyURI) — unique global identification of the product instance. semanticId: 0112/2///61987#ABN590#002. Mandatory (cardinality 1) in v3.0." .
+  arso:semanticId "0112//2///61360_7#CBA055#001" ;
+  rdfs:comment "Property UniqueProductIdentifier (0..1, xs:anyURI) — unique string of characters for the identification of a product, that also enables a web link to the digital product passport." .
+
+arso:ProductBatchOrLotIdProperty rdf:type owl:Class ;
+  rdfs:subClassOf aas:Property ;
+  arso:semanticId "0112//2///61360_7#CBA056#001" ;
+  rdfs:comment "Property ProductBatchOrLotId (0..1, xs:anyURI) — unique global identification of a product batch or lot using an uniform resource identifier (URI)." .
+
+arso:ProductTypeIdProperty rdf:type owl:Class ;
+  rdfs:subClassOf aas:Property ;
+  arso:semanticId "0112//2///61360_7#CBA057#001" ;
+  rdfs:comment "Property ProductTypeId (0..1, xs:anyURI) — unique global identification of a product type using an uniform resource identifier (URI)." .
 
 arso:ManufacturerNameMLP rdf:type owl:Class ;
   rdfs:subClassOf aas:MultiLanguageProperty ;
-  arso:semanticId "0112/2///61987#ABA565#009" ,
-                  "https://admin-shell.io/zvei/nameplate/1/0/Nameplate/ManufacturerName" ;
-  rdfs:comment "MLP ManufacturerName — legally valid designation of the manufacturer. semanticId: 0112/2///61987#ABA565#009. Mandatory." .
+  arso:semanticId "0112//2///61360_7#CBA031#001" ;
+  rdfs:comment "MLP ManufacturerName (1) — designation of the entity, company or organization responsible for the manufacturing of the product." .
 
-arso:ManufacturerProductDesignationMLP rdf:type owl:Class ;
-  rdfs:subClassOf aas:MultiLanguageProperty ;
-  arso:semanticId "0112/2///61987#ABA567#009" ,
-                  "https://admin-shell.io/zvei/nameplate/1/0/Nameplate/ManufacturerProductDesignation" ;
-  rdfs:comment "MLP ManufacturerProductDesignation — short description of the product. semanticId: 0112/2///61987#ABA567#009. Mandatory." .
-
-arso:OrderCodeProperty rdf:type owl:Class ;
+arso:ManufacturerIdProperty rdf:type owl:Class ;
   rdfs:subClassOf aas:Property ;
-  arso:semanticId "0112/2///61987#ABA950#008" ,
-                  "https://admin-shell.io/zvei/nameplate/1/0/Nameplate/OrderCodeOfManufacturer" ;
-  rdfs:comment "Property OrderCodeOfManufacturer (xs:string) — unique order identifier. semanticId: 0112/2///61987#ABA950#008. Mandatory (changed from optional in v2)." .
-
-
-#################################################################
-# ELEMENT TYPES — AddressInformation (drop-in, mandatory)
-#################################################################
+  arso:semanticId "0112//2///61360_7#CBA032#001" ;
+  rdfs:comment "Property ManufacturerId (0..1, xs:anyURI) — fully qualified domain name of the manufacturer of a product using a uniform resource identifier (URI)." .
 
 arso:AddressInformationSMC rdf:type owl:Class ;
   rdfs:subClassOf aas:SubmodelElementCollection ;
-  arso:semanticId "https://admin-shell.io/zvei/nameplate/1/0/ContactInformations/AddressInformation" ,
-                  "https://admin-shell.io/zvei/nameplate/1/0/Nameplate/ContactInformation" ;
-  rdfs:comment "SMC AddressInformation — drop-in from IDTA 02002 (Contact Informations). semanticId: https://admin-shell.io/zvei/nameplate/1/0/ContactInformations/AddressInformation. Mandatory per IDTA 02006-3-0." .
+  arso:semanticId "0112//2///61360_7#AAS002#002" ;
+  rdfs:comment "SMC AddressInformation (1) — properties providing the manufacturer contact information." .
 
-arso:AddressStreetMLP rdf:type owl:Class ;
+arso:TypeNameOfProductMLP rdf:type owl:Class ;
   rdfs:subClassOf aas:MultiLanguageProperty ;
-  arso:semanticId "0173-1#02-AAO128#002" ;
-  rdfs:comment "MLP Street within AddressInformation — mandatory per section 3.2. semanticId: 0173-1#02-AAO128#002." .
+  arso:semanticId "0112//2///61360_7#CBA037#001" ;
+  rdfs:comment "MLP TypeNameOfProduct (0..1) — first level of a product description hierarchy as defined by the manufacturer, characterizing the article or product based on its usage, operation principle and its fabricated form." .
 
-arso:AddressZipcodeMLP rdf:type owl:Class ;
+arso:FamilyNameOfProductMLP rdf:type owl:Class ;
   rdfs:subClassOf aas:MultiLanguageProperty ;
-  arso:semanticId "0173-1#02-AAO129#002" ;
-  rdfs:comment "MLP Zipcode within AddressInformation — mandatory per section 3.2. semanticId: 0173-1#02-AAO129#002." .
+  arso:semanticId "0112//2///61360_7#CBA038#001" ;
+  rdfs:comment "MLP FamilyNameOfProduct (0..1) — second level of a product description hierarchy as defined by the manufacturer, classifying the article or product based on a manufacturer-specific nomenclature." .
 
-arso:AddressCityTownMLP rdf:type owl:Class ;
+arso:ModelNameOfProductMLP rdf:type owl:Class ;
   rdfs:subClassOf aas:MultiLanguageProperty ;
-  arso:semanticId "0173-1#02-AAO132#002" ;
-  rdfs:comment "MLP CityTown within AddressInformation — mandatory per section 3.2. semanticId: 0173-1#02-AAO132#002." .
+  arso:semanticId "0112//2///61360_7#CBA039#001" ;
+  rdfs:comment "MLP ModelNameOfProduct (0..1) — third level of a product description hierarchy as defined by the manufacturer, being the article or product designation under which the article or product is marketed." .
 
-arso:AddressNationalCodeMLP rdf:type owl:Class ;
-  rdfs:subClassOf aas:MultiLanguageProperty ;
-  arso:semanticId "0173-1#02-AAO134#002" ;
-  rdfs:comment "MLP NationalCode within AddressInformation — mandatory per section 3.2. semanticId: 0173-1#02-AAO134#002." .
-
-
-#################################################################
-# ELEMENT TYPES — top-level optional properties
-#################################################################
-
-arso:ManufacturerProductRootMLP rdf:type owl:Class ;
-  rdfs:subClassOf aas:MultiLanguageProperty ;
-  arso:semanticId "0112/2///61360_7#AAS011#001" ;
-  rdfs:comment "MLP ManufacturerProductRoot — top level of 3-level manufacturer product hierarchy. semanticId: 0112/2///61360_7#AAS011#001. Optional (0..1)." .
-
-arso:ManufacturerProductFamilyMLP rdf:type owl:Class ;
-  rdfs:subClassOf aas:MultiLanguageProperty ;
-  arso:semanticId "0112/2///61987#ABP464#002" ;
-  rdfs:comment "MLP ManufacturerProductFamily — second level of 3-level manufacturer product hierarchy. semanticId: 0112/2///61987#ABP464#002. Optional (0..1)." .
-
-arso:ManufacturerProductTypeProperty rdf:type owl:Class ;
+arso:CodeOfProductProperty rdf:type owl:Class ;
   rdfs:subClassOf aas:Property ;
-  arso:semanticId "0112/2///61987#ABA300#008" ;
-  rdfs:comment "Property ManufacturerProductType (xs:string) — characteristic to differentiate products within a family. semanticId: 0112/2///61987#ABA300#008. Optional (0..1)." .
+  arso:semanticId "0112//2///61360_7#CBA040#001" ;
+  rdfs:comment "Property CodeOfProduct (0..1, xs:string) — combination of numbers and letters used to identify the type of product (product type)." .
 
-arso:ProductArticleNumberProperty rdf:type owl:Class ;
+arso:OrderCodeOfProductProperty rdf:type owl:Class ;
   rdfs:subClassOf aas:Property ;
-  arso:semanticId "0112/2///61987#ABA581#007" ;
-  rdfs:comment "Property ProductArticleNumberOfManufacturer (xs:string) — unique product identifier of the manufacturer. semanticId: 0112/2///61987#ABA581#007. Optional (0..1)." .
+  arso:semanticId "0112//2///61360_7#CBA041#001" ;
+  rdfs:comment "Property OrderCodeOfProduct (0..1, xs:string) — unique combination of numbers and letters used to configure and order the product instance." .
+
+arso:ArticleNumberProperty rdf:type owl:Class ;
+  rdfs:subClassOf aas:Property ;
+  arso:semanticId "0112//2///61360_7#CBA042#001" ;
+  rdfs:comment "Property ArticleNumber (0..1, xs:string) — alphanumeric character sequence identifying a manufactured, non-configurable product." .
 
 arso:SerialNumberProperty rdf:type owl:Class ;
   rdfs:subClassOf aas:Property ;
-  arso:semanticId "0112/2///61987#ABA951#009" ;
-  rdfs:comment "Property SerialNumber (xs:string) — unique identifier for the manufactured device. semanticId: 0112/2///61987#ABA951#009. Optional (0..1)." .
-
-arso:YearOfConstructionProperty rdf:type owl:Class ;
-  rdfs:subClassOf aas:Property ;
-  arso:semanticId "0112/2///61987#ABP000#002" ;
-  rdfs:comment "Property YearOfConstruction (xs:string) — year manufacturing process completed. semanticId: 0112/2///61987#ABP000#002. Optional (0..1); changed from mandatory in v2." .
+  arso:semanticId "0112//2///61360_7#CBA050#001" ;
+  rdfs:comment "Property SerialNumber (0..1, xs:string) — unique combination of numbers and letters used to identify the instance of a device or entity once it has been manufactured." .
 
 arso:DateOfManufactureProperty rdf:type owl:Class ;
   rdfs:subClassOf aas:Property ;
-  arso:semanticId "0112/2///61987#ABB757#007" ;
-  rdfs:comment "Property DateOfManufacture (xs:date) — date item was manufactured. semanticId: 0112/2///61987#ABB757#007. Optional (0..1)." .
+  arso:semanticId "0112//2///61360_7#CBA051#001" ;
+  rdfs:comment "Property DateOfManufacture (0..1, xs:date) — date when an item was manufactured." .
 
 arso:HardwareVersionProperty rdf:type owl:Class ;
   rdfs:subClassOf aas:Property ;
-  arso:semanticId "0112/2///61987#ABA926#008" ;
-  rdfs:comment "Property HardwareVersion (xs:string) — version of hardware supplied with device. semanticId: 0112/2///61987#ABA926#008. Optional (0..1)." .
+  arso:semanticId "0112//2///61360_7#CBA047#001" ;
+  rdfs:comment "Property HardwareVersion (0..1, xs:string) — current version of the hardware of the product." .
 
 arso:FirmwareVersionProperty rdf:type owl:Class ;
   rdfs:subClassOf aas:Property ;
-  arso:semanticId "0112/2///61987#ABA302#006" ;
-  rdfs:comment "Property FirmwareVersion (xs:string) — version of firmware supplied with device. semanticId: 0112/2///61987#ABA302#006. Optional (0..1)." .
+  arso:semanticId "0112//2///61360_7#CBA048#001" ;
+  rdfs:comment "Property FirmwareVersion (0..1, xs:string) — current version of the firmware of the product." .
 
 arso:SoftwareVersionProperty rdf:type owl:Class ;
   rdfs:subClassOf aas:Property ;
-  arso:semanticId "0112/2///61987#ABA601#008" ;
-  rdfs:comment "Property SoftwareVersion (xs:string) — version of software used by the device. semanticId: 0112/2///61987#ABA601#008. Optional (0..1)." .
+  arso:semanticId "0112//2///61360_7#CBA046#001" ;
+  rdfs:comment "Property SoftwareVersion (0..1, xs:string) — current version of the software used by the product." .
 
 arso:CountryOfOriginProperty rdf:type owl:Class ;
   rdfs:subClassOf aas:Property ;
-  arso:semanticId "0112/2///61987#ABP462#001" ;
-  rdfs:comment "Property CountryOfOrigin (xs:string) — DIN EN ISO 3166-1 alpha-2 country code. semanticId: 0112/2///61987#ABP462#001. Optional (0..1)." .
+  arso:semanticId "0112//2///61360_7#CBA034#001" ;
+  rdfs:comment "Property CountryOfOrigin (0..1, xs:string) — country where the product was manufactured." .
 
-arso:UniqueFacilityIdentifierProperty rdf:type owl:Class ;
+arso:FacilityIdProperty rdf:type owl:Class ;
   rdfs:subClassOf aas:Property ;
-  arso:semanticId "https://admin-shell.io/idta/nameplate/3/0/UniqueFacilityIdentifier" ;
-  rdfs:comment "Property UniqueFacilityIdentifier (xs:string) — unique string for identification of locations/buildings in the product's value chain. semanticId: https://admin-shell.io/idta/nameplate/3/0/UniqueFacilityIdentifier. New in v3.0. Optional (0..1)." .
+  arso:semanticId "https://admin-shell.io/idta/cds/facilityId/1/0" ;
+  rdfs:comment "Property FacilityId (0..1, xs:string) — unique string of characters for the identification of locations or buildings involved in a product’s value chain or used by actors involved in a product’s value chain." .
 
 arso:CompanyLogoFile rdf:type owl:Class ;
   rdfs:subClassOf aas:File ;
-  arso:semanticId "0112/2///61987#ABP463#001" ;
-  rdfs:comment "File CompanyLogo — graphic mark representing the company/organisation/product. semanticId: 0112/2///61987#ABP463#001. Optional (0..1)." .
-
-
-#################################################################
-# ELEMENT TYPES — Markings (SML in v3)
-#################################################################
+  arso:semanticId "0112//2///61360_7#CBA033#001" ;
+  rdfs:comment "File CompanyLogo (0..1) — graphical symbol used to represent a manufacturer, a company, an organisation or a product." .
 
 arso:MarkingsSML rdf:type owl:Class ;
   rdfs:subClassOf aas:SubmodelElementList ;
-  arso:semanticId "0112/2///61360_7#AAS006#001" ;
-  rdfs:comment "SML Markings — list of product markings (CE marking etc.). semanticId: 0112/2///61360_7#AAS006#001. Changed from SMC to SML in v3.0. Optional (0..1)." .
+  arso:semanticId "0112//2///61360_7#AAS006#001" ;
+  rdfs:comment "SML Markings (0..1) — collection of several markings relevant to the product." .
+
+
+#################################################################
+# ELEMENT TYPES — AddressInformation
+#################################################################
+
+arso:StreetNameMLP rdf:type owl:Class ;
+  rdfs:subClassOf aas:MultiLanguageProperty ;
+  arso:semanticId "0112//2///61360_7#CBA072#001" ;
+  rdfs:comment "MLP StreetName (0..1) — street name of the building where an organization is located." .
+
+arso:StreetNoProperty rdf:type owl:Class ;
+  rdfs:subClassOf aas:Property ;
+  arso:semanticId "0112//2///61360_7#CBA093#001" ;
+  rdfs:comment "Property StreetNo (0..1, xs:string) — identification number of an entrance to a building related to a domain defined by the street as issued by the local authorities." .
+
+arso:PostalCodeProperty rdf:type owl:Class ;
+  rdfs:subClassOf aas:Property ;
+  arso:semanticId "0112//2///61360_7#CBA073#001" ;
+  rdfs:comment "Property PostalCode (1, xs:string) — zip/postal code of the area in which an organization is located." .
+
+arso:CityNameMLP rdf:type owl:Class ;
+  rdfs:subClassOf aas:MultiLanguageProperty ;
+  arso:semanticId "0112//2///61360_7#CBA076#001" ;
+  rdfs:comment "MLP CityName (1) — city or town where the company or organization is located." .
+
+arso:CountryCodeProperty rdf:type owl:Class ;
+  rdfs:subClassOf aas:Property ;
+  arso:semanticId "0112//2///61360_7#CBA015#001" ;
+  rdfs:comment "Property CountryCode (1, xs:string) — two-letter country code (ISO 3166-1 alpha-2 code)." .
+
+
+#################################################################
+# ELEMENT TYPES — Markings
+#################################################################
 
 arso:MarkingSMC rdf:type owl:Class ;
   rdfs:subClassOf aas:SubmodelElementCollection ;
-  arso:semanticId "0112/2///61360_7#AAS009#001" ;
-  rdfs:comment "SMC Markings__00__ — single marking information entry within Markings SML. semanticId: 0112/2///61360_7#AAS009#001. Must contain MarkingName and MarkingFile." .
+  arso:semanticId "0112//2///61360_7#AAS009#001" ;
+  rdfs:comment "SMC Marking__00__ (1..*) — properties characterizing a marking or a certificate supplied or associated with a device or entity." .
 
-arso:MarkingNameProperty rdf:type owl:Class ;
+arso:TypeOfConformityRegulationProperty rdf:type owl:Class ;
   rdfs:subClassOf aas:Property ;
-  arso:semanticId "0112/2///61987#ABA231#009" ;
-  rdfs:comment "Property MarkingName (xs:string) — common name of the marking (preferably IRDI from IEC CDD or ECLASS). semanticId: 0112/2///61987#ABA231#009. Mandatory within MarkingSMC." .
+  arso:semanticId "0112//2///61360_7#CBA276#001" ;
+  rdfs:comment "Property TypeOfConformityRegulation (1, xs:string) — classification of a certificate or approval document according to the regulations against which the conformity of an entity is tested." .
 
-arso:MarkingFileFile rdf:type owl:Class ;
+arso:IdentifierOfCertificateProperty rdf:type owl:Class ;
+  rdfs:subClassOf aas:Property ;
+  arso:semanticId "0112//2///61360_7#CBA279#001" ;
+  rdfs:comment "Property IdentifierOfCertificate (0..1, xs:string) — alphanumeric character sequence identifying a certificate, approval, declaration or license." .
+
+arso:CertificateSupplementProperty rdf:type owl:Class ;
+  rdfs:subClassOf aas:Property ;
+  arso:semanticId "https://admin-shell.io/idta/cds/CertificateSupplement/1" ;
+  rdfs:comment "Property CertificateSupplement (0..1, xs:string) — running number or designation of a supplement/amendment issued to an existing certificate, approval, declaration or license." .
+
+arso:DateOfIssueProperty rdf:type owl:Class ;
+  rdfs:subClassOf aas:Property ;
+  arso:semanticId "0112//2///61360_7#CBA284#001" ;
+  rdfs:comment "Property DateOfIssue (0..1, xs:date) — date when a document was issued." .
+
+arso:EndOfValidityProperty rdf:type owl:Class ;
+  rdfs:subClassOf aas:Property ;
+  arso:semanticId "0112//2///61360_7#CBA286#001" ;
+  rdfs:comment "Property EndOfValidity (0..1, xs:date) — date when a document becomes invalid." .
+
+arso:MarkingFile rdf:type owl:Class ;
   rdfs:subClassOf aas:File ;
-  arso:semanticId "0112/2///61987#ABO100#002" ;
-  rdfs:comment "File MarkingFile — conformity symbol image of the marking. semanticId: 0112/2///61987#ABO100#002. Mandatory within MarkingSMC." .
+  arso:semanticId "0112//2///61360_7#CBA290#001" ;
+  rdfs:comment "File MarkingFile (1) — graphical symbol defined by and indicating conformance to a particular directive, standard or specification." .
 
-arso:DesignationOfCertOrApprovalProperty rdf:type owl:Class ;
-  rdfs:subClassOf aas:Property ;
-  arso:semanticId "0112/2///61987#ABH783#003" ;
-  rdfs:comment "Property DesignationOfCertificateOrApproval (xs:string) — certificate/approval identifier without spaces. semanticId: 0112/2///61987#ABH783#003. Optional (0..1)." .
-
-arso:IssueDateProperty rdf:type owl:Class ;
-  rdfs:subClassOf aas:Property ;
-  arso:semanticId "0112/2///61987#ABO097#001" ;
-  rdfs:comment "Property IssueDate (xs:date) — date the certificate was issued (CCYY-MM-DD). semanticId: 0112/2///61987#ABO097#001. Optional (0..1)." .
-
-arso:ExpiryDateProperty rdf:type owl:Class ;
-  rdfs:subClassOf aas:Property ;
-  arso:semanticId "0112/2///61987#ABH830#002" ;
-  rdfs:comment "Property ExpiryDate (xs:date) — date the certificate expires (CCYY-MM-DD). semanticId: 0112/2///61987#ABH830#002. Optional (0..1)." .
-
-arso:MarkingAdditionalTextProperty rdf:type owl:Class ;
-  rdfs:subClassOf aas:Property ;
-  arso:semanticId "0112/2///61987#ABB146#007" ;
-  rdfs:comment "Property MarkingAdditionalText (xs:string) — additional plain-text marking information (e.g. notified body ID). semanticId: 0112/2///61987#ABB146#007. Optional (0..*)." .
+arso:AdditionalMarkingTextMLP rdf:type owl:Class ;
+  rdfs:subClassOf aas:MultiLanguageProperty ;
+  arso:semanticId "0112//2///61360_7#CBA292#001" ;
+  rdfs:comment "MLP AdditionalMarkingText (0..1) — additional plain text on a name plate indicating conformance to a particular directive, standard or specification." .
 
 
 #################################################################
-# ELEMENT TYPES — AssetSpecificProperties
+# CONTAINMENT CONSTRAINTS — mandatory elements
 #################################################################
-
-arso:AssetSpecificPropertiesSMC rdf:type owl:Class ;
-  rdfs:subClassOf aas:SubmodelElementCollection ;
-  arso:semanticId "0173-1#02-ABI218#003/0173-1#01-AGZ672#004" ;
-  rdfs:comment "SMC AssetSpecificProperties — asset-specific nameplate properties not covered by the standard structure. semanticId: 0173-1#02-ABI218#003/0173-1#01-AGZ672#004. Optional (0..1)." .
-
-arso:GuidelineSpecificPropertiesSML rdf:type owl:Class ;
-  rdfs:subClassOf aas:SubmodelElementList ;
-  arso:semanticId "0173-1#02-ABI219#003/0173-1#01-AHD205#004" ;
-  rdfs:comment "SML GuidelineSpecificProperties — list of per-guideline property groups within AssetSpecificProperties. semanticId: 0173-1#02-ABI219#003/0173-1#01-AHD205#004. Optional (0..1)." .
-
-arso:GuidelineSpecificPropertiesSMC rdf:type owl:Class ;
-  rdfs:subClassOf aas:SubmodelElementCollection ;
-  arso:semanticId "0173-1#01-AHD205#004" ;
-  rdfs:comment "SMC GuidelineSpecificProperties__00__ — one set of properties for a specific guideline/regulation. semanticId: 0173-1#01-AHD205#004. Must contain GuidelineForConformityDeclaration." .
-
-arso:GuidelineForConformityDeclarationProperty rdf:type owl:Class ;
-  rdfs:subClassOf aas:Property ;
-  arso:semanticId "0173-1#02-AAO856#002" ;
-  rdfs:comment "Property GuidelineForConformityDeclaration (xs:string) — guideline/stipulation/legislation used for conformity determination. semanticId: 0173-1#02-AAO856#002. Mandatory within GuidelineSpecificPropertiesSMC." .
-
-
-#################################################################
-# CONTAINMENT CONSTRAINTS — Nameplate submodel mandatory elements
-#################################################################
-
-arso:DigitalNameplateSubmodel rdfs:subClassOf [
-  rdf:type owl:Restriction ;
-  owl:onProperty <https://admin-shell.io/aas/3/1/Submodel/submodelElements> ;
-  owl:someValuesFrom arso:URIOfTheProductProperty ] .
 
 arso:DigitalNameplateSubmodel rdfs:subClassOf [
   rdf:type owl:Restriction ;
@@ -261,107 +265,51 @@ arso:DigitalNameplateSubmodel rdfs:subClassOf [
 arso:DigitalNameplateSubmodel rdfs:subClassOf [
   rdf:type owl:Restriction ;
   owl:onProperty <https://admin-shell.io/aas/3/1/Submodel/submodelElements> ;
-  owl:someValuesFrom arso:ManufacturerProductDesignationMLP ] .
-
-arso:DigitalNameplateSubmodel rdfs:subClassOf [
-  rdf:type owl:Restriction ;
-  owl:onProperty <https://admin-shell.io/aas/3/1/Submodel/submodelElements> ;
   owl:someValuesFrom arso:AddressInformationSMC ] .
 
-arso:DigitalNameplateSubmodel rdfs:subClassOf [
+arso:AddressInformationSMC rdfs:subClassOf [
   rdf:type owl:Restriction ;
-  owl:onProperty <https://admin-shell.io/aas/3/1/Submodel/submodelElements> ;
-  owl:someValuesFrom arso:OrderCodeProperty ] .
+  owl:onProperty <https://admin-shell.io/aas/3/1/SubmodelElementCollection/value> ;
+  owl:someValuesFrom arso:PostalCodeProperty ] .
 
-# At most one AddressInformation
+arso:AddressInformationSMC rdfs:subClassOf [
+  rdf:type owl:Restriction ;
+  owl:onProperty <https://admin-shell.io/aas/3/1/SubmodelElementCollection/value> ;
+  owl:someValuesFrom arso:CityNameMLP ] .
+
+arso:AddressInformationSMC rdfs:subClassOf [
+  rdf:type owl:Restriction ;
+  owl:onProperty <https://admin-shell.io/aas/3/1/SubmodelElementCollection/value> ;
+  owl:someValuesFrom arso:CountryCodeProperty ] .
+
+arso:MarkingsSML rdfs:subClassOf [
+  rdf:type owl:Restriction ;
+  owl:onProperty <https://admin-shell.io/aas/3/1/SubmodelElementList/value> ;
+  owl:someValuesFrom arso:MarkingSMC ] .
+
+arso:MarkingSMC rdfs:subClassOf [
+  rdf:type owl:Restriction ;
+  owl:onProperty <https://admin-shell.io/aas/3/1/SubmodelElementCollection/value> ;
+  owl:someValuesFrom arso:TypeOfConformityRegulationProperty ] .
+
+arso:MarkingSMC rdfs:subClassOf [
+  rdf:type owl:Restriction ;
+  owl:onProperty <https://admin-shell.io/aas/3/1/SubmodelElementCollection/value> ;
+  owl:someValuesFrom arso:MarkingFile ] .
+
+
+#################################################################
+# CONTAINMENT CONSTRAINTS — at most one
+#################################################################
+
 arso:DigitalNameplateSubmodel rdfs:subClassOf [
   rdf:type owl:Restriction ;
   owl:onProperty <https://admin-shell.io/aas/3/1/Submodel/submodelElements> ;
   owl:maxQualifiedCardinality "1"^^xsd:nonNegativeInteger ;
   owl:onClass arso:AddressInformationSMC ] .
 
-# At most one Markings SML
 arso:DigitalNameplateSubmodel rdfs:subClassOf [
   rdf:type owl:Restriction ;
   owl:onProperty <https://admin-shell.io/aas/3/1/Submodel/submodelElements> ;
   owl:maxQualifiedCardinality "1"^^xsd:nonNegativeInteger ;
   owl:onClass arso:MarkingsSML ] .
-
-# At most one AssetSpecificProperties
-arso:DigitalNameplateSubmodel rdfs:subClassOf [
-  rdf:type owl:Restriction ;
-  owl:onProperty <https://admin-shell.io/aas/3/1/Submodel/submodelElements> ;
-  owl:maxQualifiedCardinality "1"^^xsd:nonNegativeInteger ;
-  owl:onClass arso:AssetSpecificPropertiesSMC ] .
-
-
-#################################################################
-# CONTAINMENT CONSTRAINTS — AddressInformation mandatory fields
-#################################################################
-
-arso:AddressInformationSMC rdfs:subClassOf [
-  rdf:type owl:Restriction ;
-  owl:onProperty <https://admin-shell.io/aas/3/1/SubmodelElementCollection/value> ;
-  owl:someValuesFrom arso:AddressStreetMLP ] .
-
-arso:AddressInformationSMC rdfs:subClassOf [
-  rdf:type owl:Restriction ;
-  owl:onProperty <https://admin-shell.io/aas/3/1/SubmodelElementCollection/value> ;
-  owl:someValuesFrom arso:AddressZipcodeMLP ] .
-
-arso:AddressInformationSMC rdfs:subClassOf [
-  rdf:type owl:Restriction ;
-  owl:onProperty <https://admin-shell.io/aas/3/1/SubmodelElementCollection/value> ;
-  owl:someValuesFrom arso:AddressCityTownMLP ] .
-
-arso:AddressInformationSMC rdfs:subClassOf [
-  rdf:type owl:Restriction ;
-  owl:onProperty <https://admin-shell.io/aas/3/1/SubmodelElementCollection/value> ;
-  owl:someValuesFrom arso:AddressNationalCodeMLP ] .
-
-
-#################################################################
-# CONTAINMENT CONSTRAINTS — Markings SML
-#################################################################
-
-# Markings SML must contain at least one MarkingSMC
-arso:MarkingsSML rdfs:subClassOf [
-  rdf:type owl:Restriction ;
-  owl:onProperty <https://admin-shell.io/aas/3/1/SubmodelElementList/value> ;
-  owl:someValuesFrom arso:MarkingSMC ] .
-
-# Each MarkingSMC must have MarkingName (mandatory)
-arso:MarkingSMC rdfs:subClassOf [
-  rdf:type owl:Restriction ;
-  owl:onProperty <https://admin-shell.io/aas/3/1/SubmodelElementCollection/value> ;
-  owl:someValuesFrom arso:MarkingNameProperty ] .
-
-# Each MarkingSMC must have MarkingFile (mandatory)
-arso:MarkingSMC rdfs:subClassOf [
-  rdf:type owl:Restriction ;
-  owl:onProperty <https://admin-shell.io/aas/3/1/SubmodelElementCollection/value> ;
-  owl:someValuesFrom arso:MarkingFileFile ] .
-
-
-#################################################################
-# CONTAINMENT CONSTRAINTS — AssetSpecificProperties
-#################################################################
-
-# GuidelineSpecificProperties SML is at most one within AssetSpecificProperties
-arso:AssetSpecificPropertiesSMC rdfs:subClassOf [
-  rdf:type owl:Restriction ;
-  owl:onProperty <https://admin-shell.io/aas/3/1/SubmodelElementCollection/value> ;
-  owl:maxQualifiedCardinality "1"^^xsd:nonNegativeInteger ;
-  owl:onClass arso:GuidelineSpecificPropertiesSML ] .
-
-# GuidelineSpecificProperties SML must contain at least one GuidelineSpecificPropertiesSMC
-arso:GuidelineSpecificPropertiesSML rdfs:subClassOf [
-  rdf:type owl:Restriction ;
-  owl:onProperty <https://admin-shell.io/aas/3/1/SubmodelElementList/value> ;
-  owl:someValuesFrom arso:GuidelineSpecificPropertiesSMC ] .
-
-# Each GuidelineSpecificPropertiesSMC must have GuidelineForConformityDeclaration (mandatory)
-arso:GuidelineSpecificPropertiesSMC rdfs:subClassOf [
-  rdf:type owl:Restriction ;
-  owl:onProperty <https://admin-shell.io/aas/3/1/SubmodelElementCollection/value> ;
-  owl:someValuesFrom arso:GuidelineForConformityDeclarationProperty ] .

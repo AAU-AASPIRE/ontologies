@@ -1,0 +1,55 @@
+# The process graphs of a ProcessStructures (AProSO 0.6; aas-model's execution model, section 17), beyond what its
+# elements' ids state (05, 55): every Process of Processes is a leaf (pprl:LeafProcess) with the capability its
+# RequiredCapability requires and its Join (pprl:joinsOn) where it states one, each structure in the submodel (a ProcessStructure
+# 3.0, one way to make the product) is a whole process that has every Process in it as a sub-process, and a guarded Precedes (an AnnotatedRelationshipElement) has a guard: its
+# annotation Outcome (the meaning of an outcome of first's capability) or Condition (a Guard of Guards). The structure is
+# flat: nothing is nested, so no process has sub-processes but the whole. Whole-process node: the structure's #it, a
+# css:Process with hasSubProcess to every leaf (the submodel's before D77, what the EntryNode was before D54).
+PREFIX pa:   <https://w3id.org/2025/pprl/aas#>
+PREFIX pprl: <https://w3id.org/2025/pprl#>
+PREFIX css:  <http://www.w3id.org/hsu-aut/css#>
+
+CONSTRUCT {
+  ?whole a css:Process ; pprl:hasSubProcess ?leaf .
+  ?leaf a pprl:LeafProcess ; css:requiresCapability ?capability ; pprl:joinsOn ?join .
+  ?guard a pprl:Guard ; pprl:guardFrom ?from ; pprl:guardTo ?to ;
+         pprl:whenOutcome ?outcome ; pprl:whenCondition ?condition .
+}
+WHERE {
+  {
+    ?submodel pa:semanticId <https://smartproductionlab.aau.dk/ProcessStructures/1/0/Submodel> ; pa:element ?structure .
+    ?structure pa:semanticId <https://smartproductionlab.aau.dk/ProcessStructure/3/0> ; pa:element ?processes .
+    ?processes pa:semanticId <https://smartproductionlab.aau.dk/ProcessStructure/Processes/1/0> ; pa:element ?node .
+    ?node pa:semanticId <https://smartproductionlab.aau.dk/ProcessStructure/Process/1/0> ; pprl:describes ?leaf .
+    BIND(IRI(CONCAT(STR(?structure), "#it")) AS ?whole)
+  }
+  UNION
+  {
+    ?node pa:semanticId <https://smartproductionlab.aau.dk/ProcessStructure/Process/1/0> ; pprl:describes ?leaf .
+    OPTIONAL {
+      ?node pa:element ?container .
+      ?container pa:element ?capabilityElement .
+      ?capabilityElement pprl:describes ?capability .
+      ?capability a pprl:RequiredCapability .
+    }
+    OPTIONAL {
+      ?node pa:element ?joinElement .
+      ?joinElement pa:semanticId <https://smartproductionlab.aau.dk/ProcessStructure/Process/Join/1/0> ; pa:value ?join .
+    }
+  }
+  UNION
+  {
+    ?edge pa:supplementalSemanticId pprl:directlyPrecedes ; pa:first ?a ; pa:second ?b ; pa:element ?annotation .
+    ?a pprl:describes ?from . ?b pprl:describes ?to .
+    ?annotation pa:supplementalSemanticId ?kind .
+    FILTER(?kind IN (pprl:whenOutcome, pprl:whenCondition))
+    BIND(IRI(CONCAT(STR(?edge), "#guard")) AS ?guard)
+    OPTIONAL {
+      ?edge pa:element ?o . ?o pa:supplementalSemanticId pprl:whenOutcome ; pa:refersTo ?outcome .
+    }
+    OPTIONAL {
+      ?edge pa:element ?c . ?c pa:supplementalSemanticId pprl:whenCondition ; pa:refersTo ?conditionElement .
+      BIND(IRI(CONCAT(STR(?conditionElement), "#it")) AS ?condition)
+    }
+  }
+}
