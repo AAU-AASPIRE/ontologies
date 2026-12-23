@@ -18,6 +18,8 @@
 #   ├─ Processes [SMC, 1] — one Process SMC per process (supplemental semantic id css:Process):
 #   │    ├─ RequiredCapability [SMC CapabilityContainer (02020, role Required), 0..1]
 #   │    ├─ Binding [SMC, 0..1] — Resource (the role that runs it, pprl:executedByRole), Subjects, Inputs
+#   │    ├─ Join [Property xs:string, 0..1] — what it needs of the edges into it (pprl:joinsOn): Any, one that is true
+#   │    │    (also where there is no Join), or All
 #   │    └─ Refines [ReferenceElement, 0..1] — the process of the product's Bill of Process this one
 #   │         realises (pprl:refines); steps added for the line (transport, occupy, release) have none
 #   ├─ Precedes [SMC, 1] — the edges, first ends before second starts (pprl:directlyPrecedes);
@@ -38,9 +40,9 @@
 # Repeat/Until/Count, OnlyIf, the Leaf annotation of an outcome guard and ProcessType. They return later as
 # groups. What the order means for an executor (when a process runs or is skipped, dead-path elimination) is
 # aas-model's execution model, section 17. Validation codes (17.8): graph.leaf, graph.precedes, graph.cycle,
-# graph.guard, graph.guard-outcome, graph.guard-condition, graph.binding, graph.version.
+# graph.guard, graph.guard-outcome, graph.guard-condition, graph.binding, graph.version, graph.join.
 # 0.2 (7 Dec 2026): guards, Until, Alternatives (D41 to D45). 0.3 (11 Dec 2026): Claim removed; occupying and
-# releasing are processes like any other (17.4). 0.4: ProcessStructure 2.0, flat (D54).
+# releasing are processes like any other (17.4). 0.4: ProcessStructure 2.0, flat (D54). 0.5 (23 Dec 2026): Join.
 
 <https://w3id.org/2025/aproso/modules/process-structure>
   rdf:type owl:Ontology ;
@@ -72,7 +74,7 @@ aproso:ProcessesSMC rdf:type owl:Class ;
 
 aproso:GraphProcessSMC rdf:type owl:Class ;
   rdfs:subClassOf aas:SubmodelElementCollection ;
-  rdfs:comment "SMC Process (css:Process) — a leaf process: requires one capability (RequiredCapability), run by a role (Binding), realises a step of the product's Bill of Process where it has one (Refines)." .
+  rdfs:comment "SMC Process (css:Process) — a leaf process: requires one capability (RequiredCapability), run by a role (Binding), may say what it needs of the edges into it (Join), realises a step of the product's Bill of Process where it has one (Refines)." .
 
 aproso:NodeRequiredCapabilitySMC rdf:type owl:Class ;
   rdfs:subClassOf arso:CapabilityContainerSMC ;
@@ -81,6 +83,10 @@ aproso:NodeRequiredCapabilitySMC rdf:type owl:Class ;
 aproso:ProcessBindingSMC rdf:type owl:Class ;
   rdfs:subClassOf aas:SubmodelElementCollection ;
   rdfs:comment "SMC Binding — Resource (the role whose instance runs the process, pprl:executedByRole), Subjects (what the capability's run-time subjects are bound to), Inputs (what the SkillInvocation's inputs are handed)." .
+
+aproso:ProcessJoinProperty rdf:type owl:Class ;
+  rdfs:subClassOf aas:Property ;
+  rdfs:comment "Property Join (pprl:joinsOn) — Any: the process runs if one of the edges into it is true, also where it has no Join; All: only if every one is. Stated where the outcomes before the process leave open how many are (graph.join)." .
 
 aproso:RefinesRef rdf:type owl:Class ;
   rdfs:subClassOf aas:ReferenceElement ;
@@ -127,4 +133,5 @@ aproso:ProcessStructureSubmodel rdfs:subClassOf
 aproso:GraphProcessSMC rdfs:subClassOf
   [ rdf:type owl:Restriction ; owl:onProperty <https://admin-shell.io/aas/3/1/SubmodelElementCollection/value> ; owl:maxQualifiedCardinality "1"^^xsd:nonNegativeInteger ; owl:onClass aproso:NodeRequiredCapabilitySMC ],
   [ rdf:type owl:Restriction ; owl:onProperty <https://admin-shell.io/aas/3/1/SubmodelElementCollection/value> ; owl:maxQualifiedCardinality "1"^^xsd:nonNegativeInteger ; owl:onClass aproso:ProcessBindingSMC ],
+  [ rdf:type owl:Restriction ; owl:onProperty <https://admin-shell.io/aas/3/1/SubmodelElementCollection/value> ; owl:maxQualifiedCardinality "1"^^xsd:nonNegativeInteger ; owl:onClass aproso:ProcessJoinProperty ],
   [ rdf:type owl:Restriction ; owl:onProperty <https://admin-shell.io/aas/3/1/SubmodelElementCollection/value> ; owl:maxQualifiedCardinality "1"^^xsd:nonNegativeInteger ; owl:onClass aproso:RefinesRef ] .

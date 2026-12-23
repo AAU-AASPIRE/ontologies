@@ -136,6 +136,14 @@ pprl:GuardOutcomeOfEveryCandidateShape a sh:NodeShape ;
         FILTER NOT EXISTS { ?offered pprl:hasOutcome ?outcome . }
       }""" ] .
 
+# A process joins on Any or All, and one of them (graph.join). That a process has to state one, where the outcomes before
+# it leave open how many of its orders are true, takes running the graph with every outcome: modplan and bt-controller
+# check it, no shape does.
+pprl:JoinShape a sh:NodeShape ;
+  sh:targetSubjectsOf pprl:joinsOn ;
+  sh:property [ sh:path pprl:joinsOn ; sh:maxCount 1 ; sh:in ( "Any" "All" ) ;
+                sh:message "A process joins on Any or All." ] .
+
 # Every leaf runs on a role, exactly one, of the submodel's Roles (D53, graph.binding); a Bill of Process step (refined by
 # a leaf of the map) is not a leaf here.
 pprl:LeafHasRoleShape a sh:NodeShape ;

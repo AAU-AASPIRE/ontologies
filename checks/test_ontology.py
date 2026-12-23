@@ -131,6 +131,8 @@ def test_the_process_graph_example_satisfies_the_rules():
     ((G.EmptyRole, RDF.type, PPRL.ResourceRole), "Type or the instances"),
     # a role distinct from itself
     ((G.ShuttleRole, PPRL.distinctFrom, G.ShuttleRole), "distinct from itself"),
+    # joined on neither Any nor All
+    ((G.ReleaseShuttle, PPRL.joinsOn, rdflib.Literal("Some")), "joins on Any or All"),
 ])
 def test_process_graph_violations_are_found(change, message):
     g = graph(GRAPH)
@@ -140,6 +142,30 @@ def test_process_graph_violations_are_found(change, message):
         g.add(change)
     ok, text = validate(g)
     assert not ok and message in text, text
+
+
+def test_a_process_states_one_join_any_or_all():
+    g = graph(GRAPH)
+    g.add((G.ReleaseShuttle, PPRL.joinsOn, rdflib.Literal("Any")))
+    g.add((G.Filling, PPRL.joinsOn, rdflib.Literal("All")))
+    ok, text = validate(g)
+    assert ok, text
+    g.add((G.Filling, PPRL.joinsOn, rdflib.Literal("Any")))
+    ok, text = validate(g)
+    assert not ok and "joins on Any or All" in text, text
+
+
+def test_the_projection_reads_a_processs_join():
+    """60-process-graph.rq on two Process elements as modreg writes them (projection.ttl), one with a Join."""
+    g = rdflib.Graph().parse(format="turtle", data="""
+      @prefix pa: <https://w3id.org/2025/pprl/aas#> . @prefix pprl: <https://w3id.org/2025/pprl#> . @prefix e: <urn:p/> .
+      e:Unload pa:semanticId <https://smartproductionlab.aau.dk/ProcessStructure/Process/1/0> ; pprl:describes e:unload ; pa:element e:Join .
+      e:Join pa:semanticId <https://smartproductionlab.aau.dk/ProcessStructure/Process/Join/1/0> ; pa:value "All" .
+      e:Reject pa:semanticId <https://smartproductionlab.aau.dk/ProcessStructure/Process/1/0> ; pprl:describes e:reject .""")
+    made = g.query((ROOT / "PPRL" / "projection" / "60-process-graph.rq").read_text(encoding="utf-8")).graph
+    e = Namespace("urn:p/")
+    assert set(made.subject_objects(PPRL.joinsOn)) == {(e.unload, rdflib.Literal("All"))}
+    assert set(made.subjects(RDF.type, PPRL.LeafProcess)) == {e.unload, e.reject}
 
 
 def test_a_leaf_without_a_role_is_found():

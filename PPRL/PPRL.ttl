@@ -15,7 +15,7 @@
 
 <https://w3id.org/2025/pprl>
   rdf:type owl:Ontology ;
-  owl:versionIRI <https://w3id.org/2025/pprl/0.5.0> ;
+  owl:versionIRI <https://w3id.org/2025/pprl/0.6.0> ;
   owl:imports <http://www.w3id.org/hsu-aut/css> ;
   owl:imports <https://w3id.org/2025/apso> ;
   owl:imports <https://w3id.org/2025/arso> ;
@@ -26,7 +26,7 @@
   drops claim scopes: occupying and releasing are leaves like any other; v0.5 of 14 Dec binds leaves to roles:
   a ResourceRole is a resource a process needs, by type, and every leaf naming it runs on the one instance that fills
   it, executedByRole, roleType, restrictedTo, distinctFrom; executedOnResourceOf is retired and candidateResource
-  only derived).
+  only derived; v0.6 of 23 Dec says what a process needs of the orders into it: joinsOn, Any or All).
 
   APSO, ARSO and AProSO each describe the structure of one kind of AAS and can be
   checked on their own. This ontology holds what lies between them, on top of the CSS
@@ -316,8 +316,9 @@ pprl:ProductProperty rdf:type owl:Class ;
 # 2f. THE PROCESS GRAPH: guards, loops, alternatives (v0.3; v0.4 without claims)
 #################################################################
 # What a process map means for an executor is aas-model's execution model, section 17 (plan D41,
-# D42, D44, D45): a node runs when every incoming order is decided and one is true, else it is skipped and its
-# outgoing orders are false (dead-path elimination). Here are the relations the shapes check.
+# D42, D44, D45): once every incoming order is decided, a node runs if one is true (or, where it joins on All, if every
+# one is), else it is skipped and its outgoing orders are false (dead-path elimination). Here are the relations the
+# shapes check.
 
 pprl:Guard rdf:type owl:Class ;
   rdfs:comment "A guard on an order between two processes (AProSO's guarded Precedes): the second runs only if the guard held once the first had ended. Either an outcome of the first's capability (whenOutcome) or a condition (whenCondition). The order itself is also a pprl:directlyPrecedes." .
@@ -341,6 +342,10 @@ pprl:outcomeOf rdf:type owl:ObjectProperty , owl:FunctionalProperty ;
 pprl:whenCondition rdf:type owl:ObjectProperty ;
   rdfs:domain pprl:Guard ;
   rdfs:comment "The condition a condition guard names (the AAS element holding its ConditionSet, AProSO's Guard)." .
+
+pprl:joinsOn rdf:type owl:DatatypeProperty , owl:FunctionalProperty ;
+  rdfs:domain pprl:LeafProcess ; rdfs:range xsd:string ;
+  rdfs:comment "What a process needs of the orders into it once they are decided: \"Any\", one that is true, or \"All\", every one true (AProSO's Join; execution model 17.2). None stated: Any. It says whether the process runs or is skipped, never when: it waits for every order into it either way." .
 
 pprl:hasOutcome rdf:type owl:ObjectProperty ;
   rdfs:domain pprl:OfferedCapability ;
