@@ -37,7 +37,7 @@ ex:ReqVolume a css:Property ; rdfs:label "Volume = 1.0 mL" ; pprl:takesValueFrom
 ex:ReqStoppering a pprl:RequiredCapability ; rdfs:label "Stoppering (required)" .
 
 #################################################################
-# Process map for the line (Process AAS: ProcessStructure 2.0, flat: ex:Produce is the submodel itself, the whole
+# Process map for the line (Process AAS: ProcessStructures, one flat ProcessStructure: ex:Produce is that structure itself, the whole
 # process that has every Process of Processes as a sub-process)
 #################################################################
 

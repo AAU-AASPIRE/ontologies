@@ -1,4 +1,4 @@
-# The roles and the bindings of a ProcessStructure (aas-model's execution model, 17.5; D53). The submodel's Roles hold one
+# The roles and the bindings of a ProcessStructure (aas-model's execution model, 17.5; D53). The structure's Roles hold one
 # Role per resource the process needs: a pprl:ResourceRole (05-concepts, from its supplemental semantic id), with its
 # Type (pprl:roleType), Only (pprl:restrictedTo) and DistinctFrom (pprl:distinctFrom), which the generic rule 55-relations
 # reads from the ids on those elements. A process's Binding names its role in Resource (pprl:executedByRole): the Binding is

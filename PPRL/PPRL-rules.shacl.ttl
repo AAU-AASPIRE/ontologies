@@ -144,7 +144,7 @@ pprl:JoinShape a sh:NodeShape ;
   sh:property [ sh:path pprl:joinsOn ; sh:maxCount 1 ; sh:in ( "Any" "All" ) ;
                 sh:message "A process joins on Any or All." ] .
 
-# Every leaf runs on a role, exactly one, of the submodel's Roles (D53, graph.binding); a Bill of Process step (refined by
+# Every leaf runs on a role, exactly one, of its structure's Roles (D53, graph.binding); a Bill of Process step (refined by
 # a leaf of the map) is not a leaf here.
 pprl:LeafHasRoleShape a sh:NodeShape ;
   sh:targetClass pprl:LeafProcess ;

@@ -4,7 +4,7 @@
 @prefix css:  <http://www.w3id.org/hsu-aut/css#> .
 @prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
 
-# Worked example of the process graph at the CSS level (PPRL 0.4, ProcessStructure 2.0): the filling slice of aas-model's
+# Worked example of the process graph at the CSS level (PPRL 0.4, ProcessStructure 3.0): the filling slice of aas-model's
 # execution model, section 17.7, as the projection of its Process AAS and the resources' AASs would
 # create it. One vial: occupy a shuttle (open: either shuttle), move to the filling module (occupied
 # beside the move, released after Filling), then by Filling's outcome to unloading or to rejection
@@ -13,7 +13,7 @@
 # checks/test_ontology.py.
 
 #################################################################
-# Process map (Process AAS: ProcessStructure 2.0, flat: ex:FillAVial is the submodel itself, the whole process that
+# Process map (Process AAS: ProcessStructures, one flat ProcessStructure: ex:FillAVial is that structure itself, the whole process that
 # has every Process of Processes as a sub-process)
 #################################################################
 

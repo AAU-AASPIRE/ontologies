@@ -1,10 +1,10 @@
-# The process graph of a ProcessStructure 2.0 (AProSO 0.5; aas-model's execution model, section 17), beyond what its
+# The process graphs of a ProcessStructures (AProSO 0.6; aas-model's execution model, section 17), beyond what its
 # elements' ids state (05, 55): every Process of Processes is a leaf (pprl:LeafProcess) with the capability its
-# RequiredCapability requires and its Join (pprl:joinsOn) where it states one, the submodel itself is the whole process
-# that has every Process as a sub-process, and a guarded Precedes (an AnnotatedRelationshipElement) has a guard: its
+# RequiredCapability requires and its Join (pprl:joinsOn) where it states one, each structure in the submodel (a ProcessStructure
+# 3.0, one way to make the product) is a whole process that has every Process in it as a sub-process, and a guarded Precedes (an AnnotatedRelationshipElement) has a guard: its
 # annotation Outcome (the meaning of an outcome of first's capability) or Condition (a Guard of Guards). The structure is
-# flat: nothing is nested, so no process has sub-processes but the whole. Whole-process node: the submodel's #it, a css:Process with hasSubProcess to every leaf
-# (what the EntryNode was before D54).
+# flat: nothing is nested, so no process has sub-processes but the whole. Whole-process node: the structure's #it, a
+# css:Process with hasSubProcess to every leaf (the submodel's before D77, what the EntryNode was before D54).
 PREFIX pa:   <https://w3id.org/2025/pprl/aas#>
 PREFIX pprl: <https://w3id.org/2025/pprl#>
 PREFIX css:  <http://www.w3id.org/hsu-aut/css#>
@@ -17,10 +17,11 @@ CONSTRUCT {
 }
 WHERE {
   {
-    ?submodel pa:semanticId <https://smartproductionlab.aau.dk/ProcessStructure/2/0/Submodel> ; pa:element ?processes .
+    ?submodel pa:semanticId <https://smartproductionlab.aau.dk/ProcessStructures/1/0/Submodel> ; pa:element ?structure .
+    ?structure pa:semanticId <https://smartproductionlab.aau.dk/ProcessStructure/3/0> ; pa:element ?processes .
     ?processes pa:semanticId <https://smartproductionlab.aau.dk/ProcessStructure/Processes/1/0> ; pa:element ?node .
     ?node pa:semanticId <https://smartproductionlab.aau.dk/ProcessStructure/Process/1/0> ; pprl:describes ?leaf .
-    BIND(IRI(CONCAT(STR(?submodel), "#it")) AS ?whole)
+    BIND(IRI(CONCAT(STR(?structure), "#it")) AS ?whole)
   }
   UNION
   {

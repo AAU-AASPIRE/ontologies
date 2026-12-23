@@ -9,9 +9,12 @@
 #################################################################
 # SMT STRUCTURE OVERVIEW
 #################################################################
-# ProcessStructure 2.0 (Submodel) — the process graph of one product on one line, flat: roles, processes,
+# ProcessStructures 1.0 (Submodel) — the ways one product can be made on one line, one ProcessStructure SMC each,
+# under its own name (Main where there is one); semanticId https://smartproductionlab.aau.dk/ProcessStructures/1/0/Submodel.
+#
+# ProcessStructure 3.0 (SMC, 1..*) — one of them: a process graph, flat: roles, processes,
 # the order between them, and the guards on it. It is no longer an IDTA 02011 Hierarchical Structures
-# submodel (no Entity nodes, nothing nested); semanticId https://smartproductionlab.aau.dk/ProcessStructure/2/0/Submodel.
+# submodel (no Entity nodes, nothing nested); semanticId https://smartproductionlab.aau.dk/ProcessStructure/3/0.
 #
 #   ├─ Roles [SMC, 0..1] — the resources the process needs, one Role each (by the type its instances are
 #   │    derived from, or the instances it is restricted to; execution model 17.5, D53)
@@ -33,8 +36,9 @@
 #   └─ Guards [SMC, 0..1] — Guard SMCs, each a ConditionSet of the execution model (aas-model
 #        docs/execution-model.md, sections 5 and 17), evaluated on the state store once first has ended
 #
-# A process is referred to as [Submodel, SMC Processes, SMC <name>], a role as [Submodel, SMC Roles,
-# SMC <role>], a guard as [Submodel, SMC Guards, SMC <guard>]. Every leaf requires one capability.
+# A process is referred to as [Submodel, SMC <structure>, SMC Processes, SMC <name>], a role as [Submodel,
+# SMC <structure>, SMC Roles, SMC <role>], a guard as [Submodel, SMC <structure>, SMC Guards, SMC <guard>], always of the
+# same structure. Every leaf requires one capability.
 #
 # Gone since 2.0 (D54): EntryNode and Node entities, nesting (hasSubProcess), Composition (Alternatives),
 # Repeat/Until/Count, OnlyIf, the Leaf annotation of an outcome guard and ProcessType. They return later as
@@ -43,22 +47,28 @@
 # graph.guard, graph.guard-outcome, graph.guard-condition, graph.binding, graph.version, graph.join.
 # 0.2 (7 Dec 2026): guards, Until, Alternatives (D41 to D45). 0.3 (11 Dec 2026): Claim removed; occupying and
 # releasing are processes like any other (17.4). 0.4: ProcessStructure 2.0, flat (D54). 0.5 (23 Dec 2026): Join.
+# 0.6 (23 Dec 2026): ProcessStructures, one ProcessStructure (3.0, now a collection) per way to make the product (D77).
 
 <https://w3id.org/2025/aproso/modules/process-structure>
   rdf:type owl:Ontology ;
   owl:imports <https://admin-shell.io/aas/3/1/> ;
   owl:imports <https://w3id.org/2025/arso/modules/capabilities> ;
-  rdfs:comment """AProSO module: ProcessStructure 2.0, the flat process graph of a Process AAS (roles,
+  rdfs:comment """AProSO module: ProcessStructures 1.0, the flat process graphs of a Process AAS, one per way to make the product (roles,
   processes, the order between them, guards). Not an extension of IDTA 02011 Hierarchical Structures.""" .
 
 #################################################################
 # SUBMODEL AND ELEMENT TYPES
 #################################################################
 
-aproso:ProcessStructureSubmodel rdf:type owl:Class ;
+aproso:ProcessStructuresSubmodel rdf:type owl:Class ;
   rdfs:subClassOf aas:Submodel ;
-  rdfs:label "ProcessStructure Submodel" ;
-  rdfs:comment "The process graph, version 2.0: Roles, Processes, Precedes and Guards; flat." .
+  rdfs:label "ProcessStructures Submodel" ;
+  rdfs:comment "The ways the product can be made on the line, version 1.0: one ProcessStructure SMC each. Which one a unit takes is not stated in the Process AAS." .
+
+aproso:ProcessStructureSMC rdf:type owl:Class ;
+  rdfs:subClassOf aas:SubmodelElementCollection ;
+  rdfs:label "ProcessStructure SMC" ;
+  rdfs:comment "SMC ProcessStructure, version 3.0, under a name of its own: a process graph a unit may go through: Roles, Processes, Precedes and Guards; flat." .
 
 aproso:RolesSMC rdf:type owl:Class ;
   rdfs:subClassOf aas:SubmodelElementCollection ;
@@ -124,11 +134,14 @@ aproso:GuardSMC rdf:type owl:Class ;
 # CONTAINMENT CONSTRAINTS
 #################################################################
 
-aproso:ProcessStructureSubmodel rdfs:subClassOf
-  [ rdf:type owl:Restriction ; owl:onProperty <https://admin-shell.io/aas/3/1/Submodel/submodelElements> ; owl:maxQualifiedCardinality "1"^^xsd:nonNegativeInteger ; owl:onClass aproso:RolesSMC ],
-  [ rdf:type owl:Restriction ; owl:onProperty <https://admin-shell.io/aas/3/1/Submodel/submodelElements> ; owl:qualifiedCardinality "1"^^xsd:nonNegativeInteger ; owl:onClass aproso:ProcessesSMC ],
-  [ rdf:type owl:Restriction ; owl:onProperty <https://admin-shell.io/aas/3/1/Submodel/submodelElements> ; owl:qualifiedCardinality "1"^^xsd:nonNegativeInteger ; owl:onClass aproso:PrecedesSetSMC ],
-  [ rdf:type owl:Restriction ; owl:onProperty <https://admin-shell.io/aas/3/1/Submodel/submodelElements> ; owl:maxQualifiedCardinality "1"^^xsd:nonNegativeInteger ; owl:onClass aproso:GuardsSMC ] .
+aproso:ProcessStructuresSubmodel rdfs:subClassOf
+  [ rdf:type owl:Restriction ; owl:onProperty <https://admin-shell.io/aas/3/1/Submodel/submodelElements> ; owl:minQualifiedCardinality "1"^^xsd:nonNegativeInteger ; owl:onClass aproso:ProcessStructureSMC ] .
+
+aproso:ProcessStructureSMC rdfs:subClassOf
+  [ rdf:type owl:Restriction ; owl:onProperty <https://admin-shell.io/aas/3/1/SubmodelElementCollection/value> ; owl:maxQualifiedCardinality "1"^^xsd:nonNegativeInteger ; owl:onClass aproso:RolesSMC ],
+  [ rdf:type owl:Restriction ; owl:onProperty <https://admin-shell.io/aas/3/1/SubmodelElementCollection/value> ; owl:qualifiedCardinality "1"^^xsd:nonNegativeInteger ; owl:onClass aproso:ProcessesSMC ],
+  [ rdf:type owl:Restriction ; owl:onProperty <https://admin-shell.io/aas/3/1/SubmodelElementCollection/value> ; owl:qualifiedCardinality "1"^^xsd:nonNegativeInteger ; owl:onClass aproso:PrecedesSetSMC ],
+  [ rdf:type owl:Restriction ; owl:onProperty <https://admin-shell.io/aas/3/1/SubmodelElementCollection/value> ; owl:maxQualifiedCardinality "1"^^xsd:nonNegativeInteger ; owl:onClass aproso:GuardsSMC ] .
 
 aproso:GraphProcessSMC rdfs:subClassOf
   [ rdf:type owl:Restriction ; owl:onProperty <https://admin-shell.io/aas/3/1/SubmodelElementCollection/value> ; owl:maxQualifiedCardinality "1"^^xsd:nonNegativeInteger ; owl:onClass aproso:NodeRequiredCapabilitySMC ],

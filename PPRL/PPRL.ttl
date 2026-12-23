@@ -121,7 +121,7 @@ pprl:hasSubProcess rdf:type owl:ObjectProperty ;
   rdfs:domain css:Process ;
   rdfs:range css:Process ;
   owl:inverseOf pprl:subProcessOf ;
-  rdfs:comment "Direct decomposition (CSS: 'a process can be decomposed into sub-processes'). From APSO subProcesses. A ProcessStructure 2.0 (flat, D54) is projected as the whole process that has every Process as a sub-process; nothing in it is nested deeper." .
+  rdfs:comment "Direct decomposition (CSS: 'a process can be decomposed into sub-processes'). From APSO subProcesses. A ProcessStructure (3.0, flat; one of a Process AAS's ProcessStructures) is projected as a whole process that has every Process in it as a sub-process; nothing in it is nested deeper." .
 
 pprl:subProcessOf rdf:type owl:ObjectProperty ;
   rdfs:domain css:Process ;
