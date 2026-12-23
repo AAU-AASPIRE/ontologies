@@ -188,6 +188,10 @@
 # lab:MaintenanceMode, lab:ManualMode), observed from the device; a
 # carrier's lab:Occupancy is what keeps it empty for production.
 #
+# 0.35 (23 Dec): lab:comparedAs, how what a product requires of a property is
+# compared with what a resource states of it (plan D76): a Setting, a
+# Guarantee, a Characteristic; a Result and a Material are not compared.
+#
 # 0.34 (23 Dec): main merged: lab:Feeding, lab:StopperLoaded and lab:ApproachPosition
 # (the stoppering arm, the robots), the two states with their cardinality
 # 0.33 (22 Dec): lab:ServicePoint, where a person puts a carrier on
@@ -220,7 +224,7 @@
 
 <https://smartproductionlab.aau.dk/semantics>
   rdf:type owl:Ontology ;
-  owl:versionInfo "0.34" ;
+  owl:versionInfo "0.35" ;
   owl:imports <http://www.w3id.org/hsu-aut/css> ;
   owl:imports <https://w3id.org/2025/pprl> ;
   owl:imports <http://www.w3id.org/hsu-aut/VDI2860> ;
@@ -238,6 +242,9 @@ lab:cardinality rdf:type owl:AnnotationProperty ;
 
 lab:derived rdf:type owl:AnnotationProperty ;
   rdfs:comment "Of a state property: true where queries compute it from other state; it is never stored, and an effect on it is what the next observation should confirm (0.11)." .
+
+lab:comparedAs rdf:type owl:AnnotationProperty ;
+  rdfs:comment "Of a property a product can require: how it is compared with what a resource states. Setting: chosen per job, so what is required lies within what is offered (a fill volume). Guarantee: what the resource achieves, so what is offered lies within what is required (a fill error). Characteristic: equal to the offered value, or one of the offered values (a container type). Result: what a finished product is checked against, and Material: a fact of what is processed; neither is asked of a resource (0.35)." .
 
 lab:placeTolerance rdf:type owl:AnnotationProperty ;
   rdfs:comment "Of a kind of place: the distance in mm within which a carrier's position is at a place of that kind (0.11)." .
@@ -429,12 +436,12 @@ lab:Packing rdf:type owl:Class ; rdfs:subClassOf css:Capability , lab:ProcessCap
 #################################################################
 
 lab:ContainerType rdf:type owl:Class ; rdfs:subClassOf css:Property ;
-  rdfs:label "Container type" ; lab:valueType "string" ;
+  rdfs:label "Container type" ; lab:valueType "string" ; lab:comparedAs "Characteristic" ;
   rdfs:comment "The kind of primary container: vial, syringe or cartridge." ;
   lab:characterizes lab:Loading , lab:Filling , lab:Stoppering , lab:Capping , lab:Inspection , lab:Unloading .
 
 lab:GraspDiameter rdf:type owl:Class ; rdfs:subClassOf css:Property ;
-  rdfs:label "Grasp diameter" ; lab:valueType "number" ; lab:unit "mm" ;
+  rdfs:label "Grasp diameter" ; lab:valueType "number" ; lab:comparedAs "Setting" ; lab:unit "mm" ;
   rdfs:comment "Outer diameter of the container where it is held." ;
   lab:characterizes lab:Loading , lab:Filling , lab:Stoppering , lab:Capping , lab:Inspection , lab:Unloading .
 
@@ -454,22 +461,22 @@ lab:TargetRz rdf:type owl:Class ; rdfs:subClassOf css:Property ;
   lab:characterizes lab:Transporting .
 
 lab:FillVolume rdf:type owl:Class ; rdfs:subClassOf css:Property ;
-  rdfs:label "Fill volume" ; lab:valueType "number" ; lab:unit "mL" ;
+  rdfs:label "Fill volume" ; lab:valueType "number" ; lab:comparedAs "Setting" ; lab:unit "mL" ;
   rdfs:comment "Volume of liquid filled into one container in one filling." ;
   lab:characterizes lab:Filling .
 
 lab:AbsoluteFillError rdf:type owl:Class ; rdfs:subClassOf css:Property ;
-  rdfs:label "Absolute fill error" ; lab:valueType "number" ; lab:unit "mL" ;
+  rdfs:label "Absolute fill error" ; lab:valueType "number" ; lab:comparedAs "Guarantee" ; lab:unit "mL" ;
   rdfs:comment "Largest deviation of the filled volume from the fill volume." ;
   lab:characterizes lab:Filling .
 
 lab:StopperDiameter rdf:type owl:Class ; rdfs:subClassOf css:Property ;
-  rdfs:label "Stopper diameter" ; lab:valueType "number" ; lab:unit "mm" ;
+  rdfs:label "Stopper diameter" ; lab:valueType "number" ; lab:comparedAs "Setting" ; lab:unit "mm" ;
   rdfs:comment "Diameter of the stopper that is placed." ;
   lab:characterizes lab:Stoppering .
 
 lab:CapDiameter rdf:type owl:Class ; rdfs:subClassOf css:Property ;
-  rdfs:label "Cap diameter" ; lab:valueType "number" ; lab:unit "mm" ;
+  rdfs:label "Cap diameter" ; lab:valueType "number" ; lab:comparedAs "Setting" ; lab:unit "mm" ;
   rdfs:comment "Diameter of the cap that is put on." ;
   lab:characterizes lab:Capping .
 
@@ -584,7 +591,7 @@ lab:Tared rdf:type owl:Class ; rdfs:subClassOf css:Property ;
   lab:characterizes lab:Weighing , lab:Taring .
 
 lab:FillWeight rdf:type owl:Class ; rdfs:subClassOf css:Property ;
-  rdfs:label "Fill weight" ; lab:valueType "number" ; lab:unit "g" ;
+  rdfs:label "Fill weight" ; lab:valueType "number" ; lab:comparedAs "Result" ; lab:unit "g" ;
   rdfs:comment "The weight of the container after filling, for the batch record: a result of filling." ;
   lab:characterizes lab:Filling ;
   pprl:knownWhen [ pprl:onProperty lab:Weighed ; pprl:expression "= true" ] .
@@ -612,7 +619,7 @@ lab:RimHeight rdf:type owl:Class ; rdfs:subClassOf css:Property , pprl:ProductPr
   lab:characterizes lab:Filling , lab:Dosing .
 
 lab:Density rdf:type owl:Class ; rdfs:subClassOf css:Property , pprl:ProductProperty ;
-  rdfs:label "Density" ; lab:valueType "number" ; lab:unit "g/mL" ;
+  rdfs:label "Density" ; lab:valueType "number" ; lab:comparedAs "Material" ; lab:unit "g/mL" ;
   rdfs:comment "Density of the liquid product: what a fill weighs per volume, so a weighed fill gives the content's volume (0.17)." ;
   lab:characterizes lab:Filling , lab:Weighing .
 
@@ -677,7 +684,7 @@ lab:Failed rdf:type owl:NamedIndividual ; rdfs:label "Failed" ;
   rdfs:comment "The inspection found the container defective (0.20)." .
 
 lab:InspectionMethod rdf:type owl:Class ; rdfs:subClassOf css:Property ;
-  rdfs:label "Inspection method" ; lab:valueType "string" ;
+  rdfs:label "Inspection method" ; lab:valueType "string" ; lab:comparedAs "Characteristic" ;
   rdfs:comment "How the container is inspected, e.g. vision." ;
   lab:characterizes lab:Inspection .
 

@@ -101,6 +101,16 @@ def test_shapes_target_kinds_and_require_the_vocabularys_meanings(types):
             assert (meaning, RDFS.subClassOf, CSS.Property) not in vocabulary, f"{meaning} is a property, not a point"
 
 
+def test_how_a_property_is_compared_is_one_of_the_known_ways():
+    """lab:comparedAs (0.35): one way per property; every value a product can require has a value type to compare."""
+    vocabulary = graph(VOCABULARY)
+    found = list(vocabulary.subject_objects(LAB.comparedAs))
+    assert len(found) == len({s for s, _ in found}) >= 9
+    for prop, how in found:
+        assert str(how) in {"Setting", "Guarantee", "Characteristic", "Result", "Material"}, prop
+        assert (prop, LAB.valueType, None) in vocabulary, prop
+
+
 EX = Namespace("https://smartproductionlab.aau.dk/example/types#")
 VIAL = URIRef(BASE + "Product/VialProduct")
 PLANAR_SHUTTLE = URIRef(BASE + "Resource/Component/Shuttle/PlanarShuttle")
