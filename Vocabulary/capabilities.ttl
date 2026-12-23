@@ -188,6 +188,8 @@
 # lab:MaintenanceMode, lab:ManualMode), observed from the device; a
 # carrier's lab:Occupancy is what keeps it empty for production.
 #
+# 0.34 (23 Dec): main merged: lab:Feeding, lab:StopperLoaded and lab:ApproachPosition
+# (the stoppering arm, the robots), the two states with their cardinality
 # 0.33 (22 Dec): lab:ServicePoint, where a person puts a carrier on
 # the line or takes it out (plan D66 (4)); a line's, not a module's.
 #
@@ -218,7 +220,7 @@
 
 <https://smartproductionlab.aau.dk/semantics>
   rdf:type owl:Ontology ;
-  owl:versionInfo "0.33" ;
+  owl:versionInfo "0.34" ;
   owl:imports <http://www.w3id.org/hsu-aut/css> ;
   owl:imports <https://w3id.org/2025/pprl> ;
   owl:imports <http://www.w3id.org/hsu-aut/VDI2860> ;
@@ -310,8 +312,12 @@ lab:Taring rdf:type owl:Class ; rdfs:subClassOf css:Capability , lab:AuxiliaryCa
   pprl:post [ pprl:onProperty lab:Tared ; pprl:expression "= true" ] .
 
 lab:Pressing rdf:type owl:Class ; rdfs:subClassOf css:Capability , lab:AuxiliaryCapability , din8580:Fuegen_durch_Presspassung ;
-  rdfs:label "Pressing" ; rdfs:comment "Press a stopper into the container with a piston." ;
+  rdfs:label "Pressing" ; rdfs:comment "Press a stopper into the container: with a piston, or the head driven down onto it by the axis." ;
   pprl:post [ pprl:onProperty lab:Stoppered ; pprl:expression "= true" ] .
+
+lab:Feeding rdf:type owl:Class ; rdfs:subClassOf css:Capability , lab:AuxiliaryCapability , vdi2860:Abteilen ;
+  rdfs:label "Feeding" ; rdfs:comment "Take one part (a stopper) from a magazine and bring it to where it is used (VDI 2860: separating one from a store)." ;
+  pprl:post [ pprl:onProperty lab:StopperLoaded ; pprl:expression "= true" ] .
 
 lab:Crimping rdf:type owl:Class ; rdfs:subClassOf css:Capability , lab:AuxiliaryCapability , din8580:Fuegen_durch_Umformen_bei_Blech-_Rohr-_und_Profilteilen ;
   rdfs:label "Crimping" ; rdfs:comment "Crimp a cap onto the container." ;
@@ -496,6 +502,16 @@ lab:PressPosition rdf:type owl:Class ; rdfs:subClassOf css:Property , lab:Positi
   rdfs:label "Press position" ; lab:valueType "number" ; lab:unit "mm" ;
   rdfs:comment "Where the press meets the stopper in the container: the position of the axis at which a stopper is pressed in." ;
   lab:characterizes lab:Pressing .
+
+lab:ApproachPosition rdf:type owl:Class ; rdfs:subClassOf css:Property , lab:Position ;
+  rdfs:label "Approach position" ; lab:valueType "number" ; lab:unit "mm" ;
+  rdfs:comment "Where the head is just above the stopper on the container: the position of the axis a press starts from." ;
+  lab:characterizes lab:Pressing .
+
+lab:StopperLoaded rdf:type owl:Class ; rdfs:subClassOf css:Property ;
+  rdfs:label "Stopper loaded" ; lab:valueType "boolean" ;
+  rdfs:comment "A stopper has been taken from the magazine and is ready under the head." ;
+  lab:characterizes lab:Feeding .
 
 lab:CrimpPosition rdf:type owl:Class ; rdfs:subClassOf css:Property , lab:Position ;
   rdfs:label "Crimp position" ; lab:valueType "number" ; lab:unit "mm" ;
@@ -945,6 +961,8 @@ lab:OutletImmersion lab:cardinality "single" .
 lab:FillWeight lab:cardinality "single" .
 lab:Weighed lab:cardinality "single" .
 lab:Stoppered lab:cardinality "single" .
+lab:StopperLoaded lab:cardinality "single" .
+lab:ApproachPosition lab:cardinality "single" .
 lab:Capped lab:cardinality "single" .
 lab:Inspected lab:cardinality "single" .
 lab:Referenced lab:cardinality "single" .
