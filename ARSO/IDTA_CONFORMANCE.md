@@ -19,7 +19,7 @@ it differs. Counts as of 31 Oct (named classes and `arso:semanticId` values per 
 
 | ARSO module | IDTA source | Classes | `arso:semanticId` | Status |
 | --- | --- | --- | --- | --- |
-| `nameplate.ttl` | 02006-3-0 | 35 | 40 | Complete |
+| `nameplate.ttl` | 02006-4-0 | 35 | 35 | Complete (generated from the template, 23 Dec) |
 | `hierarchical-structures.ttl` | 02011-1-1 | 9 | 8 | Complete |
 | `aid.ttl` | 02017-1-1 | 49 | 40 (was 4) | Filled in; AID 1.2 and aas-model's action extension since 19 Oct |
 | `capabilities.ttl` | 02020 | 28 | 30 (was 5) | Filled in; constraints since 0.11 |
@@ -58,13 +58,11 @@ changing how the pipeline's own documents are typed.
 Requirements ARSO enforces that the templates do not. These are intentional and
 should stay; they are listed so the delta is visible.
 
-1. **Nameplate address fields.** `AddressInformationSMC` requires Street,
-   ZipCode, CityTown and NationalCode. IDTA 02006-3-0 ships `AddressInformation`
-   as an *empty* SMC and delegates its contents to IDTA 02002, so the template
-   states no inner cardinality at all.
+1. **Nameplate address fields.** No longer stricter: since 4.0 the template
+   itself requires PostalCode, CityName and CountryCode, and so does ARSO.
 2. **Nameplate submodel is mandatory.** `ARSO_AAS.ttl` requires exactly one
    `DigitalNameplateSubmodel` per module AAS (`arso:ResourceAAS`; a component's
-   and a system's AAS at most one, since 0.7); IDTA 02006-3-0 has no
+   and a system's AAS at most one, since 0.7); IDTA 02006-4-0 has no
    submodel-level cardinality qualifier.
 3. **HierarchicalStructures submodel is mandatory.** ARSO requires exactly one
    of a module and of a system (not of a component); the IDTA 02011-1-1
@@ -89,8 +87,7 @@ should stay; they are listed so the delta is visible.
 1. **`contentType`.** IDTA 02017-1-1 marks it `One` inside `EndpointMetadata`;
    `EndpointMetadataSMC` does not require it.
 2. **No upper bounds on optional Nameplate elements.** Most are `ZeroToOne` in
-   the template; ARSO adds `max 1` only for `AddressInformation`, `Markings` and
-   `AssetSpecificProperties`.
+   the template; ARSO adds `max 1` only for `AddressInformation` and `Markings`.
 3. **`CapabilityComposedOf` is `TwoToMany`** in IDTA 02020; ARSO places no
    cardinality on it.
 
@@ -120,13 +117,8 @@ should stay; they are listed so the delta is visible.
    02011-1-1 models it as a RelationshipElement, and ARSO's `SameAsRelationship`
    subclasses `aas:RelationshipElement`, so the emitted node is typed with a
    class its model type contradicts.
-7. **Nameplate optional elements.** The builder emits them without semanticIds
-   (so ARSO never types them), emits `ManufacturerProductFamily` as a Property
-   where IDTA uses an MLP, and accepts `ManufacturerArticleNumber`, which is not
-   an IDTA 02006 element. It ignores the IDTA optional elements
-   `ProductArticleNumberOfManufacturer`, `ManufacturerProductRoot`,
-   `ManufacturerProductType`, `FirmwareVersion`, `UniqueFacilityIdentifier`,
-   `CompanyLogo`, `Markings` and `AssetSpecificProperties`.
+7. **Nameplate optional elements.** Closed: aas-model and modreg write the 4.0
+   elements with their semanticIds.
 8. **Variables (until 0.13 OperationalData).** Not an IDTA template: aas-model's
    Variables, live values as Properties (their meaning a supplemental semanticId) and
    State, Measurements and Log holding IDTA 02008 time series as SMCs instead of
