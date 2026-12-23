@@ -80,7 +80,7 @@ aproso:NodeRequiredCapabilitySMC rdf:type owl:Class ;
 
 aproso:ProcessBindingSMC rdf:type owl:Class ;
   rdfs:subClassOf aas:SubmodelElementCollection ;
-  rdfs:comment "SMC Binding — Resource (the role whose instance runs the process, pprl:executedByRole), Subjects (what the capability's run-time subjects are bound to), Inputs (what the Call's inputs are handed)." .
+  rdfs:comment "SMC Binding — Resource (the role whose instance runs the process, pprl:executedByRole), Subjects (what the capability's run-time subjects are bound to), Inputs (what the SkillInvocation's inputs are handed)." .
 
 aproso:RefinesRef rdf:type owl:Class ;
   rdfs:subClassOf aas:ReferenceElement ;
