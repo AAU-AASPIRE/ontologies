@@ -6,11 +6,11 @@ ARSO, APSO, AProSO and PPRL: the resource, product, process and link ontologies 
 
 
 The ontologies behind the product, process and resource AAS, and the links between them.
-The model the work proceeds by (26 Oct) is [docs/ppr-model.md](https://github.com/AAU-AASPIRE/aseptic-line/blob/main/docs/ppr-model.md); the
-conceptual picture of 30 Sep, not kept up to date, is in [docs/archive/conceptual-model.md](https://github.com/AAU-AASPIRE/aseptic-line/blob/main/docs/archive/conceptual-model.md).
+The model the work proceeds by (26 Oct) is [ppr-model.md](https://github.com/AAU-AASPIRE/aaspire/blob/main/docs/reference/ppr-model.md); the
+conceptual picture of 30 Sep, not kept up to date, is in [conceptual-model.md](https://github.com/AAU-AASPIRE/aaspire-internal/blob/main/docs/archive/conceptual-model.md).
 What the AASs hold as built is in
-[docs/aas-models.md](https://github.com/AAU-AASPIRE/aseptic-line/blob/main/docs/aas-models.md); the first target structures (30 Sep) are in
-[docs/archive](https://github.com/AAU-AASPIRE/aseptic-line/blob/main/docs/archive/aas-implementation-plan.md).
+[aas-models.md](https://github.com/AAU-AASPIRE/aaspire/blob/main/docs/reference/aas-models.md); the first target structures (30 Sep) are in
+[aaspire-internal/docs/archive](https://github.com/AAU-AASPIRE/aaspire-internal/blob/main/docs/archive/aas-implementation-plan.md).
 
 ```
                           PPRL  (links, on CSS; + PPRL-rules.shacl.ttl)
@@ -26,7 +26,7 @@ What the AASs hold as built is in
 | `AAS/` | AAS v3.1 RDF ontology | The metamodel (unchanged) |
 | `CSS/` | CSS 2.0.2 | Capability, Skill, Service reference model (updated from 2.0.1 on 30 Sep 2026: fixes the domain of `behaviorConformsTo`) |
 | `VDI2860/`, `DIN8580/` | HSU's VDI 2860 2.0.0 and DIN 8580 2.0.0 | The standards' taxonomies of handling functions (VDI 2860) and manufacturing processes (DIN 8580), as ontology design patterns of Helmut Schmidt University: what the lab's capabilities are kinds of (vocabulary 0.9) |
-| `APSO/` | APSO 0.2 | Product AAS: BatchInformation, BoM, Requirements, Bill of Process. Not the product AAS that is built (aas-model's `Product`, [docs/ppr-model.md](https://github.com/AAU-AASPIRE/aseptic-line/blob/main/docs/ppr-model.md)); to be remade from it (F5 in [docs/next-steps.md](https://github.com/AAU-AASPIRE/aseptic-line/blob/main/docs/next-steps.md)) |
+| `APSO/` | APSO 0.2 | Product AAS: BatchInformation, BoM, Requirements, Bill of Process. Not the product AAS that is built (aas-model's `Product`, [ppr-model.md](https://github.com/AAU-AASPIRE/aaspire/blob/main/docs/reference/ppr-model.md)); to be remade from it (F5 in [next-steps.md](https://github.com/AAU-AASPIRE/aaspire-internal/blob/main/docs/next-steps.md)) |
 | `ARSO/` | ARSO 0.14 | Resource AAS of a line, a module and a component: Nameplate, Hierarchical Structures, AID, AIMC, Skills, Capabilities, Variables (aas-model's, with the coordinates; Operational Data until 0.13), Parameters, Technical Data, Control Configuration (since 0.10 the schema of the integrator's record, outside the AAS). The templates of its own submodels and their classes are in aas-model (`templates/arso`) |
 | `AProSO/` | AProSO 0.1 (30 Sep) | Process AAS: ProcessInformation, ProcessStructure (process map with flow), CapabilityBindings, Validation, Policy. Not the process AAS that is built since 28 Oct (aas-model's `Process`: Process Information, Bindings, Validation); to be remade from it (F5) |
 | `PPRL/` | PPRL 0.2 | What lies between them: the CSS concept an AAS element describes, process decomposition and order, resource parts, required and offered capabilities and matching, skill composition, occupation, binding, parameter value flow, derived candidates, change classes; since 0.2 (28 Oct) what a capability needs, does and keeps, for planning (`pre`, `post`, `invariant`, `ProductProperty`); since 30 Oct `writtenFor`, the narrower capability a composite skill was written for. `projection.ttl` and `projection/*.rq`: how an AAS becomes RDF and which individuals and relations its elements describe (`modreg graph`, `modreg/projection.py` in [modreg](https://github.com/AAU-AASPIRE/aaspire-tools)) |
@@ -99,7 +99,7 @@ own copy.
   still accepted).
 - Resolved properties `usesSkill`, `occupies`, `realizesProperty`, `realizedBySkill`.
 
-**ARSO 0.5 → 0.8** (6 to 19 Oct; the details are in [docs/aas-models.md](https://github.com/AAU-AASPIRE/aseptic-line/blob/main/docs/aas-models.md),
+**ARSO 0.5 → 0.8** (6 to 19 Oct; the details are in [aas-models.md](https://github.com/AAU-AASPIRE/aaspire/blob/main/docs/reference/aas-models.md),
 section 2)
 - 0.7 (8 Oct): a skill is its commands (Start, Stop, Abort, Reset), each with its interface
   reference, an Operation whose variables are the parameters and results, and the steps it runs;
@@ -118,10 +118,10 @@ section 2)
   (`RuleSet`, `Deployment`).
 - 0.11: a primitive's `Contract` becomes `Conditions` (Precondition, Postcondition, Invariant)
   and `Completion` (After, Timeout), the run-time form of what its capability states for planning
-  ([docs/skill-planning.md](https://github.com/AAU-AASPIRE/aseptic-line/blob/main/docs/skill-planning.md)).
+  ([skill-planning.md](https://github.com/AAU-AASPIRE/aaspire/blob/main/docs/reference/skill-planning.md)).
 - 0.12: a Node of Hierarchical Structures may say where its part is in its parent's frame
   (`Frame`: AutomationML's frame attribute with IDTA 02075's ids); a co-managed Node with a meaning
-  is a point of interest ([docs/locations-and-layout.md](https://github.com/AAU-AASPIRE/aseptic-line/blob/main/docs/locations-and-layout.md)). Gone
+  is a point of interest ([locations-and-layout.md](https://github.com/AAU-AASPIRE/aaspire/blob/main/docs/reference/locations-and-layout.md)). Gone
   with 0.13.
 
 **ARSO 0.13 and 0.14** (28 Oct)
@@ -135,12 +135,11 @@ section 2)
 ## Checks
 
 The ontologies were the **design guide** only until 2 Oct 2026; since then ARSO is also the
-blueprint the registration service checks every resource AAS against (`aas61499-tools/modreg`,
-`modreg check <module> --ontology ontology/ARSO`) and the source of the templates of its own
+blueprint the registration service checks every resource AAS against (`modreg`, in aaspire-tools:
+`modreg check <module> --ontology ontologies/ARSO`) and the source of the templates of its own
 submodels, from which aas-model makes their classes (`modreg generate`). On 2 Oct that was ARSO 0.5
 with two additions (Value and Unit of a parameter entry, `Modules/parameters.ttl`, and the detail
-properties of Control Configuration); ARSO has changed with the code since and is at 0.14. This
-folder is a working copy, in the repository for now.
+properties of Control Configuration); ARSO has changed with the code since and is at 0.14.
 
 `checks/test_ontology.py` keeps the design guide itself consistent: every file parses, every `owl:imports` resolves to a file here, the
 whole set plus the worked example (`PPRL/examples/filling-line.ttl`: the HGH vial on the filling
@@ -151,13 +150,13 @@ a skill that is no candidate, a cycle or a cross-level order, a leaf with two ca
 parent with a capability).
 
 ```powershell
-python -m pytest ontology/checks
+python -m pytest ontologies/checks   # from the folder that holds the repositories
 ```
 
 ## The resource AAS that is built, against ARSO
 
-`modreg` (in `aas61499-tools/`) builds a module's AAS in ARSO's structure and checks it
-(`modreg check <module> --ontology ontology/ARSO`); both modules break no restriction (checked
+`modreg` (in `aaspire-tools/`) builds a module's AAS in ARSO's structure and checks it
+(`modreg check <module> --ontology ontologies/ARSO`); both modules break no restriction (checked
 31 Oct). What still differs:
 
 1. Elements the check reports as not described: the Web of Things terms the lab's shared model
