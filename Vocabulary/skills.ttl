@@ -67,11 +67,17 @@
 # 0.8 (21 Dec): a station's skill is named after the capability it
 # offers, as its type (types.ttl) is: Dispensing is Filling, Capture is
 # Inspection, Scrap is Rejecting.
+#
+# 0.10 (23 Dec): main merged (its 0.8 and 0.9): the inspection module lets a
+# person make it reject on demand, FailNext and FailEvery, over ArmFailure
+# and SetFailureRate. These four contribute no capability, so no agent and no
+# planner chooses them; a verdict they forced is reported as forced.
+# Scrapping contributes Rejecting: main's Scrap is Rejecting here (0.8).
 #################################################################
 
 <https://smartproductionlab.aau.dk/skills>
   rdf:type owl:Ontology ;
-  owl:versionInfo "0.8" ;
+  owl:versionInfo "0.10" ;
   owl:imports <https://smartproductionlab.aau.dk/semantics> ;
   rdfs:comment "The skill types of aseptic filling lines, of the components' primitive skills and the modules' composite skills, and the capability each contributes (AAU Smart Production Lab)." .
 
@@ -160,6 +166,12 @@ skl:CaptureSide rdf:type owl:Class ; rdfs:subClassOf css:Skill ;
   lab:contributes lab:Inspection ;
   lab:realizes lab:Imaging .
 
+skl:ArmFailure rdf:type owl:Class ; rdfs:subClassOf css:Skill ;
+  rdfs:label "ArmFailure" ; rdfs:comment "Make a camera's image evaluation reject the next container, whatever its image shows; the verdict is reported as forced. Contributes no capability (0.8)." .
+
+skl:SetFailureRate rdf:type owl:Class ; rdfs:subClassOf css:Skill ;
+  rdfs:label "SetFailureRate" ; rdfs:comment "Make a camera's image evaluation reject every nth container, none for 0; those verdicts are reported as forced. Contributes no capability (0.8)." .
+
 
 # Loading and unloading: a robot's jobs ----------------------------------------
 
@@ -189,7 +201,8 @@ skl:PickReject rdf:type owl:Class ; rdfs:subClassOf css:Skill ;
   lab:realizes lab:Positioning .
 
 skl:CarryToBin rdf:type owl:Class ; rdfs:subClassOf css:Skill ;
-  rdfs:label "CarryToBin" ; rdfs:comment "A robot carries the container its gripper holds over the scrap bin, for GripperOpen to drop it; contributes no capability (0.7)." .
+  rdfs:label "CarryToBin" ; rdfs:comment "A robot carries the container its gripper holds over the scrap bin, for GripperOpen to drop it (0.7; 0.9)." ;
+  lab:contributes lab:Rejecting .
 
 skl:GripperClose rdf:type owl:Class ; rdfs:subClassOf css:Skill ;
   rdfs:label "GripperClose" ; rdfs:comment "Close a gripper on the container it is around; it has the container from then on (0.7)." ;
@@ -218,8 +231,14 @@ skl:Capping rdf:type owl:Class ; rdfs:subClassOf css:Skill ;
   lab:contributes lab:Capping .
 
 skl:Inspection rdf:type owl:Class ; rdfs:subClassOf css:Skill ;
-  rdfs:label "Inspection" ; rdfs:comment "Image a container and decide whether it passes (a composite of an inspection station)." ;
+  rdfs:label "Inspection" ; rdfs:comment "Look at a closed container with the module's cameras and decide whether it passes (a composite of an inspection module) (0.8)." ;
   lab:contributes lab:Inspection .
+
+skl:FailNext rdf:type owl:Class ; rdfs:subClassOf css:Skill ;
+  rdfs:label "FailNext" ; rdfs:comment "Have the inspection module reject the next container, to show or test how the line handles a reject (a composite); contributes no capability (0.8)." .
+
+skl:FailEvery rdf:type owl:Class ; rdfs:subClassOf css:Skill ;
+  rdfs:label "FailEvery" ; rdfs:comment "Have the inspection module reject every nth container, none for 0 (a composite); contributes no capability (0.8)." .
 
 skl:Loading rdf:type owl:Class ; rdfs:subClassOf css:Skill ;
   rdfs:label "Loading" ; rdfs:comment "Place a container on the carrier that takes it through the line (a composite of a loading station or module)." ;
@@ -230,7 +249,7 @@ skl:Unloading rdf:type owl:Class ; rdfs:subClassOf css:Skill ;
   lab:contributes lab:Unloading .
 
 skl:Rejecting rdf:type owl:Class ; rdfs:subClassOf css:Skill ;
-  rdfs:label "Rejecting" ; rdfs:comment "Take a rejected container off its carrier and discard it (an unloading station's composite)." ;
+  rdfs:label "Rejecting" ; rdfs:comment "Take a rejected container off its carrier and discard it (a scrapping module's composite)." ;
   lab:contributes lab:Rejecting .
 
 # The resource's own commands: ModuleControl (0.5) ------------------------------

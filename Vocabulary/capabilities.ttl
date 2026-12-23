@@ -188,6 +188,10 @@
 # lab:MaintenanceMode, lab:ManualMode), observed from the device; a
 # carrier's lab:Occupancy is what keeps it empty for production.
 #
+# 0.36 (23 Dec): main merged (its 0.12): a container that did not pass leaves
+# the line at the station with the scrap bin, which offers Rejecting;
+# ContainerType and GraspDiameter characterize it too.
+#
 # 0.35 (23 Dec): lab:comparedAs, how what a product requires of a property is
 # compared with what a resource states of it (plan D76): a Setting, a
 # Guarantee, a Characteristic; a Result and a Material are not compared.
@@ -224,7 +228,7 @@
 
 <https://smartproductionlab.aau.dk/semantics>
   rdf:type owl:Ontology ;
-  owl:versionInfo "0.35" ;
+  owl:versionInfo "0.36" ;
   owl:imports <http://www.w3id.org/hsu-aut/css> ;
   owl:imports <https://w3id.org/2025/pprl> ;
   owl:imports <http://www.w3id.org/hsu-aut/VDI2860> ;
@@ -424,7 +428,7 @@ lab:ToppingUp rdf:type owl:Class ; rdfs:subClassOf css:Capability , lab:ProcessC
   rdfs:label "Topping up" ; rdfs:comment "Dose the shortfall into a container whose fill weighed less than the product requires (its FillResult lab:Underfilled), and weigh it again (0.19)." .
 
 lab:Rejecting rdf:type owl:Class ; rdfs:subClassOf css:Capability , lab:ProcessCapability ;
-  rdfs:label "Rejecting" ; rdfs:comment "Take a container that failed a check out of the line, apart from the good ones." ;
+  rdfs:label "Rejecting" ; rdfs:comment "Take a container that did not pass off its carrier and out of the line, never to be used: the other end of a unit's way beside Unloading." ;
   pprl:post [ pprl:onProperty lab:Rejected ; pprl:expression "= true" ] .
 
 lab:Packing rdf:type owl:Class ; rdfs:subClassOf css:Capability , lab:ProcessCapability ;
@@ -438,12 +442,12 @@ lab:Packing rdf:type owl:Class ; rdfs:subClassOf css:Capability , lab:ProcessCap
 lab:ContainerType rdf:type owl:Class ; rdfs:subClassOf css:Property ;
   rdfs:label "Container type" ; lab:valueType "string" ; lab:comparedAs "Characteristic" ;
   rdfs:comment "The kind of primary container: vial, syringe or cartridge." ;
-  lab:characterizes lab:Loading , lab:Filling , lab:Stoppering , lab:Capping , lab:Inspection , lab:Unloading .
+  lab:characterizes lab:Loading , lab:Filling , lab:Stoppering , lab:Capping , lab:Inspection , lab:Unloading , lab:Rejecting .
 
 lab:GraspDiameter rdf:type owl:Class ; rdfs:subClassOf css:Property ;
   rdfs:label "Grasp diameter" ; lab:valueType "number" ; lab:comparedAs "Setting" ; lab:unit "mm" ;
   rdfs:comment "Outer diameter of the container where it is held." ;
-  lab:characterizes lab:Loading , lab:Filling , lab:Stoppering , lab:Capping , lab:Inspection , lab:Unloading .
+  lab:characterizes lab:Loading , lab:Filling , lab:Stoppering , lab:Capping , lab:Inspection , lab:Unloading , lab:Rejecting .
 
 lab:TargetX rdf:type owl:Class ; rdfs:subClassOf css:Property ;
   rdfs:label "Target X" ; lab:valueType "number" ; lab:unit "mm" ;
