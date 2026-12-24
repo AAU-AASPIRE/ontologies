@@ -188,6 +188,13 @@
 # lab:MaintenanceMode, lab:ManualMode), observed from the device; a
 # carrier's lab:Occupancy is what keeps it empty for production.
 #
+# 0.37 (24 Dec): a pose has an angle: lab:AbsoluteYaw beside AbsoluteX and
+# AbsoluteY, and lab:RotationSpeed, how fast a mover turns. A carrier's
+# pose is its mount's (where it holds what it carries), not its centre's,
+# so a carrier is at a place when what it carries is there; a processing
+# point's X points at its station (docs/execution-plan.md D81). A shuttle
+# is lab:Landed or not: lab:Landing sets it down where it stands, so that
+# what it carries rests on a support, lab:Levitating lifts it to move.
 # 0.36 (23 Dec): main merged (its 0.12): a container that did not pass leaves
 # the line at the station with the scrap bin, which offers Rejecting;
 # ContainerType and GraspDiameter characterize it too.
@@ -228,7 +235,7 @@
 
 <https://smartproductionlab.aau.dk/semantics>
   rdf:type owl:Ontology ;
-  owl:versionInfo "0.36" ;
+  owl:versionInfo "0.37" ;
   owl:imports <http://www.w3id.org/hsu-aut/css> ;
   owl:imports <https://w3id.org/2025/pprl> ;
   owl:imports <http://www.w3id.org/hsu-aut/VDI2860> ;
@@ -337,6 +344,17 @@ lab:Crimping rdf:type owl:Class ; rdfs:subClassOf css:Capability , lab:Auxiliary
 lab:Transporting rdf:type owl:Class ; rdfs:subClassOf css:Capability , lab:AuxiliaryCapability , vdi2860:Foerdern ;
   rdfs:label "Transporting" ; rdfs:comment "Carry a container on a shuttle of the planar table to a pose on the table (X, Y in mm, Rz in degrees, in the table's frame): from one module's transfer point to the next. Only the resource that has the container in its custody carries it (0.7)." ;
   pprl:pre [ pprl:onProperty lab:Holding ; pprl:expression "= true" ] .
+
+lab:Landing rdf:type owl:Class ; rdfs:subClassOf css:Capability , lab:AuxiliaryCapability ;
+  rdfs:label "Landing" ; rdfs:comment "Set a levitating mover down where it stands, still switched on, so that what it carries rests on what is under it: a scale that weighs it, a support that takes a press's force (0.37)." .
+
+lab:Levitating rdf:type owl:Class ; rdfs:subClassOf css:Capability , lab:AuxiliaryCapability ;
+  rdfs:label "Levitating" ; rdfs:comment "Lift a landed mover, which moves only so (0.37)." .
+
+lab:Landed rdf:type owl:Class ; rdfs:subClassOf css:Property ;
+  rdfs:label "Landed" ; lab:valueType "boolean" ; lab:cardinality "single" ;
+  rdfs:comment "Whether a mover is set down where it stands, still switched on; it moves only when it is not (0.37)." ;
+  lab:characterizes lab:Landing , lab:Levitating , lab:Transporting .
 
 lab:Receiving rdf:type owl:Class ; rdfs:subClassOf css:Capability , lab:AuxiliaryCapability ;
   rdfs:label "Receiving" ; rdfs:comment "Take a container into custody: a shuttle that will carry it, a gripper that will hold it. From then on the resource has it until Releasing, and has room for that many fewer (0.7)." ;
@@ -548,6 +566,11 @@ lab:Acceleration rdf:type owl:Class ; rdfs:subClassOf css:Property ;
   rdfs:label "Acceleration" ; lab:valueType "number" ; lab:unit "mm/s2" ;
   rdfs:comment "How fast a mover reaches its speed and stops: a shuttle's acceleration on its table, the same braking (0.27)." ;
   lab:characterizes lab:Transporting ; lab:rateOf lab:Speed .
+
+lab:RotationSpeed rdf:type owl:Class ; rdfs:subClassOf css:Property ;
+  rdfs:label "Rotation speed" ; lab:valueType "number" ; lab:unit "deg/s" ;
+  rdfs:comment "How fast a mover turns on the spot, its ramps included: the average of a quarter turn (0.37)." ;
+  lab:characterizes lab:Transporting .
 
 lab:CallOverhead rdf:type owl:Class ; rdfs:subClassOf css:Property ;
   rdfs:label "Call overhead" ; lab:valueType "number" ; lab:unit "s" ;
@@ -791,15 +814,19 @@ lab:Location rdf:type owl:Class ; rdfs:subClassOf css:Property ;
 
 lab:AbsoluteX rdf:type owl:Class ; rdfs:subClassOf css:Property ;
   rdfs:label "Absolute X" ; lab:valueType "number" ; lab:unit "mm" ; lab:cardinality "single" ;
-  rdfs:comment "The X of a pose in the line's root frame: a coordinate composed along its RelativeTo chain, or a carrier's reported position (0.11)." .
+  rdfs:comment "The X of a pose in the line's root frame: a coordinate composed along its RelativeTo chain, or a carrier's mount as its reported pose places it (0.11, 0.37)." .
 
 lab:AbsoluteY rdf:type owl:Class ; rdfs:subClassOf css:Property ;
   rdfs:label "Absolute Y" ; lab:valueType "number" ; lab:unit "mm" ; lab:cardinality "single" ;
-  rdfs:comment "The Y of a pose in the line's root frame: a coordinate composed along its RelativeTo chain, or a carrier's reported position (0.11)." .
+  rdfs:comment "The Y of a pose in the line's root frame: a coordinate composed along its RelativeTo chain, or a carrier's mount as its reported pose places it (0.11, 0.37)." .
 
 lab:AbsoluteZ rdf:type owl:Class ; rdfs:subClassOf css:Property ;
   rdfs:label "Absolute Z" ; lab:valueType "number" ; lab:unit "mm" ; lab:cardinality "single" ;
   rdfs:comment "The Z of a pose in the line's root frame (up from the table's surface): a coordinate composed along its RelativeTo chain, such as a carrier's mount (0.15)." .
+
+lab:AbsoluteYaw rdf:type owl:Class ; rdfs:subClassOf css:Property ;
+  rdfs:label "Absolute yaw" ; lab:valueType "number" ; lab:unit "deg" ; lab:cardinality "single" ;
+  rdfs:comment "The turn about Z of a pose in the line's root frame, above -180 and up to 180: a coordinate composed along its RelativeTo chain, or a carrier's mount as its reported pose places it. A carrier sent to a place takes the place's (0.37)." .
 
 lab:TransferPoint lab:placeTolerance 5.0 .
 lab:ProcessingPoint lab:placeTolerance 5.0 .

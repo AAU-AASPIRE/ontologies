@@ -77,7 +77,7 @@
 
 <https://smartproductionlab.aau.dk/skills>
   rdf:type owl:Ontology ;
-  owl:versionInfo "0.10" ;
+  owl:versionInfo "0.11" ;
   owl:imports <https://smartproductionlab.aau.dk/semantics> ;
   rdfs:comment "The skill types of aseptic filling lines, of the components' primitive skills and the modules' composite skills, and the capability each contributes (AAU Smart Production Lab)." .
 
@@ -101,6 +101,16 @@ skl:MoveToPosition rdf:type owl:Class ; rdfs:subClassOf css:Skill ;
   rdfs:label "MoveToPosition" ; rdfs:comment "Move a shuttle to a pose on the planar table (X, Y in mm, Rz in degrees, in the table's frame); the controller finds the way past the other shuttles." ;
   lab:contributes lab:Transporting ;
   lab:realizes lab:Transporting .
+
+skl:Land rdf:type owl:Class ; rdfs:subClassOf css:Skill ;
+  rdfs:label "Land" ; rdfs:comment "Set a shuttle down on the planar table where it stands, still switched on (0.11)." ;
+  lab:contributes lab:Landing ;
+  lab:realizes lab:Landing .
+
+skl:Levitate rdf:type owl:Class ; rdfs:subClassOf css:Skill ;
+  rdfs:label "Levitate" ; rdfs:comment "Lift a landed shuttle to a height (Z in mm), or change its height (0.11)." ;
+  lab:contributes lab:Levitating ;
+  lab:realizes lab:Levitating .
 
 # Filling ----------------------------------------------------------------------
 

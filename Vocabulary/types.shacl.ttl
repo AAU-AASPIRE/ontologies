@@ -38,7 +38,7 @@ lab:ModuleShape rdf:type sh:NodeShape ;
 
 lab:ShuttleShape rdf:type sh:NodeShape ;
   sh:targetClass <Resource/Component/Shuttle> ;
-  rdfs:comment "A shuttle serves one task at a time (OccupiedBy), is where its reported pose is (AbsoluteX, AbsoluteY), at a place or none (Location, derived), and holds what it carries on its mount." ;
+  rdfs:comment "A shuttle serves one task at a time (OccupiedBy), is where its reported pose is (AbsoluteX, AbsoluteY, AbsoluteYaw: its mount's), at a place or none (Location, derived), and holds what it carries on its mount." ;
   sh:property [ sh:path lab:hasProperty ; sh:qualifiedValueShape [ sh:class lab:OccupiedBy ] ; sh:qualifiedMinCount 1 ;
                 sh:message "a shuttle has no lab:OccupiedBy" ] ;
   sh:property [ sh:path lab:hasProperty ; sh:qualifiedValueShape [ sh:class lab:Location ] ; sh:qualifiedMinCount 1 ;
@@ -47,6 +47,8 @@ lab:ShuttleShape rdf:type sh:NodeShape ;
                 sh:message "a shuttle has no lab:AbsoluteX" ] ;
   sh:property [ sh:path lab:hasProperty ; sh:qualifiedValueShape [ sh:class lab:AbsoluteY ] ; sh:qualifiedMinCount 1 ;
                 sh:message "a shuttle has no lab:AbsoluteY" ] ;
+  sh:property [ sh:path lab:hasProperty ; sh:qualifiedValueShape [ sh:class lab:AbsoluteYaw ] ; sh:qualifiedMinCount 1 ;
+                sh:message "a shuttle has no lab:AbsoluteYaw" ] ;
   sh:property [ sh:path lab:hasPoint ; sh:qualifiedValueShape [ sh:class lab:Mount ] ; sh:qualifiedMinCount 1 ;
                 sh:message "a shuttle has no lab:Mount" ] .
 
