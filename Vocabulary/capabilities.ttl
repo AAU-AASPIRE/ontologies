@@ -188,6 +188,9 @@
 # lab:MaintenanceMode, lab:ManualMode), observed from the device; a
 # carrier's lab:Occupancy is what keeps it empty for production.
 #
+# 0.38 (24 Dec): three meanings the AASs use and nothing stated: how much of
+# a part a product holds (lab:Quantity, lab:QuantityUnit), and how a line's
+# shuttles travel on its table (lab:PlanarRouting).
 # 0.37 (24 Dec): a pose has an angle: lab:AbsoluteYaw beside AbsoluteX and
 # AbsoluteY, and lab:RotationSpeed, how fast a mover turns. A carrier's
 # pose is its mount's (where it holds what it carries), not its centre's,
@@ -235,7 +238,7 @@
 
 <https://smartproductionlab.aau.dk/semantics>
   rdf:type owl:Ontology ;
-  owl:versionInfo "0.37" ;
+  owl:versionInfo "0.38" ;
   owl:imports <http://www.w3id.org/hsu-aut/css> ;
   owl:imports <https://w3id.org/2025/pprl> ;
   owl:imports <http://www.w3id.org/hsu-aut/VDI2860> ;
@@ -796,6 +799,18 @@ lab:EndEffector rdf:type owl:Class ;
 lab:Mover rdf:type owl:Class ;
   rdfs:label "Mover" ;
   rdfs:comment "A shuttle of the planar table (an xbot): relative to the table's base, its X, Y and Yaw following the controller's measured pose." .
+
+lab:PlanarRouting rdf:type owl:Class ;
+  rdfs:label "Planar routing" ;
+  rdfs:comment "How a line's shuttles travel on its planar table: the lanes they keep to (none: anywhere), where they turn, and the area where free ones wait; a line's parameter (0.38)." .
+
+lab:Quantity rdf:type owl:Class ;
+  rdfs:label "Quantity" ;
+  rdfs:comment "How much of a part a product holds, in its lab:QuantityUnit: a count, or an amount such as a fill volume (0.38)." .
+
+lab:QuantityUnit rdf:type owl:Class ;
+  rdfs:label "Quantity unit" ;
+  rdfs:comment "The unit of a part's lab:Quantity: piece, mL (0.38)." .
 
 
 #################################################################
