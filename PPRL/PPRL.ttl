@@ -250,7 +250,7 @@ pprl:means rdf:type owl:AnnotationProperty ;
 
 pprl:writtenFor rdf:type owl:ObjectProperty ;
   rdfs:domain pprl:CompositeSkill ;
-  rdfs:comment "The capability class a composite skill was written (or planned) for, when it is narrower than what the types of its steps contribute: a skill written for BottomUpFilling offers BottomUpFilling where its Dispense step alone would offer Filling. A supplemental semantic id of the skill element in the lab's semantics." .
+  rdfs:comment "The capability class a composite skill was written (or planned) for, when it is narrower than what the types of its steps contribute: a skill written for BottomUpFilling offers BottomUpFilling where its Dispensing step alone would offer Filling. A supplemental semantic id of the skill element in the lab's semantics." .
 
 pprl:handedFrom rdf:type owl:ObjectProperty ;
   rdfs:domain css:SkillParameter ;

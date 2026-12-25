@@ -3,7 +3,7 @@
 # A module level skill offers each process capability the types of its steps contribute
 # (lab:contributes), and each logistics capability (a robot's job: Loading, Unloading; vocabulary
 # 0.22), or the narrower capability it was written for (pprl:writtenFor: a skill written
-# for BottomUpFilling offers that, not the Filling its Dispense step contributes). The offer is
+# for BottomUpFilling offers that, not the Filling its Dispensing step contributes). The offer is
 # specified by every property the vocabulary says characterizes that capability or one it narrows
 # (lab:characterizes) and that the skill sets: through a parameter that means it, or
 # that hands its value to a step's parameter meaning it (a range: the parameter's limits), or

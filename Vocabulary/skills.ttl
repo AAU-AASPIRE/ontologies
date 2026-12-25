@@ -73,11 +73,17 @@
 # and SetFailureRate. These four contribute no capability, so no agent and no
 # planner chooses them; a verdict they forced is reported as forced.
 # Scrapping contributes Rejecting: main's Scrap is Rejecting here (0.8).
+#
+# 0.12 (25 Dec): the pump's primitive is Dispensing and the filling module's
+# composite Filling (Tare, MoveAxis, Dispensing, Home, Weigh). Until 0.8
+# Dispensing was that composite's name; since then no AAS uses it. Dispense,
+# the primitive's name before, stays as a deprecated synonym: AASs and
+# records written with it keep their meaning.
 #################################################################
 
 <https://smartproductionlab.aau.dk/skills>
   rdf:type owl:Ontology ;
-  owl:versionInfo "0.11" ;
+  owl:versionInfo "0.12" ;
   owl:imports <https://smartproductionlab.aau.dk/semantics> ;
   rdfs:comment "The skill types of aseptic filling lines, of the components' primitive skills and the modules' composite skills, and the capability each contributes (AAU Smart Production Lab)." .
 
@@ -114,8 +120,14 @@ skl:Levitate rdf:type owl:Class ; rdfs:subClassOf css:Skill ;
 
 # Filling ----------------------------------------------------------------------
 
+skl:Dispensing rdf:type owl:Class ; rdfs:subClassOf css:Skill ;
+  rdfs:label "Dispensing" ; rdfs:comment "Dispense a volume of liquid through the needle: the pump's primitive; the module's Filling runs it (0.12)." ;
+  lab:contributes lab:Filling ;
+  lab:realizes lab:Dosing .
+
 skl:Dispense rdf:type owl:Class ; rdfs:subClassOf css:Skill ;
-  rdfs:label "Dispense" ; rdfs:comment "Dispense a volume of liquid through the needle." ;
+  owl:deprecated true ; owl:equivalentClass skl:Dispensing ;
+  rdfs:label "Dispense" ; rdfs:comment "Dispensing's name until 0.11; use Dispensing." ;
   lab:contributes lab:Filling ;
   lab:realizes lab:Dosing .
 

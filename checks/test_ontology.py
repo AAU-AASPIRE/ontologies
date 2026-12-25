@@ -70,16 +70,16 @@ def closure():
 
 
 def test_candidates_of_a_step_are_derived(closure):
-    assert set(closure.objects(EX.Dispense, PPRL.candidateSkill)) == {EX.Dispensing}
-    assert set(closure.objects(EX.Dispense, PPRL.candidateResource)) == {EX.FillingModule}
+    assert set(closure.objects(EX.Fill, PPRL.candidateSkill)) == {EX.Filling}
+    assert set(closure.objects(EX.Fill, PPRL.candidateResource)) == {EX.FillingModule}
     assert set(closure.objects(EX.Close, PPRL.candidateResource)) == {EX.StopperingModule}
 
 
 def test_order_decomposition_and_skill_kinds_are_derived(closure):
-    assert (EX.Dispense, PPRL.precedes, EX.Close) in closure             # transitive order
+    assert (EX.Fill, PPRL.precedes, EX.Close) in closure             # transitive order
     assert (EX.Line, PPRL.containsResource, EX.NeedleAxis) in closure    # parts at any depth
-    assert (EX.Dispensing, RDF.type, PPRL.CompositeSkill) in closure     # uses other skills
-    assert (EX.Dispensing, CSS.controls, EX.Dispense) in closure         # CSS view of the binding
+    assert (EX.Filling, RDF.type, PPRL.CompositeSkill) in closure     # uses other skills
+    assert (EX.Filling, CSS.controls, EX.Fill) in closure         # CSS view of the binding
 
 
 def validate(g):
@@ -93,11 +93,11 @@ def test_the_example_satisfies_the_rules():
 
 
 @pytest.mark.parametrize("change, message", [
-    ((EX.Dispensing, PPRL.usesSkill, EX.LowerPiston), "not provided by its resource"),     # across modules
-    ((EX.Dwell, PPRL.occupies, EX.Piston), "not its resource or one of its parts"),
-    ((EX.Close, PPRL.boundTo, EX.Dispensing), "does not realise a capability matching"),
-    ((EX.Close, PPRL.directlyPrecedes, EX.Dispense), "cycle"),
-    ((EX.Transfer, CSS.requiresCapability, EX.ReqDispensing), "exactly one capability"),
+    ((EX.Filling, PPRL.usesSkill, EX.LowerPiston), "not provided by its resource"),     # across modules
+    ((EX.Dispensing, PPRL.occupies, EX.Piston), "not its resource or one of its parts"),
+    ((EX.Close, PPRL.boundTo, EX.Filling), "does not realise a capability matching"),
+    ((EX.Close, PPRL.directlyPrecedes, EX.Fill), "cycle"),
+    ((EX.Transfer, CSS.requiresCapability, EX.ReqFilling), "exactly one capability"),
     ((EX.Produce, CSS.requiresCapability, EX.ReqMove), "its leaves do"),
 ])
 def test_rule_violations_are_found(change, message):
