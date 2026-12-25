@@ -155,6 +155,38 @@ def test_a_process_states_one_join_any_or_all():
     assert not ok and "joins on Any or All" in text, text
 
 
+def timed(g, relation, first=G.OccupyModule, second=G.Filling):
+    order = G[f"{relation}Order"]
+    for p, o in ((RDF.type, PPRL.TimedOrder), (PPRL.orderFrom, first), (PPRL.orderTo, second), (PPRL.orderRelation, rdflib.Literal(relation))):
+        g.add((order, p, o))
+    return g
+
+
+def test_two_processes_in_an_order_may_overlap():
+    ok, text = validate(timed(timed(graph(GRAPH), "StartToStart"), "EndToEnd"))
+    assert ok, text
+    ok, text = validate(timed(graph(GRAPH), "StartToEnd"))
+    assert not ok and "StartToStart or EndToEnd" in text, text
+    ok, text = validate(timed(graph(GRAPH), "EndToEnd", G.OccupyModule, G.Unloading))
+    assert not ok and "does not directly precede" in text, text
+
+
+def test_the_projection_reads_a_timed_precedes():
+    """60-process-graph.rq on a TimedPrecedes and a plain one: the first is a TimedOrder, the second no more than an order."""
+    g = rdflib.Graph().parse(format="turtle", data="""
+      @prefix pa: <https://w3id.org/2025/pprl/aas#> . @prefix pprl: <https://w3id.org/2025/pprl#> . @prefix e: <urn:p/> .
+      e:A pprl:describes e:a . e:B pprl:describes e:b .
+      e:Timed pa:supplementalSemanticId pprl:directlyPrecedes ; pa:first e:A ; pa:second e:B ; pa:element e:Relation .
+      e:Relation pa:semanticId <https://smartproductionlab.aau.dk/ProcessStructure/Precedes/Relation/1/0> ; pa:value "EndToEnd" .
+      e:Plain pa:supplementalSemanticId pprl:directlyPrecedes ; pa:first e:A ; pa:second e:B .""")
+    made = g.query((ROOT / "PPRL" / "projection" / "60-process-graph.rq").read_text(encoding="utf-8")).graph
+    e = Namespace("urn:p/")
+    (order,) = made.subjects(RDF.type, PPRL.TimedOrder)
+    assert (made.value(order, PPRL.orderFrom), made.value(order, PPRL.orderTo)) == (e.a, e.b)
+    assert made.value(order, PPRL.orderRelation) == rdflib.Literal("EndToEnd")
+    assert not set(made.subjects(RDF.type, PPRL.Guard))
+
+
 def test_the_projection_reads_a_processs_join():
     """60-process-graph.rq on two Process elements as modreg writes them (projection.ttl), one with a Join."""
     g = rdflib.Graph().parse(format="turtle", data="""

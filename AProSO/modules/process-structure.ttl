@@ -25,9 +25,13 @@
 #   │    │    (also where there is no Join), or All
 #   │    └─ Refines [ReferenceElement, 0..1] — the process of the product's Bill of Process this one
 #   │         realises (pprl:refines); steps added for the line (transport, occupy, release) have none
-#   ├─ Precedes [SMC, 1] — the edges, first ends before second starts (pprl:directlyPrecedes);
+#   ├─ Precedes [SMC, 1] — the edges, first ends before second starts, or as a Relation says (pprl:directlyPrecedes);
 #   │    processes with no path between them run in parallel:
 #   │    ├─ Precedes [RelationshipElement, 0..*] — an unguarded edge
+#   │    ├─ TimedPrecedes [AnnotatedRelationshipElement, 0..*] — an edge between other ends of the two, so that they may
+#   │    │    overlap; exactly one annotation:
+#   │    │      Relation [Property xs:string, pprl:orderRelation] — StartToStart: second starts once first has started;
+#   │    │        EndToEnd: second ends once first has ended
 #   │    └─ GuardedPrecedes [AnnotatedRelationshipElement, 0..*] — a guarded edge, second runs only if
 #   │         the guard held when first ended; exactly one annotation:
 #   │           Outcome [ReferenceElement, ExternalReference to the outcome's meaning, pprl:whenOutcome]
@@ -44,10 +48,11 @@
 # Repeat/Until/Count, OnlyIf, the Leaf annotation of an outcome guard and ProcessType. They return later as
 # groups. What the order means for an executor (when a process runs or is skipped, dead-path elimination) is
 # aas-model's execution model, section 17. Validation codes (17.8): graph.leaf, graph.precedes, graph.cycle,
-# graph.guard, graph.guard-outcome, graph.guard-condition, graph.binding, graph.version, graph.join.
+# graph.guard, graph.guard-outcome, graph.guard-condition, graph.relation, graph.binding, graph.version, graph.join.
 # 0.2 (7 Dec 2026): guards, Until, Alternatives (D41 to D45). 0.3 (11 Dec 2026): Claim removed; occupying and
 # releasing are processes like any other (17.4). 0.4: ProcessStructure 2.0, flat (D54). 0.5 (23 Dec 2026): Join.
 # 0.6 (23 Dec 2026): ProcessStructures, one ProcessStructure (3.0, now a collection) per way to make the product (D77).
+# 0.7 (25 Dec 2026): TimedPrecedes, two processes in an order may overlap (D82 (1)).
 
 <https://w3id.org/2025/aproso/modules/process-structure>
   rdf:type owl:Ontology ;
@@ -104,7 +109,7 @@ aproso:RefinesRef rdf:type owl:Class ;
 
 aproso:PrecedesSetSMC rdf:type owl:Class ;
   rdfs:subClassOf aas:SubmodelElementCollection ;
-  rdfs:comment "SMC Precedes — the edges of the graph, plain and guarded." .
+  rdfs:comment "SMC Precedes — the edges of the graph, plain, guarded and timed." .
 
 aproso:PrecedesRel rdf:type owl:Class ;
   rdfs:subClassOf aas:RelationshipElement ;
@@ -113,6 +118,14 @@ aproso:PrecedesRel rdf:type owl:Class ;
 aproso:GuardedPrecedesRel rdf:type owl:Class ;
   rdfs:subClassOf aas:AnnotatedRelationshipElement ;
   rdfs:comment "AnnotatedRelationshipElement Precedes (pprl:directlyPrecedes) with a guard: second starts only after first has ended, and runs only if the guard held then. Exactly one annotation: Outcome or Condition." .
+
+aproso:TimedPrecedesRel rdf:type owl:Class ;
+  rdfs:subClassOf aas:AnnotatedRelationshipElement ;
+  rdfs:comment "AnnotatedRelationshipElement Precedes (pprl:directlyPrecedes) between other ends of its processes, so that they may overlap. Exactly one annotation, Relation; no guard. Who reads it as a plain edge runs the two one after the other: stricter, still right." .
+
+aproso:PrecedesRelationProperty rdf:type owl:Class ;
+  rdfs:subClassOf aas:Property ;
+  rdfs:comment "Property Relation (pprl:orderRelation) — StartToStart: second starts once first has started; EndToEnd: second ends once first has ended, and the order already says that first starts before second does (graph.relation)." .
 
 aproso:GuardOutcomeRef rdf:type owl:Class ;
   rdfs:subClassOf aas:ReferenceElement ;

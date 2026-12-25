@@ -136,6 +136,24 @@ pprl:GuardOutcomeOfEveryCandidateShape a sh:NodeShape ;
         FILTER NOT EXISTS { ?offered pprl:hasOutcome ?outcome . }
       }""" ] .
 
+# A timed order is on an order, and orders the starts or the ends of its two processes (graph.relation). That the first of
+# an EndToEnd order starts before the second does takes the events of the whole graph: modplan and bt-controller check it,
+# no shape does.
+pprl:TimedOrderShape a sh:NodeShape ;
+  sh:targetClass pprl:TimedOrder ;
+  sh:property [ sh:path pprl:orderRelation ; sh:minCount 1 ; sh:maxCount 1 ; sh:in ( "StartToStart" "EndToEnd" ) ;
+                sh:message "A timed order orders StartToStart or EndToEnd." ] ;
+  sh:property [ sh:path pprl:orderFrom ; sh:minCount 1 ; sh:message "A timed order has the first process of its order." ] ;
+  sh:property [ sh:path pprl:orderTo ; sh:minCount 1 ; sh:message "A timed order has the second process of its order." ] ;
+  sh:sparql [
+    sh:message "Timed order {$this}: {?a} does not directly precede {?b}." ;
+    sh:prefixes pprl:prefixes ;
+    sh:select """
+      SELECT $this ?a ?b WHERE {
+        $this pprl:orderFrom ?a ; pprl:orderTo ?b .
+        FILTER NOT EXISTS { ?a pprl:directlyPrecedes ?b . }
+      }""" ] .
+
 # A process joins on Any or All, and one of them (graph.join). That a process has to state one, where the outcomes before
 # it leave open how many of its orders are true, takes running the graph with every outcome: modplan and bt-controller
 # check it, no shape does.
