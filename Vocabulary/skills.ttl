@@ -47,7 +47,7 @@
 # 0.5 (26 Nov): the module level skills of the AP2030 line's stations
 # and the filling module (aas-model's resources), now that a type may be
 # a composite's: Dispensing, Stoppering, Capping, Capture, Loading,
-# Unloading and Scrap, each with the process capability it offers; and
+# Unloading and Rejecting, each with the process capability it offers; and
 # the ModuleControl skills every station has (Occupy, Release, Halt),
 # which contribute no capability (access control and the state machine,
 # commands.ttl). A station's composite runs the primitives of its
@@ -62,7 +62,7 @@
 # realizes Positioning, as Home realizes Referencing; the job that carries
 # the container realizes nothing of its own, since a component realizes a
 # capability through one skill. The jobs still contribute Loading or
-# Unloading. KUKA5's jobs for the scrapping module,
+# Unloading. KUKA5's jobs for the rejecting module,
 # PickReject and CarryToBin, contribute nothing a product can require.
 # 0.8 (21 Dec): a station's skill is named after the capability it
 # offers, as its type (types.ttl) is: Dispensing is Filling, Capture is
@@ -72,7 +72,8 @@
 # person make it reject on demand, FailNext and FailEvery, over ArmFailure
 # and SetFailureRate. These four contribute no capability, so no agent and no
 # planner chooses them; a verdict they forced is reported as forced.
-# Scrapping contributes Rejecting: main's Scrap is Rejecting here (0.8).
+# The rejecting module's skill, called Scrap on main, is Rejecting here (0.8);
+# the module itself, KUKA5's, was called Scrapping until 25 Dec 2026.
 #
 # 0.12 (25 Dec): the pump's primitive is Dispensing and the filling module's
 # composite Filling (Tare, MoveAxis, Dispensing, Home, Weigh). Until 0.8
@@ -223,7 +224,7 @@ skl:PickReject rdf:type owl:Class ; rdfs:subClassOf css:Skill ;
   lab:realizes lab:Positioning .
 
 skl:CarryToBin rdf:type owl:Class ; rdfs:subClassOf css:Skill ;
-  rdfs:label "CarryToBin" ; rdfs:comment "A robot carries the container its gripper holds over the scrap bin, for GripperOpen to drop it (0.7; 0.9)." ;
+  rdfs:label "CarryToBin" ; rdfs:comment "A robot carries the container its gripper holds over the reject bin, for GripperOpen to drop it (0.7; 0.9)." ;
   lab:contributes lab:Rejecting .
 
 skl:GripperClose rdf:type owl:Class ; rdfs:subClassOf css:Skill ;
@@ -271,7 +272,7 @@ skl:Unloading rdf:type owl:Class ; rdfs:subClassOf css:Skill ;
   lab:contributes lab:Unloading .
 
 skl:Rejecting rdf:type owl:Class ; rdfs:subClassOf css:Skill ;
-  rdfs:label "Rejecting" ; rdfs:comment "Take a rejected container off its carrier and discard it (a scrapping module's composite)." ;
+  rdfs:label "Rejecting" ; rdfs:comment "Take a rejected container off its carrier and discard it (a rejecting module's composite)." ;
   lab:contributes lab:Rejecting .
 
 # The resource's own commands: ModuleControl (0.5) ------------------------------

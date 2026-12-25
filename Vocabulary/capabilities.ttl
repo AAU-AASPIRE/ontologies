@@ -213,7 +213,7 @@
 # is lab:Landed or not: lab:Landing sets it down where it stands, so that
 # what it carries rests on a support, lab:Levitating lifts it to move.
 # 0.36 (23 Dec): main merged (its 0.12): a container that did not pass leaves
-# the line at the station with the scrap bin, which offers Rejecting;
+# the line at the station with the reject bin, which offers Rejecting;
 # ContainerType and GraspDiameter characterize it too.
 #
 # 0.35 (23 Dec): lab:comparedAs, how what a product requires of a property is
