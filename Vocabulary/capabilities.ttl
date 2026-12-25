@@ -188,6 +188,10 @@
 # lab:MaintenanceMode, lab:ManualMode), observed from the device; a
 # carrier's lab:Occupancy is what keeps it empty for production.
 #
+# 0.39 (25 Dec): lab:nonconformingValue, the other value of a judgement a
+# resource makes itself (InspectionResult: Failed), so that a module's
+# Boolean answer can be written as one of the two (plan D79 (1)).
+#
 # 0.38 (24 Dec): three meanings the AASs use and nothing stated: how much of
 # a part a product holds (lab:Quantity, lab:QuantityUnit), and how a line's
 # shuttles travel on its table (lab:PlanarRouting).
@@ -238,7 +242,7 @@
 
 <https://smartproductionlab.aau.dk/semantics>
   rdf:type owl:Ontology ;
-  owl:versionInfo "0.38" ;
+  owl:versionInfo "0.39" ;
   owl:imports <http://www.w3id.org/hsu-aut/css> ;
   owl:imports <https://w3id.org/2025/pprl> ;
   owl:imports <http://www.w3id.org/hsu-aut/VDI2860> ;
@@ -277,6 +281,9 @@ lab:classifies rdf:type owl:AnnotationProperty ;
 
 lab:conformingValue rdf:type owl:AnnotationProperty ;
   rdfs:comment "Said of a property whose values classify a container (FillResult, InspectionResult): the value that meets what the product requires. A product's step that requires a capability the property characterizes leaves the container with this value (0.20)." .
+
+lab:nonconformingValue rdf:type owl:AnnotationProperty ;
+  rdfs:comment "Said of a property a resource judges itself (InspectionResult): the value it gives a container that does not meet what is asked, where lab:conformingValue is the one it gives a container that does. A module that answers the judgement as a Boolean named after the conforming value (Passed) gives one or the other (0.39)." .
 
 lab:rateOf rdf:type owl:AnnotationProperty ;
   rdfs:comment "Said of a property: how fast another property changes, per second. A capability that has it and changes the other changes it steadily at that rate, from its start to its end, and runs as long as the change takes (0.10)." .
@@ -706,7 +713,7 @@ lab:InspectionResult rdf:type owl:Class ; rdfs:subClassOf css:Property , pprl:Pr
   rdfs:label "Inspection result" ; lab:valueType "reference" ; lab:cardinality "single" ;
   rdfs:comment "What an inspection judged the container to be: lab:Passed or lab:Failed. It classifies no measured property: the inspecting resource judges it (0.20)." ;
   lab:characterizes lab:Imaging , lab:Inspection ;
-  lab:conformingValue lab:Passed .
+  lab:conformingValue lab:Passed ; lab:nonconformingValue lab:Failed .
 
 lab:Passed rdf:type owl:NamedIndividual ; rdfs:label "Passed" ;
   rdfs:comment "The inspection found nothing wrong with the container (0.20)." .
