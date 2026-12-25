@@ -114,7 +114,7 @@ def test_how_a_property_is_compared_is_one_of_the_known_ways():
 EX = Namespace("https://smartproductionlab.aau.dk/example/types#")
 VIAL = URIRef(BASE + "Product/VialProduct")
 PLANAR_SHUTTLE = URIRef(BASE + "Resource/Component/Shuttle/PlanarShuttle")
-STATION = URIRef(BASE + "Resource/Module/StopperingModule")
+MODULE = URIRef(BASE + "Resource/Module/StopperingModule")
 LIQUID_PRODUCT = ("InnerDiameter", "InnerBottomHeight", "RimHeight", "ContentVolume", "HeldBy")
 SHUTTLE = ("OccupiedBy", "Location", "AbsoluteX", "AbsoluteY", "AbsoluteYaw")
 TABLE = URIRef(BASE + "Resource/System/PlanarTable")
@@ -136,7 +136,7 @@ def members(drop=None):
     g = rdflib.Graph()
     member(g, "Vial1", VIAL, [p for p in LIQUID_PRODUCT if p != drop])
     member(g, "Shuttle1", PLANAR_SHUTTLE, [p for p in SHUTTLE if p != drop], [p for p in ("Mount",) if p != drop])
-    member(g, "Station1", STATION, [p for p in ("OccupiedBy",) if p != drop])
+    member(g, "Module1", MODULE, [p for p in ("OccupiedBy",) if p != drop])
     member(g, "Table1", TABLE, points=[p for p in ("TableBase",) if p != drop])
     return g
 
@@ -156,7 +156,7 @@ def test_members_with_what_their_kind_requires_conform():
     ("HeldBy", "a product has no lab:HeldBy"),                                  # and of Product
     ("Mount", "a shuttle has no lab:Mount"),                                     # the planar shuttle: of Shuttle
     ("AbsoluteY", "a shuttle has no lab:AbsoluteY"),
-    ("OccupiedBy", "a module has no lab:OccupiedBy"),                           # the station: of Module
+    ("OccupiedBy", "a module has no lab:OccupiedBy"),                           # the module: of Module
     ("TableBase", "a planar table has no lab:TableBase"),
 ])
 def test_a_member_missing_what_a_kind_above_it_requires_is_found(missing, message):
@@ -204,6 +204,12 @@ def mandatory_meanings(document):
         for element in submodel.get("submodelElements", []):
             walk(element, f"{submodel['idShort']}/{element['idShort']}", one(submodel))
     return {LAB.hasProperty: knowledge, LAB.hasPoint: points}
+
+
+def test_a_module_is_called_module_and_nothing_else(types):
+    """One word for one thing (types 0.4): "station" stands only where the vocabulary says not to use it."""
+    said = {str(p.relative_to(ROOT)): n for p in sorted(ROOT.rglob("*.ttl")) if (n := p.read_text(encoding="utf-8").lower().count("station"))}
+    assert said == {"Vocabulary/types.ttl": 2}
 
 
 @pytest.mark.skipif(not TYPE_FILES, reason=f"no Type AASs at {AAS_MODEL} (clone AAU-AASPIRE/aas-model beside this)")

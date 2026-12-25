@@ -31,7 +31,7 @@
 # v0.14 (28 Oct): the lab's shared AAS model (aas-model) has a Variables submodel with the shape
 # decided for operational data: live values as Properties, and State, Measurements and Log holding
 # time series. It replaces ARSO's Operational Data (operational-data.ttl until v0.13): one model for
-# the lab's stations and the modules. A data point is a Variable; its meaning moves from its
+# all the lab's modules. A data point is a Variable; its meaning moves from its
 # semanticId to its supplemental semanticId. The coordinates (v0.13) are in Measurements, with
 # semanticIds below .../variables/. The inside of a time series is aas-model's and IDTA 02008's and
 # is not described here.

@@ -30,14 +30,17 @@
 # the class is directly below Resource. The IRIs are not in the lab
 # vocabulary's namespace because the AASs had them first.
 #
+# 0.4 (25 Dec): module is the one word for the unit that works on
+# products; "station", used beside it until now, is gone everywhere.
+#
 # 0.3 (25 Dec): the rejecting module and its bin (vocabulary 0.40).
 #
 # 0.2 (22 Dec): the operator, a resource like a module (plan D63).
 #
 # 0.1 (1 Dec): the resources as ARSO has its kinds (module, component,
 # system), with shuttles and software; neither protocol
-# (MqttOperationalStation and the like), nor a grouping by what a
-# resource does (Station, ProcessingStation, HandlingStation), nor one by
+# (MqttOperationalModule and the like), nor a grouping by what a
+# resource does (ProcessingModule, HandlingModule), nor one by
 # what it has (PhysicalResource, OperationalResource) is a kind.
 # Systems: a production system, a production line, a planar table.
 # Product with LiquidProduct (Vial-, Cartridge-, SyringeProduct) and Part
@@ -46,7 +49,7 @@
 
 <https://smartproductionlab.aau.dk/semantics/types>
   rdf:type owl:Ontology ;
-  owl:versionInfo "0.3" ;
+  owl:versionInfo "0.4" ;
   owl:imports <http://www.w3id.org/hsu-aut/css> ;
   owl:imports <https://smartproductionlab.aau.dk/semantics> ;
   rdfs:comment "The kinds of resource, product and process of the AAU Smart Production Lab: the classes the asset types of its AASs name, in one tree." .
@@ -77,7 +80,7 @@ lab:hasPoint rdf:type owl:ObjectProperty ;
 
 <Resource/Module> rdf:type owl:Class ; rdfs:subClassOf <Resource> ;
   rdfs:label "Module" ;
-  rdfs:comment "The unit of plug and produce: a station of the line on its own controller, made of components (ARSO's resource AAS). It is under module control: it serves one task at a time, the head of its process queue (lab:OccupiedBy). The AP2030 stations are modules, as the lab's IEC 61499 modules are." .
+  rdfs:comment "The unit of plug and produce: a part of the line on its own controller, made of components (ARSO's resource AAS). It is under module control: it serves one task at a time, the head of its process queue (lab:OccupiedBy). This is its one name, also where others say station; where a carrier stands to be served is the module's processing point, not the module (0.4)." .
 
 <Resource/Module/StopperingModule> rdf:type owl:Class ; rdfs:subClassOf <Resource/Module> ;
   rdfs:label "Stoppering module" ;

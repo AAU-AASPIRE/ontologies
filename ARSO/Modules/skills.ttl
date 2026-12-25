@@ -472,7 +472,7 @@ arso:SkillTimeoutSMC rdf:type owl:Class ;
 # A skill described without its commands: the Operation that starts it and the
 # action it invokes (SkillOperationElement and SkillInterfaceReferenceRef above,
 # directly in the skill). It is what the generation pipeline writes for the
-# MQTT stations, and stays valid.
+# MQTT modules, and stays valid.
 #################################################################
 
 arso:SkillStateMachineProperty rdf:type owl:Class ;

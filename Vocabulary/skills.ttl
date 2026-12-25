@@ -44,13 +44,13 @@
 # same, and the two have to agree. The types declared so far are
 # unchanged.
 #
-# 0.5 (26 Nov): the module level skills of the AP2030 line's stations
+# 0.5 (26 Nov): the module level skills of the AP2030 line's modules
 # and the filling module (aas-model's resources), now that a type may be
 # a composite's: Dispensing, Stoppering, Capping, Capture, Loading,
 # Unloading and Rejecting, each with the process capability it offers; and
-# the ModuleControl skills every station has (Occupy, Release, Halt),
+# the ModuleControl skills every module has (Occupy, Release, Halt),
 # which contribute no capability (access control and the state machine,
-# commands.ttl). A station's composite runs the primitives of its
+# commands.ttl). A module's composite runs the primitives of its
 # components; where those are not declared yet, its type says what it
 # offers.
 #
@@ -64,7 +64,7 @@
 # capability through one skill. The jobs still contribute Loading or
 # Unloading. KUKA5's jobs for the rejecting module,
 # PickReject and CarryToBin, contribute nothing a product can require.
-# 0.8 (21 Dec): a station's skill is named after the capability it
+# 0.8 (21 Dec): a module's skill is named after the capability it
 # offers, as its type (types.ttl) is: Dispensing is Filling, Capture is
 # Inspection, Scrap is Rejecting.
 #
@@ -242,15 +242,15 @@ skl:AwaitJob rdf:type owl:Class ; rdfs:subClassOf css:Skill ;
 # Module level skills: composites (0.5) ----------------------------------------
 
 skl:Filling rdf:type owl:Class ; rdfs:subClassOf css:Skill ;
-  rdfs:label "Filling" ; rdfs:comment "Fill a container: move the needle in, dispense the volume, move it out, weigh (a filling station's composite)." ;
+  rdfs:label "Filling" ; rdfs:comment "Fill a container: move the needle in, dispense the volume, move it out, weigh (a filling module's composite)." ;
   lab:contributes lab:Filling .
 
 skl:Stoppering rdf:type owl:Class ; rdfs:subClassOf css:Skill ;
-  rdfs:label "Stoppering" ; rdfs:comment "Place a stopper on a filled container and press it in (a composite of a stoppering station or module)." ;
+  rdfs:label "Stoppering" ; rdfs:comment "Place a stopper on a filled container and press it in (a composite of a stoppering module)." ;
   lab:contributes lab:Stoppering .
 
 skl:Capping rdf:type owl:Class ; rdfs:subClassOf css:Skill ;
-  rdfs:label "Capping" ; rdfs:comment "Put a cap on a stoppered container and fasten it (a composite of a capping station or module)." ;
+  rdfs:label "Capping" ; rdfs:comment "Put a cap on a stoppered container and fasten it (a composite of a capping module)." ;
   lab:contributes lab:Capping .
 
 skl:Inspection rdf:type owl:Class ; rdfs:subClassOf css:Skill ;
@@ -264,11 +264,11 @@ skl:FailEvery rdf:type owl:Class ; rdfs:subClassOf css:Skill ;
   rdfs:label "FailEvery" ; rdfs:comment "Have the inspection module reject every nth container, none for 0 (a composite); contributes no capability (0.8)." .
 
 skl:Loading rdf:type owl:Class ; rdfs:subClassOf css:Skill ;
-  rdfs:label "Loading" ; rdfs:comment "Place a container on the carrier that takes it through the line (a composite of a loading station or module)." ;
+  rdfs:label "Loading" ; rdfs:comment "Place a container on the carrier that takes it through the line (a composite of a loading module)." ;
   lab:contributes lab:Loading .
 
 skl:Unloading rdf:type owl:Class ; rdfs:subClassOf css:Skill ;
-  rdfs:label "Unloading" ; rdfs:comment "Take a container off its carrier (a composite of an unloading station or module)." ;
+  rdfs:label "Unloading" ; rdfs:comment "Take a container off its carrier (a composite of an unloading module)." ;
   lab:contributes lab:Unloading .
 
 skl:Rejecting rdf:type owl:Class ; rdfs:subClassOf css:Skill ;

@@ -8,8 +8,8 @@
 # execution model, section 17.7, as the projection of its Process AAS and the resources' AASs would
 # create it. One vial: occupy a shuttle (open: either shuttle), move to the filling module (occupied
 # beside the move, released after Filling), then by Filling's outcome to unloading or to rejection
-# (Rejecting stands for any reaction; the example line has no such station); the shuttle is released
-# once a station has taken the vial. Occupying and Releasing are leaves like any other. Used by
+# (Rejecting stands for any reaction; the example line has no such module); the shuttle is released
+# once a module has taken the vial. Occupying and Releasing are leaves like any other. Used by
 # checks/test_ontology.py.
 
 #################################################################
@@ -28,21 +28,21 @@ ex:OccupyModule a pprl:LeafProcess ; css:requiresCapability ex:ReqOccupyModule ;
 ex:Filling a pprl:LeafProcess ; css:requiresCapability ex:ReqFilling ; pprl:executedByRole ex:FillingModuleRole .
 ex:ReleaseModule a pprl:LeafProcess ; css:requiresCapability ex:ReqReleaseModule ; pprl:executedByRole ex:FillingModuleRole .
 ex:MoveToUnloading a pprl:LeafProcess ; css:requiresCapability ex:ReqMove2 ; pprl:executedByRole ex:ShuttleRole .
-ex:OccupyUnloading a pprl:LeafProcess ; css:requiresCapability ex:ReqOccupyUnloading ; pprl:executedByRole ex:UnloadingStationRole .
-ex:Unloading a pprl:LeafProcess ; css:requiresCapability ex:ReqUnloading ; pprl:executedByRole ex:UnloadingStationRole .
-ex:ReleaseUnloading a pprl:LeafProcess ; css:requiresCapability ex:ReqReleaseUnloading ; pprl:executedByRole ex:UnloadingStationRole .
+ex:OccupyUnloading a pprl:LeafProcess ; css:requiresCapability ex:ReqOccupyUnloading ; pprl:executedByRole ex:UnloadingModuleRole .
+ex:Unloading a pprl:LeafProcess ; css:requiresCapability ex:ReqUnloading ; pprl:executedByRole ex:UnloadingModuleRole .
+ex:ReleaseUnloading a pprl:LeafProcess ; css:requiresCapability ex:ReqReleaseUnloading ; pprl:executedByRole ex:UnloadingModuleRole .
 ex:MoveToRejection a pprl:LeafProcess ; css:requiresCapability ex:ReqMove3 ; pprl:executedByRole ex:ShuttleRole .
-ex:OccupyRejection a pprl:LeafProcess ; css:requiresCapability ex:ReqOccupyRejection ; pprl:executedByRole ex:RejectionStationRole .
-ex:Rejecting a pprl:LeafProcess ; css:requiresCapability ex:ReqRejecting ; pprl:executedByRole ex:RejectionStationRole .
-ex:ReleaseRejection a pprl:LeafProcess ; css:requiresCapability ex:ReqReleaseRejection ; pprl:executedByRole ex:RejectionStationRole .
+ex:OccupyRejection a pprl:LeafProcess ; css:requiresCapability ex:ReqOccupyRejection ; pprl:executedByRole ex:RejectionModuleRole .
+ex:Rejecting a pprl:LeafProcess ; css:requiresCapability ex:ReqRejecting ; pprl:executedByRole ex:RejectionModuleRole .
+ex:ReleaseRejection a pprl:LeafProcess ; css:requiresCapability ex:ReqReleaseRejection ; pprl:executedByRole ex:RejectionModuleRole .
 ex:ReleaseShuttle a pprl:LeafProcess ; css:requiresCapability ex:ReqReleaseShuttle ; pprl:executedByRole ex:ShuttleRole .
 
-# The roles (D53): resources by type; the rejection station has no type, so the role is restricted to it.
+# The roles (D53): resources by type; the rejection module has no type, so the role is restricted to it.
 ex:ShuttleRole a pprl:ResourceRole ; pprl:roleType ex:ShuttleType .
 ex:FillingModuleRole a pprl:ResourceRole ; pprl:roleType ex:FillingModuleType .
-ex:UnloadingStationRole a pprl:ResourceRole ; pprl:roleType ex:UnloadingStationType ; pprl:distinctFrom ex:ShuttleRole .
-ex:RejectionStationRole a pprl:ResourceRole ; pprl:restrictedTo ex:RejectionStation .
-ex:ShuttleType a css:Resource . ex:FillingModuleType a css:Resource . ex:UnloadingStationType a css:Resource .
+ex:UnloadingModuleRole a pprl:ResourceRole ; pprl:roleType ex:UnloadingModuleType ; pprl:distinctFrom ex:ShuttleRole .
+ex:RejectionModuleRole a pprl:ResourceRole ; pprl:restrictedTo ex:RejectionModule .
+ex:ShuttleType a css:Resource . ex:FillingModuleType a css:Resource . ex:UnloadingModuleType a css:Resource .
 
 ex:OccupyShuttle pprl:directlyPrecedes ex:MoveToModule .
 ex:MoveToModule pprl:directlyPrecedes ex:Filling .
@@ -78,7 +78,7 @@ ex:Shuttle1 a css:Resource ; css:providesCapability ex:OffMove1 , ex:OffOccupy1 
 ex:Shuttle2 a css:Resource ; css:providesCapability ex:OffMove2 , ex:OffOccupy2 , ex:OffRelease2 .
 ex:FillingModule a css:Resource ; css:providesCapability ex:OffFilling , ex:OffOccupyModule , ex:OffReleaseModule .
 ex:UnloadingModule a css:Resource ; css:providesCapability ex:OffUnloading , ex:OffOccupyUnloading , ex:OffReleaseUnloading .
-ex:RejectionStation a css:Resource ; css:providesCapability ex:OffRejecting , ex:OffOccupyRejection , ex:OffReleaseRejection .
+ex:RejectionModule a css:Resource ; css:providesCapability ex:OffRejecting , ex:OffOccupyRejection , ex:OffReleaseRejection .
 
 ex:OffMove1 a pprl:OfferedCapability . ex:OffMove2 a pprl:OfferedCapability .
 ex:OffFilling a pprl:OfferedCapability ; pprl:hasOutcome lab:InTolerance , lab:OutOfTolerance .

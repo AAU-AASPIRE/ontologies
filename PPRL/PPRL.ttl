@@ -357,7 +357,7 @@ pprl:orderTo rdf:type owl:ObjectProperty , owl:FunctionalProperty ;
 
 pprl:orderRelation rdf:type owl:DatatypeProperty , owl:FunctionalProperty ;
   rdfs:domain pprl:TimedOrder ; rdfs:range xsd:string ;
-  rdfs:comment "What a timed order orders: \"StartToStart\", the second starts once the first has started; \"EndToEnd\", the second ends once the first has ended (AProSO's Relation). Two processes may have one of each: the carrier's move that starts once the station's Occupying has its turn and ends once it has the station." .
+  rdfs:comment "What a timed order orders: \"StartToStart\", the second starts once the first has started; \"EndToEnd\", the second ends once the first has ended (AProSO's Relation). Two processes may have one of each: the carrier's move that starts once the module's Occupying has its turn and ends once it has the module." .
 
 pprl:joinsOn rdf:type owl:DatatypeProperty , owl:FunctionalProperty ;
   rdfs:domain pprl:LeafProcess ; rdfs:range xsd:string ;
