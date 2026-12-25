@@ -188,6 +188,10 @@
 # lab:MaintenanceMode, lab:ManualMode), observed from the device; a
 # carrier's lab:Occupancy is what keeps it empty for production.
 #
+# 0.40 (25 Dec): failed containers go into a bin (types.ttl 0.3) at a module
+# of their own, so no nest is for them: lab:Rejection, a nest's purpose, is
+# deprecated; it stays for AASs and records written with it.
+#
 # 0.39 (25 Dec): lab:nonconformingValue, the other value of a judgement a
 # resource makes itself (InspectionResult: Failed), so that a module's
 # Boolean answer can be written as one of the two (plan D79 (1)).
@@ -242,7 +246,7 @@
 
 <https://smartproductionlab.aau.dk/semantics>
   rdf:type owl:Ontology ;
-  owl:versionInfo "0.39" ;
+  owl:versionInfo "0.40" ;
   owl:imports <http://www.w3id.org/hsu-aut/css> ;
   owl:imports <https://w3id.org/2025/pprl> ;
   owl:imports <http://www.w3id.org/hsu-aut/VDI2860> ;
@@ -856,17 +860,17 @@ lab:ServicePoint lab:placeTolerance 5.0 .
 
 lab:MountedAt rdf:type owl:Class ; rdfs:subClassOf css:Property ;
   rdfs:label "Mounted at" ; lab:valueType "reference" ; lab:cardinality "single" ;
-  rdfs:comment "The module a nest is mounted at (its AAS, by reference), where that module's robot reaches it; none while the nest is carried away. Asserted, the nest's (0.22)." .
+  rdfs:comment "The module a nest or a bin is mounted at (its AAS, by reference), where that module's robot reaches it; none while it is carried away. Asserted, the nest's or the bin's (0.22, 0.40)." .
 
 lab:NestPurpose rdf:type owl:Class ; rdfs:subClassOf css:Property ;
   rdfs:label "Nest purpose" ; lab:valueType "reference" ; lab:cardinality "single" ;
-  rdfs:comment "What a nest is for at the station it is mounted at: lab:Supply (units are taken from it), lab:Delivery (finished units are put into it) or lab:Rejection (rejected units are put into it). Asserted, the nest's; an order names no nest, the station's nests serve it (0.24)." .
+  rdfs:comment "What a nest is for at the station it is mounted at: lab:Supply (units are taken from it) or lab:Delivery (finished units are put into it). Asserted, the nest's; an order names no nest, the station's nests serve it (0.24). Rejected units go into a bin, not a nest (0.40)." .
 lab:Supply rdf:type owl:NamedIndividual ; rdfs:label "Supply" ;
   rdfs:comment "A nest units are taken from onto the line (0.24)." .
 lab:Delivery rdf:type owl:NamedIndividual ; rdfs:label "Delivery" ;
   rdfs:comment "A nest finished units are put into (0.24)." .
-lab:Rejection rdf:type owl:NamedIndividual ; rdfs:label "Rejection" ;
-  rdfs:comment "A nest rejected units are put into (0.24)." .
+lab:Rejection rdf:type owl:NamedIndividual ; owl:deprecated true ; rdfs:label "Rejection" ;
+  rdfs:comment "Until 0.39 a nest rejected units are put into (0.24); a bin at a rejecting module takes them now (0.40)." .
 
 lab:Material rdf:type owl:Class ; rdfs:subClassOf css:Property ;
   rdfs:label "Material" ; lab:valueType "reference" ; lab:cardinality "single" ;
