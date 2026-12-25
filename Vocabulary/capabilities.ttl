@@ -188,6 +188,11 @@
 # lab:MaintenanceMode, lab:ManualMode), observed from the device; a
 # carrier's lab:Occupancy is what keeps it empty for production.
 #
+# 0.42 (25 Dec): what a module is loaded with and how much of it is left
+# (aaspire-internal docs/plan-bco.md, plan D51 (5)): lab:Material of a module
+# too, lab:MaterialLot, lab:MaterialAmount; whether a lot may be used,
+# lab:LotStatus (lab:LotQuarantined, lab:LotReleased, lab:LotRejected).
+#
 # 0.41 (25 Dec): how a carrier's lab:Location follows from its position is said
 # by the carrier's AAS (the variable's Derivation, aas-model
 # docs/execution-model.md 7.2, plan D82 (2)), no longer by lab:placeTolerance,
@@ -252,7 +257,7 @@
 
 <https://smartproductionlab.aau.dk/semantics>
   rdf:type owl:Ontology ;
-  owl:versionInfo "0.41" ;
+  owl:versionInfo "0.42" ;
   owl:imports <http://www.w3id.org/hsu-aut/css> ;
   owl:imports <https://w3id.org/2025/pprl> ;
   owl:imports <http://www.w3id.org/hsu-aut/VDI2860> ;
@@ -885,7 +890,25 @@ lab:Rejection rdf:type owl:NamedIndividual ; owl:deprecated true ; rdfs:label "R
 
 lab:Material rdf:type owl:Class ; rdfs:subClassOf css:Property ;
   rdfs:label "Material" ; lab:valueType "reference" ; lab:cardinality "single" ;
-  rdfs:comment "What a holder holds for the line to use (a supply nest's empty containers; later a module's liquid, stoppers, caps): the part's asset, as a product's bill of material names its part, so a product can be checked against what the line holds; none if it holds nothing. Asserted when it is loaded (0.24)." .
+  rdfs:comment "What a holder holds for the line to use (a supply nest's empty containers; a module's liquid, stoppers or caps): the part's asset, as a product's bill of material names its part, so a product can be checked against what the line holds; none if it holds nothing. A nest's is asserted when it is loaded (0.24), a module's observed from what its AAS says it was loaded with (its Parameters' MaterialLoad; 0.42)." .
+
+lab:MaterialLot rdf:type owl:Class ; rdfs:subClassOf css:Property ;
+  rdfs:label "Material lot" ; lab:valueType "reference" ; lab:cardinality "single" ;
+  rdfs:comment "The lot of its lab:Material a holder is loaded with (the lot's AAS, by reference); none if it holds nothing. One lot at a time, so what a container was made with follows from when it was made. Observed from what the module's AAS says it was loaded with (its Parameters' MaterialLoad; 0.42)." .
+
+lab:MaterialAmount rdf:type owl:Class ; rdfs:subClassOf css:Property ;
+  rdfs:label "Material amount" ; lab:valueType "number" ; lab:cardinality "single" ;
+  rdfs:comment "How much of its lab:Material a holder has left, in the unit it was loaded in (pieces, mL). Asserted: set when it is loaded, taken from by the effects of the capabilities that use it (lab:Stoppering one stopper, lab:Filling the volume it fills); observed where the resource measures it itself (0.42)." .
+
+lab:LotStatus rdf:type owl:Class ; rdfs:subClassOf css:Property ;
+  rdfs:label "Lot status" ; lab:valueType "reference" ; lab:cardinality "single" ;
+  rdfs:comment "Whether a lot may be used (GMP): lab:LotQuarantined until it is decided, then lab:LotReleased or lab:LotRejected. Asserted by who decides it (0.42)." .
+lab:LotQuarantined rdf:type owl:NamedIndividual ; rdfs:label "Quarantined" ;
+  rdfs:comment "Received or made, not yet decided on: not to be used (0.42)." .
+lab:LotReleased rdf:type owl:NamedIndividual ; rdfs:label "Released" ;
+  rdfs:comment "Released for use, until it expires (0.42)." .
+lab:LotRejected rdf:type owl:NamedIndividual ; rdfs:label "Rejected" ;
+  rdfs:comment "Not to be used (0.42)." .
 
 lab:OccupiedBy rdf:type owl:Class ; rdfs:subClassOf css:Property ;
   rdfs:label "Occupied by" ; lab:valueType "reference" ; lab:cardinality "single" ;
