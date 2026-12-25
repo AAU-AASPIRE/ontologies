@@ -188,6 +188,12 @@
 # lab:MaintenanceMode, lab:ManualMode), observed from the device; a
 # carrier's lab:Occupancy is what keeps it empty for production.
 #
+# 0.41 (25 Dec): how a carrier's lab:Location follows from its position is said
+# by the carrier's AAS (the variable's Derivation, aas-model
+# docs/execution-model.md 7.2, plan D82 (2)), no longer by lab:placeTolerance,
+# which is deprecated: controllers from before read it. lab:CarrierPoint, the
+# kinds of place a carrier can be at.
+#
 # 0.40 (25 Dec): failed containers go into a bin (types.ttl 0.3) at a module
 # of their own, so no nest is for them: lab:Rejection, a nest's purpose, is
 # deprecated; it stays for AASs and records written with it.
@@ -246,7 +252,7 @@
 
 <https://smartproductionlab.aau.dk/semantics>
   rdf:type owl:Ontology ;
-  owl:versionInfo "0.40" ;
+  owl:versionInfo "0.41" ;
   owl:imports <http://www.w3id.org/hsu-aut/css> ;
   owl:imports <https://w3id.org/2025/pprl> ;
   owl:imports <http://www.w3id.org/hsu-aut/VDI2860> ;
@@ -268,8 +274,8 @@ lab:derived rdf:type owl:AnnotationProperty ;
 lab:comparedAs rdf:type owl:AnnotationProperty ;
   rdfs:comment "Of a property a product can require: how it is compared with what a resource states. Setting: chosen per job, so what is required lies within what is offered (a fill volume). Guarantee: what the resource achieves, so what is offered lies within what is required (a fill error). Characteristic: equal to the offered value, or one of the offered values (a container type). Result: what a finished product is checked against, and Material: a fact of what is processed; neither is asked of a resource (0.35)." .
 
-lab:placeTolerance rdf:type owl:AnnotationProperty ;
-  rdfs:comment "Of a kind of place: the distance in mm within which a carrier's position is at a place of that kind (0.11)." .
+lab:placeTolerance rdf:type owl:AnnotationProperty ; owl:deprecated true ;
+  rdfs:comment "Until 0.40, of a kind of place: the distance in mm within which a carrier's position is at a place of that kind (0.11). The carrier's AAS says it now, in the Derivation of its lab:Location (0.41)." .
 
 lab:characterizes rdf:type owl:AnnotationProperty ;
   rdfs:comment "A capability this property describes." .
@@ -742,13 +748,17 @@ lab:InspectionMethod rdf:type owl:Class ; rdfs:subClassOf css:Property ;
 
 lab:PointOfInterest rdf:type owl:Class ;
   rdfs:label "Point of interest" ;
-  rdfs:comment "A place on a module, stated by its pose in the module's frame, where something happens to a product." .
+  rdfs:comment "A place on a module or a line, stated by its pose in that one's frame, where something happens to a product or a carrier." .
 
-lab:TransferPoint rdf:type owl:Class ; rdfs:subClassOf lab:PointOfInterest ;
+lab:CarrierPoint rdf:type owl:Class ; rdfs:subClassOf lab:PointOfInterest ;
+  rdfs:label "Carrier point" ;
+  rdfs:comment "A point a carrier can stand at: what a carrier's lab:Location may be. Its pose in the line's root frame is state (lab:AbsoluteX, lab:AbsoluteY, lab:AbsoluteYaw), to compare a carrier's with (0.41)." .
+
+lab:TransferPoint rdf:type owl:Class ; rdfs:subClassOf lab:CarrierPoint ;
   rdfs:label "Transfer point" ;
   rdfs:comment "Where a shuttle passes on the table on its way to a station. Since 0.17 no target of a planned move: the planar table waits and queues the moves to a station's points itself." .
 
-lab:ProcessingPoint rdf:type owl:Class ; rdfs:subClassOf lab:PointOfInterest ;
+lab:ProcessingPoint rdf:type owl:Class ; rdfs:subClassOf lab:CarrierPoint ;
   rdfs:label "Processing point" ;
   rdfs:comment "Where the module's process acts on the container: where the needle enters, where the press comes down. A capability that needs its unit there says so (Location of the unit); a shuttle is sent to it, in the planar table's frame (0.17)." .
 
@@ -761,7 +771,7 @@ lab:PlacePoint rdf:type owl:Class ; rdfs:subClassOf lab:PointOfInterest ;
   rdfs:comment "Where a robot or gripper puts a container or a part down." .
 
 
-lab:ServicePoint rdf:type owl:Class ;
+lab:ServicePoint rdf:type owl:Class ; rdfs:subClassOf lab:CarrierPoint ;
   rdfs:label "Service point" ;
   rdfs:comment "A line's place where a person reaches a carrier: where carriers enter the line in a batch changeover, and where one that failed is emptied, serviced or taken out. Clear of every station's point, so what stands there blocks nobody. A coordinate of the line's AAS relative to its table's base; a carrier is sent to it in Maintenance only (0.33)." .
 
@@ -835,7 +845,7 @@ lab:QuantityUnit rdf:type owl:Class ;
 
 lab:Location rdf:type owl:Class ; rdfs:subClassOf css:Property ;
   rdfs:label "Location" ; lab:valueType "reference" ; lab:cardinality "single" ; lab:derived true ;
-  rdfs:comment "Where a carrier is: the place whose projected position (AbsoluteX, AbsoluteY) is within the place kind's lab:placeTolerance of the carrier's own; none if no place is. A unit's is where the resource holding it is (HeldBy, transitively; 0.17). Derived, never stored (0.11)." ;
+  rdfs:comment "Where a carrier is: the place (a lab:CarrierPoint) that the Derivation of this variable in the carrier's AAS gives (0.41), for a carrier that reports its position the place that position is at; none if it gives none. A unit's is where the resource holding it is (HeldBy, transitively; 0.17). Derived, never stored (0.11)." ;
   lab:characterizes lab:Transporting .
 
 lab:AbsoluteX rdf:type owl:Class ; rdfs:subClassOf css:Property ;
@@ -854,6 +864,7 @@ lab:AbsoluteYaw rdf:type owl:Class ; rdfs:subClassOf css:Property ;
   rdfs:label "Absolute yaw" ; lab:valueType "number" ; lab:unit "deg" ; lab:cardinality "single" ;
   rdfs:comment "The turn about Z of a pose in the line's root frame, above -180 and up to 180: a coordinate composed along its RelativeTo chain, or a carrier's mount as its reported pose places it. A carrier sent to a place takes the place's (0.37)." .
 
+# (deprecated in 0.41, for controllers from before)
 lab:TransferPoint lab:placeTolerance 5.0 .
 lab:ProcessingPoint lab:placeTolerance 5.0 .
 lab:ServicePoint lab:placeTolerance 5.0 .
