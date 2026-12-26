@@ -188,6 +188,13 @@
 # lab:MaintenanceMode, lab:ManualMode), observed from the device; a
 # carrier's lab:Occupancy is what keeps it empty for production.
 #
+# 0.43 (26 Dec): the line changed over between two orders (aaspire-internal
+# docs/plan-bco.md, plan D85): lab:ModulePlace, where a module can stand, and
+# lab:StoragePlace, where it is kept meanwhile; lab:InstalledAt, which of them
+# it is at; what a person does for it, lab:MountModule, lab:DismountModule,
+# lab:Replenish and lab:RemoveMaterial; lab:AmountWanted, how much a module is
+# to hold for the orders to come.
+#
 # 0.42 (25 Dec): what a module is loaded with and how much of it is left
 # (aaspire-internal docs/plan-bco.md, plan D51 (5)): lab:Material of a module
 # too, lab:MaterialLot, lab:MaterialAmount; whether a lot may be used,
@@ -257,7 +264,7 @@
 
 <https://smartproductionlab.aau.dk/semantics>
   rdf:type owl:Ontology ;
-  owl:versionInfo "0.42" ;
+  owl:versionInfo "0.43" ;
   owl:imports <http://www.w3id.org/hsu-aut/css> ;
   owl:imports <https://w3id.org/2025/pprl> ;
   owl:imports <http://www.w3id.org/hsu-aut/VDI2860> ;
@@ -428,6 +435,18 @@ lab:ClearFault rdf:type owl:Class ; rdfs:subClassOf lab:OperatorCapability ;
 
 lab:InspectUnit rdf:type owl:Class ; rdfs:subClassOf lab:OperatorCapability ;
   rdfs:label "Inspect unit" ; rdfs:comment "Look at a container whose state is in question after a failure and say what it is found to be (lab:UnitCondition). Not lab:Inspection, the product's own check (0.32)." .
+
+lab:MountModule rdf:type owl:Class ; rdfs:subClassOf lab:OperatorCapability ;
+  rdfs:label "Mount module" ; rdfs:comment "Take a module from where it is kept to a free place of the line, plug it in and start it (lab:InstalledAt; 0.43)." .
+
+lab:DismountModule rdf:type owl:Class ; rdfs:subClassOf lab:OperatorCapability ;
+  rdfs:label "Dismount module" ; rdfs:comment "Stop a module that serves no task, unplug it and take it from its place of the line to where it is kept (lab:InstalledAt; 0.43)." .
+
+lab:Replenish rdf:type owl:Class ; rdfs:subClassOf lab:OperatorCapability ;
+  rdfs:label "Replenish" ; rdfs:comment "Load a module that serves no task with a material it uses up, from one lot, up to at least its lab:AmountWanted, and say which lot and how much it holds then (0.43)." .
+
+lab:RemoveMaterial rdf:type owl:Class ; rdfs:subClassOf lab:OperatorCapability ;
+  rdfs:label "Remove material" ; rdfs:comment "Take what is left of a module's material out of it, so that it can be loaded with another material or another lot (0.43)." .
 
 lab:Imaging rdf:type owl:Class ; rdfs:subClassOf css:Capability , lab:AuxiliaryCapability , vdi2860:Pruefen ;
   rdfs:label "Imaging" ; rdfs:comment "Take an image of the container and judge it." ;
@@ -781,6 +800,15 @@ lab:ServicePoint rdf:type owl:Class ; rdfs:subClassOf lab:CarrierPoint ;
   rdfs:comment "A line's place where a person reaches a carrier: where carriers enter the line in a batch changeover, and where one that failed is emptied, serviced or taken out. Clear of every module's point, so what stands there blocks nobody. A coordinate of the line's AAS relative to its table's base; a carrier is sent to it in Maintenance only (0.33)." .
 
 
+lab:ModulePlace rdf:type owl:Class ; rdfs:subClassOf lab:PointOfInterest ;
+  rdfs:label "Module place" ;
+  rdfs:comment "Where a module can stand at a line, one at a time: a coordinate of the line's AAS relative to its table's base, the pose a module's base has there. No point a carrier stands at (0.43)." .
+
+lab:StoragePlace rdf:type owl:Class ; rdfs:subClassOf lab:PointOfInterest ;
+  rdfs:label "Storage place" ;
+  rdfs:comment "Where the modules of a line that are not on it are kept, as many as there are: an element of the line's AAS; its pose says nothing (0.43)." .
+
+
 #################################################################
 # Parts of the planar table (0.4)
 #################################################################
@@ -878,6 +906,10 @@ lab:MountedAt rdf:type owl:Class ; rdfs:subClassOf css:Property ;
   rdfs:label "Mounted at" ; lab:valueType "reference" ; lab:cardinality "single" ;
   rdfs:comment "The module a nest or a bin is mounted at (its AAS, by reference), where that module's robot reaches it; none while it is carried away. Asserted, the nest's or the bin's (0.22, 0.40)." .
 
+lab:InstalledAt rdf:type owl:Class ; rdfs:subClassOf css:Property ;
+  rdfs:label "Installed at" ; lab:valueType "reference" ; lab:cardinality "single" ;
+  rdfs:comment "Where a module of a line is: one of its lab:ModulePlace, or its lab:StoragePlace while it is off the line; none for one that is bolted down. Observed from what the module's AAS says of it (its Parameters' Installation; 0.43)." .
+
 lab:NestPurpose rdf:type owl:Class ; rdfs:subClassOf css:Property ;
   rdfs:label "Nest purpose" ; lab:valueType "reference" ; lab:cardinality "single" ;
   rdfs:comment "What a nest is for at the module it is mounted at: lab:Supply (units are taken from it) or lab:Delivery (finished units are put into it). Asserted, the nest's; an order names no nest, the module's nests serve it (0.24). Rejected units go into a bin, not a nest (0.40)." .
@@ -899,6 +931,10 @@ lab:MaterialLot rdf:type owl:Class ; rdfs:subClassOf css:Property ;
 lab:MaterialAmount rdf:type owl:Class ; rdfs:subClassOf css:Property ;
   rdfs:label "Material amount" ; lab:valueType "number" ; lab:cardinality "single" ;
   rdfs:comment "How much of its lab:Material a holder has left, in the unit it was loaded in (pieces, mL). Asserted: set when it is loaded, taken from by the effects of the capabilities that use it (lab:Stoppering one stopper, lab:Filling the volume it fills); observed where the resource measures it itself (0.42)." .
+
+lab:AmountWanted rdf:type owl:Class ; rdfs:subClassOf css:Property ;
+  rdfs:label "Amount wanted" ; lab:valueType "number" ; lab:cardinality "single" ;
+  rdfs:comment "How much of its lab:Material a holder is to hold at least once it is replenished, in the same unit: what the orders to come take of it. Asserted by who plans them (0.43)." .
 
 lab:LotStatus rdf:type owl:Class ; rdfs:subClassOf css:Property ;
   rdfs:label "Lot status" ; lab:valueType "reference" ; lab:cardinality "single" ;
