@@ -188,6 +188,10 @@
 # lab:MaintenanceMode, lab:ManualMode), observed from the device; a
 # carrier's lab:Occupancy is what keeps it empty for production.
 #
+# 0.45 (27 Dec): what a supply nest holds is what its module is loaded with
+# (plan D89): lab:Material of a nest is no longer used, and the loading
+# module's lab:Material, lab:MaterialLot and lab:MaterialAmount say it.
+#
 # 0.44 (27 Dec): the whole line recovered (plan D88): lab:setUp marks what is
 # set up between orders, which a recovery leaves as it is, while every other
 # variable goes back to the value it starts with; lab:StopModule and
@@ -270,7 +274,7 @@
 
 <https://smartproductionlab.aau.dk/semantics>
   rdf:type owl:Ontology ;
-  owl:versionInfo "0.44" ;
+  owl:versionInfo "0.45" ;
   owl:imports <http://www.w3id.org/hsu-aut/css> ;
   owl:imports <https://w3id.org/2025/pprl> ;
   owl:imports <http://www.w3id.org/hsu-aut/VDI2860> ;
@@ -937,7 +941,7 @@ lab:Rejection rdf:type owl:NamedIndividual ; owl:deprecated true ; rdfs:label "R
 
 lab:Material rdf:type owl:Class ; rdfs:subClassOf css:Property ;
   rdfs:label "Material" ; lab:valueType "reference" ; lab:cardinality "single" ; lab:setUp true ;
-  rdfs:comment "What a holder holds for the line to use (a supply nest's empty containers; a module's liquid, stoppers or caps): the part's asset, as a product's bill of material names its part, so a product can be checked against what the line holds; none if it holds nothing. A nest's is asserted when it is loaded (0.24), a module's observed from what its AAS says it was loaded with (its Parameters' MaterialLoad; 0.42)." .
+  rdfs:comment "What a module is loaded with for the line to use (empty containers, liquid, stoppers, caps): the part's asset, as a product's bill of material names its part, so a product can be checked against what the line holds; none if it holds nothing. Observed from what the module's AAS says it was loaded with (its Parameters' MaterialLoad; 0.42). Until 0.44 also a supply nest's own (0.24): the nest is the place, its module says what is in it (0.45)." .
 
 lab:MaterialLot rdf:type owl:Class ; rdfs:subClassOf css:Property ;
   rdfs:label "Material lot" ; lab:valueType "reference" ; lab:cardinality "single" ; lab:setUp true ;
