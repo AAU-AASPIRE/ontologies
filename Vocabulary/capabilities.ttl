@@ -188,6 +188,14 @@
 # lab:MaintenanceMode, lab:ManualMode), observed from the device; a
 # carrier's lab:Occupancy is what keeps it empty for production.
 #
+# 0.46 (27 Dec): what is in a unit follows from its product's bill of
+# material (plan D91): lab:Incorporated, the entries of it that are in,
+# lab:Component, the one a step puts in, and lab:Closed, whether the
+# container is still open, which the step says (lab:Closes): of two
+# stoppers in one container only the last closes it. lab:setBy says which
+# property of a step a state of the unit is left at. lab:Filling no longer
+# needs an empty container: a product may be filled twice.
+#
 # 0.45 (27 Dec): what a supply nest holds is what its module is loaded with
 # (plan D89): lab:Material of a nest is no longer used, and the loading
 # module's lab:Material, lab:MaterialLot and lab:MaterialAmount say it.
@@ -274,7 +282,7 @@
 
 <https://smartproductionlab.aau.dk/semantics>
   rdf:type owl:Ontology ;
-  owl:versionInfo "0.45" ;
+  owl:versionInfo "0.46" ;
   owl:imports <http://www.w3id.org/hsu-aut/css> ;
   owl:imports <https://w3id.org/2025/pprl> ;
   owl:imports <http://www.w3id.org/hsu-aut/VDI2860> ;
@@ -297,7 +305,7 @@ lab:setUp rdf:type owl:AnnotationProperty ;
   rdfs:comment "Of a state property: true where it is set up between orders (by a changeover, or by who loads or mounts something) and may differ from its Initial ever after. A recovery leaves it as it is: material that was used stays used. Every other variable with an Initial is as that says when nothing runs, and a recovery brings it back to it (0.44)." .
 
 lab:comparedAs rdf:type owl:AnnotationProperty ;
-  rdfs:comment "Of a property a product can require: how it is compared with what a resource states. Setting: chosen per job, so what is required lies within what is offered (a fill volume). Guarantee: what the resource achieves, so what is offered lies within what is required (a fill error). Characteristic: equal to the offered value, or one of the offered values (a container type). Result: what a finished product is checked against, and Material: a fact of what is processed; neither is asked of a resource (0.35)." .
+  rdfs:comment "Of a property a product can require: how it is compared with what a resource states. Setting: chosen per job, so what is required lies within what is offered (a fill volume). Guarantee: what the resource achieves, so what is offered lies within what is required (a fill error). Characteristic: equal to the offered value, or one of the offered values (a container type). Result: what a finished product is checked against, and Material: a fact of what is processed or made; neither is asked of a resource (0.35)." .
 
 lab:placeTolerance rdf:type owl:AnnotationProperty ; owl:deprecated true ;
   rdfs:comment "Until 0.40, of a kind of place: the distance in mm within which a carrier's position is at a place of that kind (0.11). The carrier's AAS says it now, in the Derivation of its lab:Location (0.41)." .
@@ -319,6 +327,9 @@ lab:conformingValue rdf:type owl:AnnotationProperty ;
 
 lab:nonconformingValue rdf:type owl:AnnotationProperty ;
   rdfs:comment "Said of a property a resource judges itself (InspectionResult): the value it gives a container that does not meet what is asked, where lab:conformingValue is the one it gives a container that does. A module that answers the judgement as a Boolean named after the conforming value (Passed) gives one or the other (0.39)." .
+
+lab:setBy rdf:type owl:AnnotationProperty ;
+  rdfs:comment "Said of a state property of a unit: the property of the product's step that says what a capability it characterizes leaves it at. A step that requires such a capability leaves the unit with that value (lab:Closed at what lab:Closes says) or, of a property that is a set, with that value among the others (lab:Incorporated with the step's lab:Component) (0.46)." .
 
 lab:rateOf rdf:type owl:AnnotationProperty ;
   rdfs:comment "Said of a property: how fast another property changes, per second. A capability that has it and changes the other changes it steadily at that rate, from its start to its end, and runs as long as the change takes (0.10)." .
@@ -478,8 +489,7 @@ lab:Loading rdf:type owl:Class ; rdfs:subClassOf css:Capability , lab:LogisticsC
   rdfs:label "Loading" ; rdfs:comment "Place a container from a nest on the carrier that takes it through the line. Logistics: inserted by the planner, never required by a product (0.22)." .
 
 lab:Filling rdf:type owl:Class ; rdfs:subClassOf css:Capability , lab:ProcessCapability , din8580:Einfuellen ;
-  rdfs:label "Filling" ; rdfs:comment "Fill a volume of liquid into an open container." ;
-  pprl:pre  [ pprl:onProperty lab:ContentVolume ; pprl:expression "= 0.0" ] ;
+  rdfs:label "Filling" ; rdfs:comment "Fill a volume of liquid into an open container, empty or with what an earlier step put in (0.46)." ;
   pprl:post [ pprl:onProperty lab:ContentVolume ; pprl:expression "= FillVolume" ] .
 
 lab:BottomUpFilling rdf:type owl:Class ; rdfs:subClassOf lab:Filling ;
@@ -739,7 +749,7 @@ lab:Capacity rdf:type owl:Class ; rdfs:subClassOf css:Property ;
 
 lab:ContentVolume rdf:type owl:Class ; rdfs:subClassOf css:Property , pprl:ProductProperty ;
   rdfs:label "Content volume" ; lab:valueType "number" ; lab:unit "mL" ;
-  rdfs:comment "The volume of liquid in the container." ;
+  rdfs:comment "The volume of liquid in the container, as its last filling left it: of one filled more than once (two chambers), what that filling put in (0.46)." ;
   lab:characterizes lab:Dosing , lab:Filling , lab:Stoppering .
 
 lab:Weighed rdf:type owl:Class ; rdfs:subClassOf css:Property , pprl:ProductProperty ;
@@ -751,6 +761,28 @@ lab:Stoppered rdf:type owl:Class ; rdfs:subClassOf css:Property , pprl:ProductPr
   rdfs:label "Stoppered" ; lab:valueType "boolean" ;
   rdfs:comment "A stopper is pressed into the container." ;
   lab:characterizes lab:Pressing , lab:Stoppering , lab:Capping .
+
+lab:Incorporated rdf:type owl:Class ; rdfs:subClassOf css:Property , pprl:ProductProperty ;
+  rdfs:label "Incorporated" ; lab:valueType "reference" ; lab:cardinality "set" ;
+  rdfs:comment "What was put into the unit so far: entries of its product's bill of material, not parts, as two entries may name the same part (two equal stoppers). The container the unit is made from is not among them: the unit is that container (0.46)." ;
+  lab:characterizes lab:Filling , lab:Stoppering , lab:Capping ;
+  lab:setBy lab:Component .
+
+lab:Component rdf:type owl:Class ; rdfs:subClassOf css:Property ;
+  rdfs:label "Component" ; lab:valueType "reference" ; lab:comparedAs "Material" ;
+  rdfs:comment "The entry of the product's bill of material that a step puts into the unit, as the step's bill of material names it (ProcessBoM, a material whose role is incorporated) (0.46)." ;
+  lab:characterizes lab:Filling , lab:Stoppering , lab:Capping .
+
+lab:Closed rdf:type owl:Class ; rdfs:subClassOf css:Property , pprl:ProductProperty ;
+  rdfs:label "Closed" ; lab:valueType "boolean" ; lab:cardinality "single" ;
+  rdfs:comment "The container's opening is closed, so nothing more goes in. Not the same as lab:Stoppered: the first stopper of a container with two chambers closes the one below it and leaves the other open (0.46)." ;
+  lab:characterizes lab:Stoppering ;
+  lab:setBy lab:Closes .
+
+lab:Closes rdf:type owl:Class ; rdfs:subClassOf css:Property ;
+  rdfs:label "Closes" ; lab:valueType "boolean" ; lab:comparedAs "Material" ;
+  rdfs:comment "Whether the stopper a step places closes the container (0.46)." ;
+  lab:characterizes lab:Stoppering .
 
 lab:Capped rdf:type owl:Class ; rdfs:subClassOf css:Property , pprl:ProductProperty ;
   rdfs:label "Capped" ; lab:valueType "boolean" ;
