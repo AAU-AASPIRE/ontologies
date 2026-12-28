@@ -188,6 +188,11 @@
 # lab:MaintenanceMode, lab:ManualMode), observed from the device; a
 # carrier's lab:Occupancy is what keeps it empty for production.
 #
+# 0.47 (28 Dec): the nest a module puts containers into is counted (plan
+# D92): lab:PlacesTaken, which a person sets back by lab:EmptyNest. So an
+# order is not released into a full nest, and the module can be told which
+# place is next.
+#
 # 0.46 (27 Dec): what is in a unit follows from its product's bill of
 # material (plan D91): lab:Incorporated, the entries of it that are in,
 # lab:Component, the one a step puts in, and lab:Closed, whether the
@@ -282,7 +287,7 @@
 
 <https://smartproductionlab.aau.dk/semantics>
   rdf:type owl:Ontology ;
-  owl:versionInfo "0.46" ;
+  owl:versionInfo "0.47" ;
   owl:imports <http://www.w3id.org/hsu-aut/css> ;
   owl:imports <https://w3id.org/2025/pprl> ;
   owl:imports <http://www.w3id.org/hsu-aut/VDI2860> ;
@@ -474,6 +479,9 @@ lab:DismountModule rdf:type owl:Class ; rdfs:subClassOf lab:OperatorCapability ;
 
 lab:Replenish rdf:type owl:Class ; rdfs:subClassOf lab:OperatorCapability ;
   rdfs:label "Replenish" ; rdfs:comment "Load a module that serves no task with a material it uses up, from one lot, up to at least its lab:AmountWanted, and say which lot and how much it holds then (0.43)." .
+
+lab:EmptyNest rdf:type owl:Class ; rdfs:subClassOf lab:OperatorCapability ;
+  rdfs:label "Empty nest" ; rdfs:comment "Take what was delivered out of the nest mounted at a module that serves no task, or put an empty one there: none of its places is taken then (its lab:PlacesTaken) (0.47)." .
 
 lab:RemoveMaterial rdf:type owl:Class ; rdfs:subClassOf lab:OperatorCapability ;
   rdfs:label "Remove material" ; rdfs:comment "Take what is left of a module's material out of it, so that it can be loaded with another material or another lot (0.43)." .
@@ -986,6 +994,10 @@ lab:MaterialAmount rdf:type owl:Class ; rdfs:subClassOf css:Property ;
 lab:AmountWanted rdf:type owl:Class ; rdfs:subClassOf css:Property ;
   rdfs:label "Amount wanted" ; lab:valueType "number" ; lab:cardinality "single" ; lab:setUp true ;
   rdfs:comment "How much of its lab:Material a holder is to hold at least once it is replenished, in the same unit: what the orders to come take of it. Asserted by who plans them (0.43)." .
+
+lab:PlacesTaken rdf:type owl:Class ; rdfs:subClassOf css:Property ;
+  rdfs:label "Places taken" ; lab:valueType "number" ; lab:cardinality "single" ; lab:setUp true ;
+  rdfs:comment "How many places of the nest a module puts containers into are taken since it was last empty. The places are filled in turn, so it also says which one is next. Not lab:Occupancy: a carrier is empty again when nothing runs, a nest once somebody has emptied it (0.47)." .
 
 lab:LotStatus rdf:type owl:Class ; rdfs:subClassOf css:Property ;
   rdfs:label "Lot status" ; lab:valueType "reference" ; lab:cardinality "single" ;
