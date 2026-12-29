@@ -188,6 +188,12 @@
 # lab:MaintenanceMode, lab:ManualMode), observed from the device; a
 # carrier's lab:Occupancy is what keeps it empty for production.
 #
+# 0.48 (28 Dec): that a task needs a resource no longer (plan D94):
+# lab:Dismissing, which a resource offers where that makes a difference to
+# it, and lab:KeepsPlace, what it makes one to a mover: it stays where it
+# was sent until its next move, or until it is dismissed. Who occupies a
+# resource says who may command it, nothing else.
+#
 # 0.47 (28 Dec): the nest a module puts containers into is counted (plan
 # D92): lab:PlacesTaken, which a person sets back by lab:EmptyNest. So an
 # order is not released into a full nest, and the module can be told which
@@ -287,7 +293,7 @@
 
 <https://smartproductionlab.aau.dk/semantics>
   rdf:type owl:Ontology ;
-  owl:versionInfo "0.47" ;
+  owl:versionInfo "0.48" ;
   owl:imports <http://www.w3id.org/hsu-aut/css> ;
   owl:imports <https://w3id.org/2025/pprl> ;
   owl:imports <http://www.w3id.org/hsu-aut/VDI2860> ;
@@ -416,6 +422,14 @@ lab:Landed rdf:type owl:Class ; rdfs:subClassOf css:Property ;
   rdfs:label "Landed" ; lab:valueType "boolean" ; lab:cardinality "single" ;
   rdfs:comment "Whether a mover is set down where it stands, still switched on; it moves only when it is not (0.37)." ;
   lab:characterizes lab:Landing , lab:Levitating , lab:Transporting .
+
+lab:Dismissing rdf:type owl:Class ; rdfs:subClassOf css:Capability , lab:AuxiliaryCapability ;
+  rdfs:label "Dismissing" ; rdfs:comment "Take note that the task which used the resource does not need it any more as it left it: from then on the resource goes back to what it does by itself (a mover leaves the place it kept). Offered by a resource to which that makes a difference, and by no other. Whoever runs a task does it as the task's use of the resource ends, whatever the task is about; whom the resource is occupied by does not change (0.48)." .
+
+lab:KeepsPlace rdf:type owl:Class ; rdfs:subClassOf css:Property ;
+  rdfs:label "Keeps its place" ; lab:valueType "boolean" ; lab:cardinality "single" ;
+  rdfs:comment "Whether a mover stays where it was last sent: nothing else moves it until its next move, or until it is dismissed, whoever occupies it (0.48)." ;
+  lab:characterizes lab:Transporting , lab:Dismissing .
 
 lab:Receiving rdf:type owl:Class ; rdfs:subClassOf css:Capability , lab:AuxiliaryCapability ;
   rdfs:label "Receiving" ; rdfs:comment "Take a container into custody: a shuttle that will carry it, a gripper that will hold it. From then on the resource has it until Releasing, and has room for that many fewer (0.7)." ;

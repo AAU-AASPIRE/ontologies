@@ -80,11 +80,14 @@
 # Dispensing was that composite's name; since then no AAS uses it. Dispense,
 # the primitive's name before, stays as a deprecated synonym: AASs and
 # records written with it keep their meaning.
+#
+# 0.13 (28 Dec): Dismiss, by which a shuttle learns that it is not needed any
+# more where it was sent to (plan D94).
 #################################################################
 
 <https://smartproductionlab.aau.dk/skills>
   rdf:type owl:Ontology ;
-  owl:versionInfo "0.12" ;
+  owl:versionInfo "0.13" ;
   owl:imports <https://smartproductionlab.aau.dk/semantics> ;
   rdfs:comment "The skill types of aseptic filling lines, of the components' primitive skills and the modules' composite skills, and the capability each contributes (AAU Smart Production Lab)." .
 
@@ -118,6 +121,11 @@ skl:Levitate rdf:type owl:Class ; rdfs:subClassOf css:Skill ;
   rdfs:label "Levitate" ; rdfs:comment "Lift a landed shuttle to a height (Z in mm), or change its height (0.11)." ;
   lab:contributes lab:Levitating ;
   lab:realizes lab:Levitating .
+
+skl:Dismiss rdf:type owl:Class ; rdfs:subClassOf css:Skill ;
+  rdfs:label "Dismiss" ; rdfs:comment "Tell a shuttle that it is not needed any more where it was sent to: the planar table's controller may move it again, out of the others' way (0.13)." ;
+  lab:contributes lab:Dismissing ;
+  lab:realizes lab:Dismissing .
 
 # Filling ----------------------------------------------------------------------
 
